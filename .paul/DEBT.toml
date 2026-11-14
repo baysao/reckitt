@@ -178,13 +178,13 @@ check = { type = "file_exists", path = "loyalty-api/test/ledger/fund-opening.spe
 
 [[debt]]
 id = "DEBT-019"
-title = "Ledger partition horizon: 0003 created monthly partitions only through 2027-03-01 (no DEFAULT partition), so from that date every posting hard-fails; the designed renewal owner is the phase 5 monthly cron and nothing gates it before then, and orphan ledger rows accumulate unmeasured (teardown deletes tenants, not ledger rows; the property suite writes random-key txns to the seeded tenant per run). Also reconcile the spec's 'first 13 monthly partitions' wording against 0003's four at the spec review"
+title = "Ledger partition renewal: 0003 created monthly partitions only through 2027-03-01 (no DEFAULT partition), so from that date every posting hard-fails; the phase 5 monthly cron is the designed renewal owner and this row discharges only when that mechanism lands. Monitoring: loyalty-api/scripts/check-partition-horizon.sql returns 'ok' while a partition exists for the month containing current_date + 90 days - run it in every phase 5 plan verification; it must never be the discharge check (a passing monitor would discharge itself today). Also reconcile the spec's 'first 13 monthly partitions' wording against 0003's four at the spec review, and give the orphan ledger rows (teardown deletes tenants, not ledger rows; the property suite writes random-key txns per run) a measurement home"
 kind = "tech"
 origin = "02-02 unify (divergent reflect lens)"
 owner = "agent"
 blocking = "phase-5-exit"
 trigger = "phase:05"
-check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT CASE WHEN (SELECT max(c.relname) FROM pg_class c JOIN pg_inherits i ON i.inhrelid=c.oid WHERE i.inhparent='ledger_posting'::regclass) >= 'ledger_posting_y' || to_char(current_date + 90, 'YYYY') || 'm' || to_char(current_date + 90, 'MM') THEN 'ok' ELSE 'expired' END\\\"\"", expect = "ok" }
+check = { type = "file_exists", path = "loyalty-api/src/modules/ledger/partition-renewal.job.ts" }
 
 [[debt]]
 id = "DEBT-020"
