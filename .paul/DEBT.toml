@@ -21,6 +21,7 @@ title = "Confirm or replace the Open Question 11 defaults (product rules and ope
 kind = "decision"
 origin = "loyalty-system.md Open Question 11; Stage 9 finding S9-18"
 owner = "owner"
+status = "done"
 blocking = "phase-3-exit"
 trigger = "phase:03"
 check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "Each is a proposal until the\n    owner confirms it." }

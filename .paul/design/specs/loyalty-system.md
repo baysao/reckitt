@@ -188,8 +188,10 @@ Technical Plan: decisions D1, D2 and D5. The rest are still open.
     days, unmapped retention, return age limit, price tolerance, one-time
     code limits, PIN lockout, GPS accuracy, alert thresholds), the PENDING
     lookup schedule in the redemption entry, and the 4-week default
-    side-by-side period for tenant migration. Each is a proposal until the
-    owner confirms it.
+    side-by-side period for tenant migration. The owner confirmed every
+    default unchanged on 2026-11-14 (DECISIONS D-005): the section 6
+    product rules and the operating values above are confirmed facts, not
+    proposals.
 *   **Question 12: Distributor and benefit formats.** Which ERP export does
     each design-partner distributor use (SAP, Lac Viet, Fast or other), and
     can each supply one sample export and a field map? The same is needed

@@ -19,10 +19,10 @@ DEBT-002 is confirmed
 ## Current Position
 
 Milestone: v0.1 Initial Release
-Phase: 3 of 10 (Rule engine and campaigns)
-Plan: Not started
-Status: Ready to plan (phase 2 unified; exit gate clear)
-Last activity: 2026-11-14T22:06:48+07:00 - Phase 2 complete, transitioned to Phase 3
+Phase: 3 of 10 (Rule engine and campaigns) - Planning
+Plan: 03-01..03-03 created, awaiting approval
+Status: Phase 3 plans drafted; DEBT-002 discharged (D-005, the OQ11 defaults are confirmed facts)
+Last activity: 2026-11-14T23:10:00+07:00 - Created the three phase 3 plans after the OQ11 confirmation
 
 Progress:
 - Milestone: [██░░░░░░░░] 20% (2 of 10 phases)
@@ -35,7 +35,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  done     done     done  [Phase 2 unified; loop closed; ready for next PLAN]
+  ○        ○        ○     [Phase 3: plans created, awaiting approval]
 ```
 
 ## Accumulated Context
@@ -55,7 +55,7 @@ and the spec:
 - D6: four repositories (`loyalty-api`, `loyalty-admin`, `loyalty-shop-app`,
   `loyalty-rep-app`)
 
-Owner decisions D-001 to D-004 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints, aggregate held protection).
+Owner decisions D-001 to D-005 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints, aggregate held protection, OQ11 defaults confirmed unchanged).
 
 Also fixed: `.paul/PLANNING.md` is EGM-synced from the spec (do not edit by
 hand; change the spec, then re-run the sync); where files differ, the spec
@@ -103,23 +103,21 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 ## Session Continuity
 
 Last session: 2026-11-14
-Stopped at: Phase 2 (Ledger) complete and unified: migration 0003, the
-ledger service core (eleven methods), the points-lot engine, the
-test:ledger gate, and the step 2 demo (stored=300 rebuilt=300
-equal=true). 247/247 tests, boot smoke green, 12/12 acceptance criteria.
-The unify reflect panel corrected two module defects (expire sizing from
-unlocked reads; the redeem hold double-count) and repaired the fixture
-scar tissue they had left (15 dangling holds); the held-points-still-exist
-identity now gates the invariants suite.
-Next action: /paul:plan for Phase 3; the owner must confirm DEBT-002
-(Open Question 11 defaults) first, per the ROADMAP gate. The phase 2 tree
-is LANDED: commit c43c049 carries the deliverables (DEBT-020 discharged,
-16 deliverable files tracked).
-Resume file: .paul/ROADMAP.md
-Resume context: LEARNINGS L-007 to L-018 are phase 2's lessons (L-008,
-L-009, L-010 validated; L-012..L-018 candidates from the unify panel).
-Experiment debt waiting: DEBT-015 (next migration), DEBT-016 and DEBT-017
-(phase 3). D-004 pins expire's aggregate held protection.
+Stopped at: Phase 3 plans 03-01..03-03 drafted and awaiting approval. The
+OQ11 gate cleared first: the owner confirmed every default unchanged
+(D-005), the spec's proposal sentence is amended, DEBT-002 discharged.
+Plans: 03-01 migration 0004 + campaigns module (lifecycle, versions,
+conflict check, api.md section 7 routes); 03-02 the pure rule engine (six
+rule kinds, 7-step order, rounding remainder, return recalculation);
+03-03 budget service + simulation + the phase suites + the DEBT-018
+coverage suites + the demo.
+Next action: Review and approve the plans, then run
+/paul:apply .paul/phases/03-rule-engine-campaigns/03-01-PLAN.md
+Resume file: .paul/phases/03-rule-engine-campaigns/03-01-PLAN.md
+Resume context: LEARNINGS L-012..L-018 (unify panel candidates) are this
+phase's verification obligations; DEBT-016/017 (rsi experiments) and
+DEBT-018 (coverage suites) are 03-03 obligations; the tree is landed
+through 8779f8e.
 
 Git strategy: branch `main`; first commit `05847d4` holds `.paul/`.
 

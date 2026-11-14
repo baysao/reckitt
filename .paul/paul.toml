@@ -21,7 +21,7 @@ phases = 10
 [phase]
 number = 3
 name = "Rule engine and campaigns"
-status = "not_started"
+status = "planning"
 plans_completed = 0
 
 # ─── Loop ────────────────────────────────────────────────────
