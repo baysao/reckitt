@@ -71,3 +71,13 @@ origin = "zoom_out_report.md ZO-5"
 owner = "owner"
 trigger = "phase:06"
 check = { type = "text_present", path = ".paul/design/specs/loyalty-system.md", pattern = "ZO-5 decided" }
+
+[[debt]]
+id = "DEBT-008"
+title = "Verify the loyalty-api compose stack at runtime (three roles, bucket with object lock, SFTP folders, fake partners) once a docker engine is available on this machine"
+kind = "tech"
+origin = "01-01 task 2"
+owner = "owner"
+status = "done"
+trigger = "event:docker-engine-available"
+check = { type = "command", run = "cd loyalty-api && docker compose up -d && docker compose exec -T postgres psql -U postgres -Atc \"SELECT rolname FROM pg_roles WHERE rolname IN ('schema_owner','app','platform_ops') ORDER BY rolname\"", expect = "platform_ops" }

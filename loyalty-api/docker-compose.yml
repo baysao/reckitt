@@ -1,0 +1,121 @@
+# Local development stack for loyalty-api. Start it from this directory with
+# `docker compose up -d`. The spec section "docker-compose.yml" defines the
+# contents.
+#
+# Service names, container ports, host ports and the two named volumes below
+# are a stable contract for later plans and the test suites. Do not rename or
+# renumber them casually.
+#
+#   service       image            host:container   purpose
+#   postgres      postgres:16      5432:5432        shared database, three roles (D2)
+#   redis         redis:7          6379:6379        rate limits and sessions only
+#   minio         minio/minio      9000:9000, 9001:9001  object storage
+#   minio-init    minio/mc         one-shot         creates bucket loyalty-local with object lock
+#   sftp          atmoz/sftp       2222:22          one upload folder per test distributor
+#   fake-urbox    built locally    9002:9002        UrBox stand-in, GET /health
+#   fake-gotit    built locally    9003:9003        Got It stand-in, GET /health
+#
+#   volume         holds
+#   postgres-data  PostgreSQL data; docker/init runs once, on first use
+#   minio-data     MinIO objects
+#
+# Secrets come from .env (copy .env.example). Every reference uses the
+# required ${VAR:?...} form, so compose fails fast when a value is missing.
+# Role passwords are read by docker/init/001-roles.sql only when the data
+# volume is empty; after editing passwords, reset with `docker compose down -v`.
+
+name: loyalty-api
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: loyalty
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, see .env.example}"
+      SCHEMA_OWNER_PASSWORD: "${SCHEMA_OWNER_PASSWORD:?set SCHEMA_OWNER_PASSWORD in .env, see .env.example}"
+      APP_PASSWORD: "${APP_PASSWORD:?set APP_PASSWORD in .env, see .env.example}"
+      PLATFORM_OPS_PASSWORD: "${PLATFORM_OPS_PASSWORD:?set PLATFORM_OPS_PASSWORD in .env, see .env.example}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d loyalty"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    build:
+      context: .
+      dockerfile: docker/minio-server.Dockerfile
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env, see .env.example}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env, see .env.example}"
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      # The official image healthcheck is `mc ready local`; our local build
+      # configures no mc alias, so use the server's liveness endpoint.
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot job: creates the write-once bucket. Object lock can only be
+  # enabled at creation time, and enabling it turns on versioning.
+  minio-init:
+    image: minio/mc:latest
+    build:
+      context: .
+      dockerfile: docker/mc.Dockerfile
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env, see .env.example}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env, see .env.example}"
+    entrypoint: ["sh", "-c", "mc alias set local http://minio:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\" && mc mb --with-lock --ignore-existing local/loyalty-local"]
+
+  sftp:
+    image: atmoz/sftp:latest
+    command: "${SFTP_USERS:?set SFTP_USERS in .env, see .env.example}"
+    ports:
+      - "2222:22"
+    volumes:
+      - ./data/sftp/distributor-a:/home/distributor-a/upload
+      - ./data/sftp/distributor-b:/home/distributor-b/upload
+      - ./data/sftp/distributor-c:/home/distributor-c/upload
+
+  fake-urbox:
+    build:
+      context: test/fakes/urbox
+    ports:
+      - "9002:9002"
+
+  fake-gotit:
+    build:
+      context: test/fakes/gotit
+    ports:
+      - "9003:9003"
+
+volumes:
+  postgres-data:
+  minio-data:
