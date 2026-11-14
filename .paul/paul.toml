@@ -26,7 +26,9 @@ plans_completed = 0
 
 # ─── Loop ────────────────────────────────────────────────────
 [loop]
-position = "IDLE"
+position = "APPLY"
+plan = "01-01"
+plan_path = "phases/01-tenancy-identity/01-01-PLAN.md"
 
 # ─── Satellite ───────────────────────────────────────────────
 [satellite]
@@ -36,4 +38,4 @@ groom = true
 [stats]
 total_plans = 0
 total_phases = 0
-last_activity = "2026-11-14T11:43:31+07:00"
+last_activity = "2026-11-14T11:57:07+07:00"

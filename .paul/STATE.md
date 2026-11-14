@@ -18,23 +18,22 @@ for planning build step 1
 
 ## Current Position
 
-Milestone: v0.1 Initial Release (10 phases, from the spec's build order)
-Phase: none started
-Plan: none yet
-Status: Ready for first PLAN (phase 01)
-Last activity: 2026-11-14 - PAUL re-initialized importing .paul/PLANNING.md
-(EGM-synced from the spec; the earlier init outputs were discarded on the
-owner's instruction)
+Milestone: v0.1 Initial Release
+Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Planning
+Plan: 01-01 to 01-04 created, awaiting approval
+Status: PLAN created, ready for APPLY
+Last activity: 2026-11-14T11:57:07+07:00 - Created the four phase 1 plans
 
 Progress:
 - Milestone: [░░░░░░░░░░] 0%
+- Phase 1: [░░░░░░░░░░] 0%
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Ready for first PLAN]
+  ✓        ○        ○     [Plan created, awaiting approval]
 ```
 
 ## Accumulated Context
@@ -84,11 +83,12 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 ## Session Continuity
 
 Last session: 2026-11-14
-Stopped at: PAUL re-initialized importing the EGM-synced PLANNING.md; README
-re-synthesized from it
-Next action: Run /paul:plan 01-01 for build step 1 (tenancy, identity,
-master data, approvals, audit)
-Resume file: .paul/PROJECT.md
+Stopped at: Phase 1 plans 01-01 to 01-04 created (vertical slices:
+scaffold and environment; platform schema and kernel; tenancy and identity;
+master data, audit, seed, suites and demo)
+Next action: Review and approve the plans, then run
+/paul:apply .paul/phases/01-tenancy-identity/01-01-PLAN.md
+Resume file: .paul/phases/01-tenancy-identity/01-01-PLAN.md
 Resume context: the design sessions' handoff lives at
 `.paul/handoffs/archive/HANDOFF-2026-11-14.md`; PLANNING.md links every
 section to the spec section that holds the detail.
