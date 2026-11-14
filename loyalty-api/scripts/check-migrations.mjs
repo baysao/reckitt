@@ -9,6 +9,13 @@
 //   3. Every CREATE TABLE must be a known table: it either appears in the
 //      platform-table list of schema.md, or it is a tenant table handled by
 //      rule 2. A table in neither list fails the lint (schema.md S9-13).
+// The lint:migrations script also excludes two squawk rules, each because
+// it contradicts the reviewed companion file: prefer-bigint-over-smallint
+// and prefer-bigint-over-int (schema.md S9-02 deliberately uses smallint
+// for bounded counters and int for version counters; points are BIGINT per
+// the spec conventions), and require-concurrent-index-creation
+// (node-pg-migrate runs each migration in a transaction where CONCURRENTLY
+// is impossible; migration-created indexes land on brand-new tables).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -38,19 +45,11 @@ for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).
   const createTables = [...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_]+)\s*\(/gi)];
   for (const [, table] of createTables) {
     tablesChecked += 1;
-    if (!platformTables.has(table)) {
-      failures.push(`${file}: table "${table}" is in neither the platform list nor the tenant RLS list of schema.md`);
-      continue;
-    }
-  }
-
-  const tenantTables = [...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_]+)\s*\((?:(?!CREATE\s+TABLE|;\s*$)[\s\S])*?tenant_id\b/gi)].map((m) => m[1]);
-  for (const table of new Set(tenantTables)) {
     if (platformTables.has(table)) {
       continue;
     }
     if (!sql.includes(`apply_tenant_rls('${table}')`)) {
-      failures.push(`${file}: tenant table "${table}" has no apply_tenant_rls call`);
+      failures.push(`${file}: table "${table}" is in neither the platform list nor the tenant RLS list of schema.md`);
     }
   }
 }
