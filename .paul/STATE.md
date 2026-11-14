@@ -20,9 +20,9 @@ for planning build step 1
 
 Milestone: v0.1 Initial Release
 Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Applying
-Plan: 01-01 to 01-04 all applied, qualified and summarized (commits d5a75bf..fff1094)
-Status: Phase 1 UNIFIED (exit gate clear); phase 2 Ledger is next
-Last activity: 2026-11-14T17:05:00+07:00 - Plan 01-04 checkpoint verified via Playwright (208 tests, 53 isolation)
+Plan: 02-01 to 02-03 created, awaiting approval (phase 2 Ledger)
+Status: Phase 2 plans 02-01 to 02-03 created, awaiting approval
+Last activity: 2026-11-14T17:20:00+07:00 - Created the three phase 2 ledger plans
 
 Progress:
 - Milestone: [░░░░░░░░░░] 0%
@@ -33,7 +33,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [Phase 1 unified; loop closed]
+  ✓        ○        ○     [Phase 2: plans created, awaiting approval]
 ```
 
 ## Accumulated Context
@@ -86,8 +86,8 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 
 Last session: 2026-11-14
 Stopped at: All four phase 1 plans applied and verified; the step 1 demo ran green through the Playwright checkpoint
-Next action: Run /paul:plan 02-01 (phase 2 Ledger); the loop state is IDLE and the exit gate is clear
-Resume file: .paul/phases/01-tenancy-identity/01-04-SUMMARY.md
+Next action: Review and approve the plans, then run /paul:apply .paul/phases/02-ledger/02-01-PLAN.md
+Resume file: .paul/phases/02-ledger/02-01-PLAN.md
 Resume context: LEARNINGS L-001 and L-002 carry the environment facts
 (docker via WSL, minio images built locally); 01-01 deviations are in its
 execution log above; the design handoff lives at

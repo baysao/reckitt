@@ -35,7 +35,7 @@ parallel with phases 4 to 8.
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 1 | Tenancy, identity, master data, approvals, audit | 4 | Complete | 2026-11-14 |
-| 2 | Ledger | TBD | Not started | - |
+| 2 | Ledger | 3 | Planning | - |
 | 3 | Rule engine and campaigns | TBD | Not started | - |
 | 4 | Nightly intake, returns, notifications | TBD | Not started | - |
 | 5 | E-voucher redemption and reconciliation | TBD | Not started | - |
@@ -80,7 +80,9 @@ stored ones.
 - Must pass: `test:ledger` (invariants, idempotency, lots)
 
 **Plans:**
-- Defined during /paul:plan
+- [ ] 02-01: Migration 0003 + account provisioning integration
+- [ ] 02-02: Ledger module core (eleven methods, lots engine, holds)
+- [ ] 02-03: test:ledger suite, suite hygiene, step 2 demo
 
 ### Phase 3: Rule engine and campaigns
 
