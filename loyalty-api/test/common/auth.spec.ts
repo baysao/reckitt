@@ -197,7 +197,7 @@ describe('distributor HMAC signatures', () => {
   const body = '{"lines":[]}';
   const timestamp = '1794639600';
   const nonce = 'nonce-1';
-  const now = new Date(timestamp * 1000 + 30 * 1000);
+  const now = new Date(Number(timestamp) * 1000 + 30 * 1000);
   const signature = computeHmac(hmacSecret, timestamp, nonce, body);
 
   function storeWithSeen(seen: string[]): NonceStore {

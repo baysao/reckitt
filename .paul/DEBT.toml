@@ -81,3 +81,12 @@ owner = "owner"
 status = "done"
 trigger = "event:docker-engine-available"
 check = { type = "command", run = "cd loyalty-api && docker compose up -d && docker compose exec -T postgres psql -U postgres -Atc \"SELECT rolname FROM pg_roles WHERE rolname IN ('schema_owner','app','platform_ops') ORDER BY rolname\"", expect = "platform_ops" }
+
+[[debt]]
+id = "DEBT-009"
+title = "Rerun the L-003 experiment once plan 01-03 lands: tsc -p tsconfig.test.json must be clean on the fixed tree, then adopt the test typecheck script and flip L-003 to validated"
+kind = "experiment"
+origin = "01-02 task 3"
+owner = "agent"
+trigger = "phase:01"
+check = { type = "command", run = "cd loyalty-api && npx tsc --noEmit -p tsconfig.test.json", expect = "exit 0 with no type errors" }
