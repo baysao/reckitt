@@ -6,6 +6,7 @@ import { KyselyDatabase } from '../../common/tenancy/tenant-context';
 import { OtpRateLimiter } from '../../common/auth/otp';
 import { AuditModule } from '../audit/audit.module';
 import { TenancyModule } from '../tenancy/tenancy.module';
+import { CampaignsModule } from '../campaigns/campaigns.module';
 import { AuthController } from './auth.controller';
 import { StaffController } from './staff.controller';
 import { SHOP_IDENTITY_DEPS, ShopIdentityService, ShopIdentityServiceDependencies, KyselyMembershipDirectory, KyselyRefreshTokenStore, RedisConfigError, RedisOtpRateStore } from './shop-identity.service';
@@ -68,7 +69,7 @@ const staffLoginDepsProvider: Provider = {
 };
 
 @Module({
-  imports: [CommonModule, AuditModule, TenancyModule],
+  imports: [CommonModule, AuditModule, TenancyModule, CampaignsModule],
   controllers: [AuthController, StaffController],
   providers: [
     redisProvider,

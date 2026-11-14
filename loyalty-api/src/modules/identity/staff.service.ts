@@ -25,6 +25,7 @@ import {
 import { newRefreshToken, signAccessToken } from '../../common/auth/tokens';
 import { apiError, resolveJwtSecret } from '../shared/api-boundary';
 import { RuleInvalidError, SettingsPatch, TenantSettingsService } from '../tenancy/tenant-settings.service';
+import { CampaignsService } from '../campaigns/campaigns.service';
 import {
   ApprovalRecord,
   CHECKER_ROLES,
@@ -132,6 +133,7 @@ export class StaffService {
     @Inject(COLUMN_CRYPTO_KEYS) private readonly keys: ColumnCryptoKeys,
     private readonly config: ConfigService,
     private readonly settings: TenantSettingsService,
+    private readonly campaigns: CampaignsService,
     @Inject(STAFF_LOGIN_DEPS) private readonly deps: StaffLoginDependencies,
   ) {}
 
@@ -268,6 +270,8 @@ export class StaffService {
 
       if (detail.kind === 'TENANT_SETTINGS') {
         await this.settings.applyApprovedChange(tenantId, checkerId, approvalId, (detail.change ?? {}) as SettingsPatch);
+      } else if (detail.kind === 'CAMPAIGN_VERSION') {
+        await this.campaigns.applyApprovedChange(tenantId, checkerId, approvalId, detail as { campaign_id?: string; version?: number });
       } else if (detail.kind === 'USER') {
         await this.applyUserChange(trx, tenantId, record.subject_id, detail.change ?? {});
       } else {
@@ -299,6 +303,15 @@ export class StaffService {
       }
       const record = rows[0] as unknown as ApprovalRecord;
       const decided = rejectApprovalRecord(record, checkerId, reason, now);
+      const propose = await selectRows(
+        trx,
+        sql`select detail from audit_record where action = 'PROPOSE' and detail->>'approval_id' = ${approvalId}
+            order by occurred_at desc limit 1`.compile(trx),
+      );
+      const detail = (propose[0]?.detail ?? {}) as { kind?: string; campaign_id?: string };
+      if (detail.kind === 'CAMPAIGN_VERSION') {
+        await this.campaigns.applyRejectedChange(tenantId, checkerId, approvalId, detail, decided.reason ?? '');
+      }
       await trx.executeQuery(
         sql`update approval set status = 'REJECTED', checker_id = ${checkerId}, reason = ${decided.reason}, decided_at = ${decided.decided_at}, updated_at = now()
             where approval_id = ${approvalId}`.compile(trx),

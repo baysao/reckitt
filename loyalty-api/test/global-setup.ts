@@ -61,7 +61,7 @@ async function removeE2eTenants(): Promise<void> {
           const identities = await trx.executeQuery(
             sql`select shop_identity_id from shop_membership where tenant_id = ${tenantId}`.compile(trx),
           );
-          for (const table of ['consent_record', 'approval', 'audit_record', 'membership_tier_history', 'staff_role', 'tenant_settings', 'shop_membership']) {
+          for (const table of ['consent_record', 'approval', 'membership_tier_history', 'staff_role', 'tenant_settings', 'shop_membership']) {
             await trx.executeQuery(sql`delete from ${sql.raw(table)} where tenant_id = ${tenantId}`.compile(trx));
           }
           for (const identity of identities.rows as { shop_identity_id: string }[]) {
@@ -86,5 +86,40 @@ async function removeE2eTenants(): Promise<void> {
 export default async function globalSetup(): Promise<() => Promise<void>> {
   loadDotEnv();
   await runSeed();
-  return removeE2eTenants;
+  await ensurePgbossSchema();
+  return async () => {
+    await removeE2eTenants();
+  };
+}
+
+/**
+ * Provisions pg-boss's schema for the test run: the campaign approval
+ * posts LedgerPosted through the real publisher, whose send needs the
+ * pgboss tables. In deployment the worker's start() owns this (phase 5
+ * wires it); the harness does it here so api-mode e2e boots can publish.
+ */
+async function ensurePgbossSchema(): Promise<void> {
+  const url = process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL;
+  if (!url) {
+    return;
+  }
+  try {
+    // The schema is created as schema_owner (the migration role - the app
+    // role cannot CREATE SCHEMA), then the app role receives the rights
+    // pg-boss's send path needs. Production mirrors this at deploy time
+    // (the worker's start() or the migration runner) - DEBT-021 tracks it.
+    const { default: PgBoss } = await import('pg-boss');
+    const boss = new PgBoss({ connectionString: url });
+    await boss.start();
+    await boss.stop();
+    const { Kysely, PostgresDialect } = await import('kysely');
+    // @ts-expect-error pg ships no type declarations and @types/pg is not a dependency of this repo; only a Pool is constructed here
+    const { Pool } = await import('pg');
+    const ownerDb = new Kysely({ dialect: new PostgresDialect({ pool: new Pool({ connectionString: url }) }) });
+    await ownerDb.executeQuery(sql`grant usage on schema pgboss to app`.compile(ownerDb));
+    await ownerDb.executeQuery(sql`grant select, insert, update, delete on all tables in schema pgboss to app`.compile(ownerDb));
+    await ownerDb.destroy();
+  } catch (error) {
+    console.warn(`hygiene: could not provision the pgboss schema: ${(error as Error).message.split('\n')[0]}`);
+  }
 }

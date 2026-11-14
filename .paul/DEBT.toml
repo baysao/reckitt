@@ -11,6 +11,7 @@ title = "Commit the .paul/ folder (spec, companion files, opendesign export) bef
 kind = "tech"
 origin = "loyalty-system.md, Detailed Implementation Plan, section 0 (.paul/ Commit)"
 owner = "owner"
+status = "done"
 blocking = "phase-1-exit"
 trigger = "phase:01"
 check = { type = "command", run = "git ls-files .paul/design/specs/loyalty-system.md", expect = "loyalty-system.md" }
@@ -95,7 +96,7 @@ check = { type = "command", run = "cd loyalty-api && npx tsc --noEmit -p tsconfi
 
 [[debt]]
 id = "DEBT-010"
-title = "Reconcile the two api.md contract deviations from plan 01-03 (link/confirm carries phone in the body; session/switch response adds refresh_token) at the next api.md review"
+title = "Reconcile the api.md contract deviations at the next api.md review: plan 01-03's two (link/confirm carries phone in the body; session/switch response adds refresh_token) plus plan 03-03's (the simulate route ships a Staff role guard and a samples-less body against api.md's TM Maker/Checker and sample semantics - the route serves zeros until phase 4 wires the staged_line read)"
 kind = "artifact"
 origin = "01-03 task 3"
 owner = "agent"
@@ -146,6 +147,7 @@ title = "Run the L-007 experiment on the next gated migration: lint-first must c
 kind = "experiment"
 origin = "02-01 task 1"
 owner = "agent"
+status = "done"
 trigger = "event:next-migration"
 check = { type = "file_exists", path = ".paul/experiments/L-007.md" }
 
@@ -155,6 +157,7 @@ title = "Run the L-006 experiment in the next plan: audit every fix that plan la
 kind = "experiment"
 origin = "rsi audit of phase 2 (L-006 candidate, hit 2 in 02-03, never routed)"
 owner = "agent"
+status = "done"
 trigger = "phase:03"
 check = { type = "file_exists", path = ".paul/experiments/L-006.md" }
 
@@ -164,7 +167,7 @@ title = "Run the L-004 experiment at the next plan that delegates work: serializ
 kind = "experiment"
 origin = "rsi audit of phase 2 (L-004 candidate since 01-02, never routed)"
 owner = "agent"
-trigger = "phase:03"
+trigger = "phase:04"
 check = { type = "file_exists", path = ".paul/experiments/L-004.md" }
 
 [[debt]]
@@ -173,6 +176,7 @@ title = "Suites for fundBudget, earnTopup and openingBalance before phase 3 wire
 kind = "tech"
 origin = "02-02 unify (divergent reflect lens)"
 owner = "agent"
+status = "done"
 blocking = "phase-3-exit"
 trigger = "phase:03"
 check = { type = "file_exists", path = "loyalty-api/test/ledger/fund-opening.spec.ts" }
@@ -196,3 +200,43 @@ owner = "owner"
 status = "done"
 trigger = "phase:03"
 check = { type = "command", run = "git ls-files loyalty-api/src/modules/ledger loyalty-api/test/ledger loyalty-api/migrations/0003_ledger.sql loyalty-api/test/modules/ledger-accounts.spec.ts loyalty-api/test/modules/ledger-core.spec.ts | wc -l", expect = "16" }
+
+[[debt]]
+id = "DEBT-021"
+title = "Deployment ordering for event publishing: the api mode posts LedgerPosted/BudgetThresholdReached through pg-boss (D4), but the pgboss schema and the app role's send grants exist only after a worker start() or an explicit provisioning step; a fresh deploy whose api boots before any worker fails every publish with permission denied (caught by the campaigns e2e). The deploy runbook/migration must provision the schema as schema_owner and grant the app role before the api accepts writes"
+kind = "tech"
+origin = "03-03 apply (campaign approval e2e)"
+owner = "owner"
+blocking = "phase-5-exit"
+trigger = "phase:05"
+check = { type = "file_exists", path = "loyalty-api/migrations/0006_pgboss_schema.sql" }
+
+[[debt]]
+id = "DEBT-022"
+title = "Phase 4 return integration: RETURN_DEDUCTION must credit the tenant issuer for ENDED/CLOSED campaigns (section 8) and reactivate a BUDGET_EXHAUSTED campaign that received budget back (the state table's 'budget returned by a deduction' trigger has no caller); the campaign_earned cap counters only accumulate - their treatment on returns is unsettled (DECISIONS D-006 carries the caller contract)"
+kind = "tech"
+origin = "03-03 unify (phase reflect)"
+owner = "agent"
+blocking = "phase-4-exit"
+trigger = "phase:04"
+check = { type = "file_exists", path = "loyalty-api/test/campaigns/return-path.spec.ts" }
+
+[[debt]]
+id = "DEBT-023"
+title = "postCampaignEarn retry convergence: a repeated line's EARN key returns the existing txn but the gate then re-records campaign_earned, re-adds the over_budget rest, and crossThresholds republishes 80/100 on every posting at or above the threshold - phase 4's nightly re-runs must converge (section 7: reproducible on every re-run); add the crossing state and a retry pin to the budget suite"
+kind = "tech"
+origin = "03-03 unify (phase reflect)"
+owner = "agent"
+blocking = "phase-4-exit"
+trigger = "phase:04"
+check = { type = "command", run = "grep -c \"retry\" loyalty-api/test/campaigns/budget.spec.ts", expect = "1" }
+
+[[debt]]
+id = "DEBT-024"
+title = "Scheduler jobs for campaigns: the lifecycle transitions APPROVED->ACTIVE (start date), ->ENDED (end + grace) and ->CLOSED (return age limit) plus the quarterly tier recalculation are unit-walked only - the spec's src/scheduler/schedules.ts table (Daily 00:05 lifecycle, Quarterly 01:30 tier recalculation) is assigned to no phase in PLANNING's build order; wire them with the phase 5 scheduler and reconcile the phase assignment at the next roadmap review"
+kind = "tech"
+origin = "03-03 unify (phase reflect)"
+owner = "agent"
+blocking = "phase-5-exit"
+trigger = "phase:04"
+check = { type = "file_exists", path = "loyalty-api/src/modules/campaigns/lifecycle.job.ts" }

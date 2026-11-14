@@ -44,6 +44,11 @@ export async function bootLedgerHarness(): Promise<LedgerHarness> {
   const env = process.env as Record<string, string | undefined>;
   const db = new Kysely<Record<string, never>>({
     dialect: new PostgresDialect({ pool: new Pool({ connectionString: env.DATABASE_URL }) }),
+    log: (event) => {
+      if (event.level === 'error') {
+        console.log('KYSELY-ERROR', event.error instanceof Error ? event.error.message : event.error, '|', event.query.sql.slice(0, 300));
+      }
+    },
   });
   const platformDb = new Kysely<Record<string, never>>({
     dialect: new PostgresDialect({ pool: new Pool({ connectionString: env.PLATFORM_DATABASE_URL }) }),
@@ -85,6 +90,8 @@ export interface IsolatedLedger {
   readonly tenantId: string;
   readonly membershipId: string;
   readonly identityId: string;
+  readonly makerId: string;
+  readonly checkerId: string;
 }
 
 /**
@@ -102,6 +109,8 @@ export async function createIsolatedTenant(harness: LedgerHarness): Promise<Isol
   );
   const identityId = uuidv7();
   const membershipId = uuidv7();
+  const makerId = uuidv7();
+  const checkerId = uuidv7();
   await withTenantTransaction(harness.db, tenantId, async (trx) => {
     await forTenant(trx, tenantId);
     await trx.executeQuery(
@@ -115,8 +124,20 @@ export async function createIsolatedTenant(harness: LedgerHarness): Promise<Isol
     await forMembership(trx, tenantId, membershipId);
     await ensureAccount(trx, { tenantId, accountType: 'campaign_budget', ownerRef: DEMO_CAMPAIGN_ID });
     await ensureAccount(trx, { tenantId, accountType: 'redeemed', ownerRef: PROVIDER });
+    // Campaign staff: the approval rows carry maker/checker foreign keys,
+    // so the fixture carries two real staff users with the campaign roles.
+    await trx.executeQuery(
+      sql`insert into staff_user (staff_user_id, email, display_name, status) values (${makerId}, ${`maker-${tenantId}@ledger-fixture.test`}, 'Fixture Maker', 'ACTIVE')`.compile(trx),
+    );
+    await trx.executeQuery(
+      sql`insert into staff_user (staff_user_id, email, display_name, status) values (${checkerId}, ${`checker-${tenantId}@ledger-fixture.test`}, 'Fixture Checker', 'ACTIVE')`.compile(trx),
+    );
+    await trx.executeQuery(
+      sql`insert into staff_role (tenant_id, staff_user_id, role) values (${tenantId}, ${makerId}, 'TM_MAKER'), (${tenantId}, ${checkerId}, 'TM_CHECKER')`.compile(trx),
+    );
+
   });
-  return { tenantId, membershipId, identityId };
+  return { tenantId, membershipId, identityId, makerId, checkerId };
 }
 
 export interface RebuildRow {

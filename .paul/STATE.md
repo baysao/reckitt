@@ -19,23 +19,24 @@ DEBT-002 is confirmed
 ## Current Position
 
 Milestone: v0.1 Initial Release
-Phase: 3 of 10 (Rule engine and campaigns) - Planning
-Plan: 03-01..03-03 created, awaiting approval
-Status: Phase 3 plans drafted; DEBT-002 discharged (D-005, the OQ11 defaults are confirmed facts)
-Last activity: 2026-11-14T23:10:00+07:00 - Created the three phase 3 plans after the OQ11 confirmation
+Phase: 3 of 10 (Rule engine and campaigns) - COMPLETE (unified)
+Plan: 03-01..03-03 applied, unified, phase closed
+Status: Phase 3 closed; next action is phase 4 planning (schedule DEBT-022/023)
+Last activity: 2026-11-15T01:30:00+07:00 - Unified phase 3 (reflect reviewer, store reconciliation, phase transition)
 
 Progress:
-- Milestone: [██░░░░░░░░] 20% (2 of 10 phases)
+- Milestone: [███░░░░░░░] 30% (3 of 10 phases)
 - Phase 1: [██████████] 100%
 - Phase 2: [██████████] 100%
-- Phase 3: [░░░░░░░░░░] 0%
+- Phase 3: [██████████] 100%
+- Phase 4: [░░░░░░░░░░] 0%
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Phase 3: plans created, awaiting approval]
+  ✓        ✓        ✓     [Phase 3 closed: 03-01..03-03 unified]
 ```
 
 ## Accumulated Context
@@ -55,7 +56,7 @@ and the spec:
 - D6: four repositories (`loyalty-api`, `loyalty-admin`, `loyalty-shop-app`,
   `loyalty-rep-app`)
 
-Owner decisions D-001 to D-005 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints, aggregate held protection, OQ11 defaults confirmed unchanged).
+Owner decisions D-001 to D-006 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints, aggregate held protection, OQ11 defaults confirmed unchanged, the rule-engine caller contract).
 
 Also fixed: `.paul/PLANNING.md` is EGM-synced from the spec (do not edit by
 hand; change the spec, then re-run the sync); where files differ, the spec
@@ -65,7 +66,7 @@ wins. The original V3 plan is archived at
 
 ### Deferred Issues
 
-20 rows in `.paul/DEBT.toml`, none overdue (done: 001, 008, 009, 011, 012):
+24 rows in `.paul/DEBT.toml`, none overdue (done: 001, 002, 008, 009, 011, 012, 015, 016, 018, 020):
 
 - DEBT-002: confirm Open Question 11 defaults before phase 3 (owner,
   blocks phase-3-exit).
@@ -86,12 +87,22 @@ wins. The original V3 plan is archived at
   callers (agent, blocks phase-3-exit).
 - DEBT-019: ledger partition horizon (2027-03-01) + orphan measurement;
   renewal owner is the phase 5 cron (agent, blocks phase-5-exit).
-- DEBT-020: COMMIT the phase 2 ledger deliverables - UNIFIED is not LANDED;
-  28 paths uncommitted (owner, before phase 3 planning).
+- DEBT-020: done (the phase 2 tree landed in c43c049).
+- DEBT-021: pgboss deployment ordering - the api mode's publishes need the
+  schema + app grants before any worker start (owner, blocks phase-5-exit).
+- DEBT-022: the phase 4 return integration (issuer credit for
+  ENDED/CLOSED, the BUDGET_EXHAUSTED reactivation on returned budget, the
+  campaign_earned-on-return treatment per D-006; agent, blocks
+  phase-4-exit).
+- DEBT-023: postCampaignEarn retry convergence + the threshold crossing
+  state (agent, blocks phase-4-exit).
+- DEBT-024: the campaigns scheduler jobs (lifecycle + quarterly tier
+  recalculation; agent, blocks phase-5-exit).
 
-Pile-up: 15 non-blocking-equivalent rows against a budget of 12 - over
-budget. The next PLAN must schedule DEBT-002 and DEBT-018 and add no new
-rows without discharging.
+Pile-up: 14 non-done rows against a budget of 12 - over by 2 (three new
+phase-fence rows from the unify reflect). The next PLAN must schedule
+DEBT-022 and DEBT-023 (they block phase-4-exit) and add no new rows
+without discharging.
 
 ### Blockers/Concerns
 
@@ -102,25 +113,24 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 
 ## Session Continuity
 
-Last session: 2026-11-14
-Stopped at: Phase 3 plans 03-01..03-03 drafted and awaiting approval. The
-OQ11 gate cleared first: the owner confirmed every default unchanged
-(D-005), the spec's proposal sentence is amended, DEBT-002 discharged.
-Plans: 03-01 migration 0004 + campaigns module (lifecycle, versions,
-conflict check, api.md section 7 routes); 03-02 the pure rule engine (six
-rule kinds, 7-step order, rounding remainder, return recalculation);
-03-03 budget service + simulation + the phase suites + the DEBT-018
-coverage suites + the demo.
-Next action: Review and approve the plans, then run
-/paul:apply .paul/phases/03-rule-engine-campaigns/03-01-PLAN.md
-Resume file: .paul/phases/03-rule-engine-campaigns/03-01-PLAN.md
-Resume context: LEARNINGS L-012..L-018 (unify panel candidates) are this
-phase's verification obligations; DEBT-016/017 (rsi experiments) and
-DEBT-018 (coverage suites) are 03-03 obligations; the tree is landed
-through 8779f8e.
+Last session: 2026-11-15
+Stopped at: Phase 3 (Rule engine and campaigns) complete and unified:
+migration 0004, the campaigns module (lifecycle, versions, conflict check,
+api.md section 7 routes), the pure rule engine (six kinds, 7-step order,
+rounding remainder, return recalculation), budget enforcement (the
+cap cut, over_budget_line, the raise payout, thresholds), the simulation,
+and the phase suites + demo. 296/296 tests, boot smoke green.
+Next action: /paul:plan for Phase 4; schedule DEBT-022 and DEBT-023 (they
+block phase-4-exit) and confirm DEBT-003's ERP samples with the design
+partner when available. The phase 3 tree is UNCOMMITTED (UNIFIED is not
+LANDED) - commit before or during phase 4 planning.
+Resume file: .paul/phases/03-rule-engine-campaigns/03-03-SUMMARY.md
+Resume context: LEARNINGS L-007/L-011/L-006 validated this phase; L-019
+(audit actor uuid) is new; D-006 pins the rule-engine caller contract;
+DEBT-021/022/023/024 fence phases 4-5.
 
 Git strategy: branch `main`; first commit `05847d4` holds `.paul/`.
 
 ---
 *STATE.md - Updated after every significant action*
-*Last updated: 2026-11-14*
+*Last updated: 2026-11-15*

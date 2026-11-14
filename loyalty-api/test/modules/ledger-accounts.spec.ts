@@ -106,11 +106,15 @@ describe('forProvider', () => {
   });
 });
 
-describe('forCampaign', () => {
-  it('refuses until phase 3 wires it - no fake campaign provisioning', async () => {
+describe('forCampaign (wired in plan 03-03)', () => {
+  it('provisions the campaign_budget account keyed on the campaign id', async () => {
     const { trx, queries } = recordingTrx();
 
-    await expect(forCampaign(trx, 't-1', 'c-1')).rejects.toThrow(/phase 3 seam/);
-    expect(queries).toEqual([]);
+    await forCampaign(trx, 't-1', 'c-1');
+    expect(queries).toHaveLength(1);
+    expect(queries[0]!.sql).toMatch(INSERT_PATTERN);
+    expect(queries[0]!.sql).toMatch(CONFLICT_PATTERN);
+    expect(queries[0]!.parameters[2]).toBe('campaign_budget');
+    expect(queries[0]!.parameters[3]).toBe('c-1');
   });
 });

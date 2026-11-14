@@ -26,6 +26,8 @@ import { CodeExistsError, TenancyService, TenantRow } from '../src/modules/tenan
 import { DEFAULT_TENANT_SETTINGS, TenantSettingsService, assertAccentPasses } from '../src/modules/tenancy/tenant-settings.service';
 import { StaffService } from '../src/modules/identity/staff.service';
 import { MembershipImportService } from '../src/modules/master-data/imports/membership-import.service';
+import { CampaignsService } from '../src/modules/campaigns/campaigns.service';
+import { SimulationService } from '../src/modules/campaigns/simulation.service';
 import { LedgerService } from '../src/modules/ledger/ledger.service';
 import { ensureAccount, forMembership, forProvider, forTenant } from '../src/modules/ledger/accounts';
 import { redeemKey } from '../src/modules/ledger/idempotency-keys';
@@ -100,11 +102,16 @@ async function superAdminOf(staff: StaffService, tenantId: string): Promise<{ st
 /** Read-only: the membership and identity ids the demo phone holds in this tenant, if any. */
 async function readMembership(db: KyselyDatabase, tenantId: string, phoneHmac: Buffer): Promise<{ membership_id: string; shop_identity_id: string } | undefined> {
   return withTenantTransaction(db, tenantId, async (trx) => {
+    // ORDER BY: several memberships can share the demo phone across test
+    // runs; a deterministic pick keeps the ledger demo's account reads
+    // stable (the demo's idempotency keys converge on whichever membership
+    // the first run picked).
     const row = await selectOneRow(
       trx,
       sql`select m.membership_id, m.shop_identity_id from shop_membership m
           join shop_identity i on i.shop_identity_id = m.shop_identity_id
-          where m.tenant_id = ${tenantId} and i.phone_hmac = ${phoneHmac}`.compile(trx),
+          where m.tenant_id = ${tenantId} and i.phone_hmac = ${phoneHmac}
+          order by m.membership_id limit 1`.compile(trx),
     );
     return row ? { membership_id: row.membership_id as string, shop_identity_id: row.shop_identity_id as string } : undefined;
   });
@@ -157,6 +164,7 @@ export interface SeedResult {
   readonly tokenB: string;
   readonly port: number;
   readonly demo: LedgerDemoResult;
+  readonly campaignSimulation: { readonly points_total: number; readonly budget_used_pct: number };
 }
 
 /**
@@ -214,6 +222,38 @@ async function runLedgerDemo(db: KyselyDatabase, ledger: LedgerService, tenantId
   });
 }
 
+
+/**
+ * The step 3 demo's campaign: converged by name (the seed's check-then-
+ * create rule), submitted and approved through the service hooks so the
+ * budget funds through the real ledger path.
+ */
+async function ensureDemoCampaign(db: KyselyDatabase, campaigns: CampaignsService, tenantId: string, adminId: string): Promise<{ campaign_id: string }> {
+  const existing = await db.executeQuery(
+    sql`select c.campaign_id from campaign c where c.tenant_id = ${tenantId} and c.name = 'Demo Campaign' limit 1`.compile(db),
+  );
+  const found = existing.rows[0] as { campaign_id: string } | undefined;
+  if (found) {
+    return { campaign_id: found.campaign_id };
+  }
+  const created = await campaigns.createCampaign(tenantId, adminId, {
+    name: 'Demo Campaign',
+    period: { starts_on: '2026-01-01', ends_on: '2027-12-31' },
+    scope: {},
+    rules: [
+      { kind: 'FIXED_RATE', pointsPerAmount: 1, amountUnit: 10000 },
+      { kind: 'TIER_MULTIPLIER', multipliers: { THANH_VIEN: 1.0, BAC: 1.1, VANG: 1.2, KIM_CUONG: 1.5 } },
+    ],
+    stacking: false,
+    budget: 100000,
+  });
+  const submitted = await campaigns.submitVersion(tenantId, adminId, created.campaign_id, undefined);
+  await campaigns.applyApprovedChange(tenantId, adminId, submitted.approval_id, {
+    kind: 'CAMPAIGN_VERSION', campaign_id: created.campaign_id, version: created.version,
+  });
+  return { campaign_id: created.campaign_id };
+}
+
 /** Seeds the demo data and returns it; idempotent, safe to call repeatedly. */
 export async function runSeed(): Promise<SeedResult> {
   // The contrast gate refuses to seed a brand whose accent fails any pair.
@@ -228,7 +268,10 @@ export async function runSeed(): Promise<SeedResult> {
   const tenancy = new TenancyService(db, platformDb, keys);
   // The login stores (Redis lockout, mfa session) are unused by the seed's
   // user-creation path; stubs keep the constructor honest without Redis.
-  const staff = new StaffService(db, platformDb, keys, envConfig as never, settings, {
+  const seedPublisher = createEventPublisher({ send: async () => 'seed-job' });
+  const seedLedger = new LedgerService(seedPublisher);
+  const campaigns = new CampaignsService(db, seedLedger, seedPublisher);
+  const staff = new StaffService(db, platformDb, keys, envConfig as never, settings, campaigns, {
     lockout: { incr: async () => 1, reset: async () => undefined },
     mfa: { put: async () => undefined, get: async () => null, delete: async () => undefined },
   });
@@ -325,6 +368,24 @@ export async function runSeed(): Promise<SeedResult> {
     }
     const demo = await runLedgerDemo(db, ledger, tenantA.tenant_id, memberships[0]!.membership_id);
 
+    // The step 3 demo (phase 3): a seeded campaign, approved (which funds
+    // its budget through the ledger), simulated over a sample period.
+    const demoCampaign = await ensureDemoCampaign(db, campaigns, tenantA.tenant_id, adminA.staff_user_id);
+    const simulation = new SimulationService(db, campaigns);
+    const campaignSimulation = await simulation.simulate(tenantA.tenant_id, demoCampaign.campaign_id, {
+      invoice_from: '2026-11-01',
+      invoice_to: '2026-11-30',
+      samples: [{
+        invoiceDate: '2026-11-10',
+        membershipId: memberships[0]!.membership_id,
+        tierOnInvoiceDate: 'VANG',
+        lines: [
+          { lineId: 'demo-1', lineNo: 1, skuId: 'SKU-A', quantity: 2, preTaxAmount: 1_200_000, channel: 'GT', outletType: 'SHOP', territory: 'HCM', distributorCode: 'DLV' },
+          { lineId: 'demo-2', lineNo: 2, skuId: 'SKU-B', quantity: 1, preTaxAmount: 800_000, channel: 'GT', outletType: 'SHOP', territory: 'HCM', distributorCode: 'DLV' },
+        ],
+      }],
+    });
+
     // The demo tokens: a real login needs the TOTP second factor and the
     // admin app does not exist yet, so the seed mints a 15 minute staff
     // access token per tenant and prints the curl commands a person runs.
@@ -359,6 +420,7 @@ export async function runSeed(): Promise<SeedResult> {
       tokenB,
       port: Number(env.PORT) || 3000,
       demo,
+      campaignSimulation,
     };
   } finally {
     await db.destroy();
@@ -381,6 +443,9 @@ async function main(): Promise<void> {
   console.log(`  REDEEM   txn=${seed.demo.redeemTxnId ?? '(not posted)'}`);
   console.log(`  EXPIRE   txn=${seed.demo.expireTxnId ?? `(nothing past expiry for ${seed.demo.runMonth})`}`);
   console.log(`  balances shop_points stored=${seed.demo.stored} rebuilt=${seed.demo.rebuilt} equal=${seed.demo.stored === seed.demo.rebuilt}`);
+  console.log('');
+  console.log('Step 3 campaign demo (a seeded campaign simulated over a sample period):');
+  console.log(`  simulation points_total=${seed.campaignSimulation.points_total} budget_used_pct=${seed.campaignSimulation.budget_used_pct}%`);
   console.log('');
   console.log('Demo commands (tenant A cannot read tenant B):');
   console.log("  # 1. Tenant A lists its shops: only tenant A's membership appears.");

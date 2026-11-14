@@ -21,7 +21,8 @@
     "migrate": "node --env-file=.env scripts/migrate.mjs",
     "seed": "tsx scripts/seed.ts",
     "boot:smoke": "node scripts/boot-smoke.mjs",
-    "typecheck:tests": "tsc --noEmit -p tsconfig.test.json"
+    "typecheck:tests": "tsc --noEmit -p tsconfig.test.json",
+    "test:campaign": "vitest run test/campaigns test/modules/campaigns-lifecycle.spec.ts test/modules/rule-engine.spec.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3",

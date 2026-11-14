@@ -65,16 +65,9 @@ export async function forProvider(trx: KyselyTx, tenantId: string, provider: str
 
 /**
  * The first approval of a campaign version provisions campaign_budget
- * (schema.md account provisioning). The campaigns module and migration
- * 0004 arrive in phase 3, so the seam is named here and refuses to fake
- * the insert until then (plan 02-01 boundaries: no fake campaign
- * provisioning).
+ * (schema.md account provisioning). Wired in plan 03-03: the campaigns
+ * module calls it at version approval (the seam's caller contract).
  */
-export async function forCampaign(_trx: KyselyTx, _tenantId: string, _campaignId: string): Promise<never> {
-  void _trx;
-  void _tenantId;
-  void _campaignId;
-  throw new Error(
-    'forCampaign is the phase 3 seam: campaign_budget provisioning is wired by campaigns.service.approveVersion once migration 0004 lands',
-  );
+export async function forCampaign(trx: KyselyTx, tenantId: string, campaignId: string): Promise<void> {
+  await ensureAccount(trx, { tenantId, accountType: 'campaign_budget', ownerRef: campaignId });
 }

@@ -15,6 +15,29 @@ export const EVENT_PUBLISHER = 'LOYALTY_EVENT_PUBLISHER';
  * carry the provider so the DI graph is complete everywhere, and the
  * publisher only ever issues sends bound to an open transaction.
  */
+/**
+ * The api mode posts LedgerPosted (D4: events are jobs in the same
+ * transaction), but pg-boss's schema exists only after a start() - the
+ * worker's start is NOT a precondition for the api's writes. The
+ * publisher therefore starts the boss lazily on the first send
+ * (idempotent in pg-boss v10); later sends reuse it.
+ */
+function createLazyStartedPublisher(url: string): EventPublisher {
+  const boss = new PgBoss({ connectionString: url });
+  let started: Promise<PgBoss> | null = null;
+  const ensureStarted = (): Promise<PgBoss> => {
+    started ??= boss.start().then(() => boss);
+    return started;
+  };
+  const delegate = createEventPublisher(boss);
+  return {
+    async publish(trx, name, payload) {
+      await ensureStarted();
+      return delegate.publish(trx, name, payload);
+    },
+  };
+}
+
 const eventPublisherProvider = {
   provide: EVENT_PUBLISHER,
   inject: [ConfigService],
@@ -23,7 +46,7 @@ const eventPublisherProvider = {
     if (!url) {
       throw new Error('DATABASE_URL is missing: the ledger event publisher cannot be built without it');
     }
-    return createEventPublisher(new PgBoss({ connectionString: url }));
+    return createLazyStartedPublisher(url);
   },
 };
 
@@ -36,6 +59,6 @@ const eventPublisherProvider = {
 @Module({
   imports: [CommonModule],
   providers: [eventPublisherProvider, LedgerService],
-  exports: [LedgerService],
+  exports: [LedgerService, EVENT_PUBLISHER],
 })
 export class LedgerModule {}

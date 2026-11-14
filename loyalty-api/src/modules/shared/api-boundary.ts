@@ -106,6 +106,9 @@ export class ApiErrorFilter {
         .json({ code: status === 404 ? 'NOT_FOUND' : 'VALIDATION', message, request_id: requestId });
       return;
     }
+    // A 500 that hides its cause is a defect that compounds (L-006): the
+    // underlying error goes to the server log with the request id.
+    console.error(`[internal-error] ${requestId}`, error);
     response
       .status(500)
       .json({ code: 'INTERNAL', message: 'internal error', request_id: requestId });

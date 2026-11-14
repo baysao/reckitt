@@ -19,9 +19,9 @@ phases = 10
 
 # ─── Phase ───────────────────────────────────────────────────
 [phase]
-number = 3
-name = "Rule engine and campaigns"
-status = "planning"
+number = 4
+name = "Nightly intake, returns, notifications"
+status = "not_started"
 plans_completed = 0
 
 # ─── Loop ────────────────────────────────────────────────────
@@ -34,6 +34,6 @@ groom = true
 
 # ─── Stats ───────────────────────────────────────────────────
 [stats]
-total_plans = 7
-total_phases = 2
-last_activity = "2026-11-14T22:35:00+07:00"
+total_plans = 10
+total_phases = 3
+last_activity = "2026-11-15T01:30:00+07:00"
