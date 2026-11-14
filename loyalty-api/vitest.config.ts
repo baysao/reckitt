@@ -4,6 +4,14 @@ export default defineConfig({
   test: {
     include: ['test/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
     environment: 'node',
+    pool: 'threads',
+    poolOptions: {
+      threads: {
+        // The suites are pure (in-memory stubs, named errors) and share no
+        // mutable state, so per-file isolation buys nothing here.
+        isolate: false,
+      },
+    },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

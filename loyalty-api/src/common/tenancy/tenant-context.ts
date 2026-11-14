@@ -100,6 +100,35 @@ export function platformAuditStatement(audit: PlatformAudit, auditId: string): P
   return sql`insert into platform_audit_record (audit_id, actor_type, actor_id, action, tenant_ids, detail) values (${auditId}, ${audit.actorType}, ${audit.actorId}, ${audit.action}, ${audit.tenantIds ?? []}, ${JSON.stringify(audit.detail)}::jsonb)`.compile(compileOnlyDb);
 }
 
+/**
+ * One audit_record row (0002, append-only) for a tenant-scoped admin
+ * mutation, written on the SAME transaction as the change it describes so
+ * a rollback takes the audit row with it. Added in 01-03: the tenancy and
+ * identity modules both audit through this builder instead of inlining
+ * their own insert statements.
+ */
+export interface TenantAudit {
+  readonly tenantId: string;
+  readonly actorId: string;
+  readonly action: string;
+  readonly subjectType: string;
+  readonly subjectId: string;
+  readonly detail: Record<string, unknown>;
+}
+
+export function tenantAuditStatement(audit: TenantAudit, auditId: string): ParameterizedStatement {
+  return sql`insert into audit_record (tenant_id, audit_id, actor_id, action, subject_type, subject_id, detail) values (${audit.tenantId}, ${auditId}, ${audit.actorId}, ${audit.action}, ${audit.subjectType}, ${audit.subjectId}, ${JSON.stringify(audit.detail)}::jsonb)`.compile(compileOnlyDb);
+}
+
+/**
+ * Writes one tenant audit row on the open transaction. The transaction
+ * must already carry the tenant (withTenantTransaction), which is where
+ * the audit_record row level security policy reads app.tenant_id from.
+ */
+export async function writeTenantAudit(trx: KyselyTx, audit: TenantAudit): Promise<void> {
+  await runStatement(trx, tenantAuditStatement(audit, uuidv7()));
+}
+
 async function runStatement(trx: KyselyTx, statement: ParameterizedStatement): Promise<void> {
   await trx.executeQuery(CompiledQuery.raw(statement.sql, [...statement.parameters]));
 }

@@ -90,3 +90,12 @@ origin = "01-02 task 3"
 owner = "agent"
 trigger = "phase:01"
 check = { type = "command", run = "cd loyalty-api && npx tsc --noEmit -p tsconfig.test.json", expect = "exit 0 with no type errors" }
+
+[[debt]]
+id = "DEBT-010"
+title = "Reconcile the two api.md contract deviations from plan 01-03 (link/confirm carries phone in the body; session/switch response adds refresh_token) at the next api.md review"
+kind = "artifact"
+origin = "01-03 task 3"
+owner = "agent"
+trigger = "event:api-md-review"
+check = { type = "text_present", path = ".paul/design/specs/loyalty-system/api.md", pattern = "DEBT-010" }

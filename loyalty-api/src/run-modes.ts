@@ -2,6 +2,8 @@ import { DynamicModule, Type } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { CommonModule } from './common/common.module';
 import { HealthModule } from './modules/health/health.module';
+import { TenancyModule } from './modules/tenancy/tenancy.module';
+import { IdentityModule } from './modules/identity/identity.module';
 
 export type RunMode = 'api' | 'worker' | 'scheduler';
 
@@ -17,7 +19,7 @@ export interface RunModeDefinition {
 }
 
 export const RUN_MODE_REGISTRY: Record<RunMode, RunModeDefinition> = {
-  api: { featureModules: [HealthModule] },
+  api: { featureModules: [HealthModule, TenancyModule, IdentityModule] },
   worker: { featureModules: [] },
   scheduler: { featureModules: [] },
 };

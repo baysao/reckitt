@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { CommonModule } from '../src/common/common.module';
 import { HealthModule } from '../src/modules/health/health.module';
+import { IdentityModule } from '../src/modules/identity/identity.module';
+import { TenancyModule } from '../src/modules/tenancy/tenancy.module';
 import { UnknownRunModeError, modulesForRunMode } from '../src/run-modes';
 
 describe('modulesForRunMode', () => {
@@ -10,6 +12,8 @@ describe('modulesForRunMode', () => {
     expect(composed.module).toBe(AppModule);
     expect(composed.imports).toContain(CommonModule);
     expect(composed.imports).toContain(HealthModule);
+    expect(composed.imports).toContain(TenancyModule);
+    expect(composed.imports).toContain(IdentityModule);
   });
 
   it('composes worker and scheduler with the shared common module only', () => {
