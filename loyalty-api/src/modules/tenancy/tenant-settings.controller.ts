@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Query, UseFilters, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Query, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { uuidv7 } from '../../common/tenancy/tenant-context';
 import { AccessTokenGuard, ApiErrorFilter, CurrentClaims, PlatformOperatorGuard, RolesGuard } from '../shared/api-boundary';
+import { AuditInterceptor } from '../audit/audit.interceptor';
 import { SettingsPatch, TenantSettingsService } from './tenant-settings.service';
 import { CreateTenantCommand, TenancyService } from './tenancy.service';
 
@@ -10,13 +11,16 @@ import { CreateTenantCommand, TenancyService } from './tenancy.service';
  * and 15). Settings reads are staff routes; PUT /v1/settings and the
  * branding check are Super Admin (maker) routes; the /v1/platform/*
  * routes run without a tenant and are refused for any other caller.
- * Errors reach the client as the api.md envelope through the shared
- * filter.
+ * Every tenant-scoped mutation and export lands an audit_record row
+ * through the audit interceptor; the platform routes audit through
+ * platformOps. Errors reach the client as the api.md envelope through
+ * the shared filter.
  */
 @ApiTags('tenancy')
 @Controller()
 @UseFilters(new ApiErrorFilter())
 @UseGuards(AccessTokenGuard)
+@UseInterceptors(AuditInterceptor)
 export class TenantSettingsController {
   constructor(
     private readonly settings: TenantSettingsService,
@@ -107,10 +111,14 @@ export class TenantSettingsController {
 
   @Get('platform/audit')
   @UseGuards(PlatformOperatorGuard)
-  platformAudit(@Query() query: { cursor?: string; limit?: string }) {
+  platformAudit(@Query() query: { cursor?: string; limit?: string; tenant_id?: string; actor?: string; from?: string; to?: string }) {
     return this.tenancy.getPlatformAudit('platform.console', {
       cursor: query.cursor,
       limit: query.limit ? Number(query.limit) : undefined,
+      tenant_id: query.tenant_id,
+      actor: query.actor,
+      from: query.from,
+      to: query.to,
     });
   }
 

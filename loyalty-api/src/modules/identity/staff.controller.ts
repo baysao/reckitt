@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, UseFilters, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { uuidv7 } from '../../common/tenancy/tenant-context';
 import { AccessTokenGuard, ApiErrorFilter, CurrentClaims, RolesGuard } from '../shared/api-boundary';
+import { AuditInterceptor } from '../audit/audit.interceptor';
 import { AccessTokenClaims } from '../../common/auth/tokens';
 import { StaffService } from './staff.service';
 
@@ -11,12 +12,14 @@ import { StaffService } from './staff.service';
  * /v1/approvals routes from section 7 limited to the two kinds phase 1
  * stores (settings changes and user role changes). Maker routes require
  * SUPER_ADMIN; approve and reject require a checker role, checked again
- * inside the service against staff_role.
+ * inside the service against staff_role. Every mutation also lands an
+ * audit_record row through the audit interceptor.
  */
 @ApiTags('tenancy-admin')
 @Controller()
 @UseFilters(new ApiErrorFilter())
 @UseGuards(AccessTokenGuard)
+@UseInterceptors(AuditInterceptor)
 export class StaffController {
   constructor(private readonly staff: StaffService) {}
 

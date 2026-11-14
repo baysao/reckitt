@@ -1,6 +1,7 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, Put, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, Put, Req, UseGuards, UseFilters, UseInterceptors } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AccessTokenGuard, ApiErrorFilter, BareRequest, CurrentClaims, bearerToken } from '../shared/api-boundary';
+import { AuditInterceptor } from '../audit/audit.interceptor';
 import { ShopIdentityService } from './shop-identity.service';
 import { LinkingService } from './linking.service';
 import { StaffService } from './staff.service';
@@ -12,11 +13,14 @@ import { OtpInvalidError } from '../../common/auth/otp';
  * login steps, the membership switcher, the shop /v1/me surface and the
  * two linking routes. Handlers only check the request shape and pass
  * domain questions to the services; the shared filter formats every
- * error as the api.md envelope.
+ * error as the api.md envelope. The audit interceptor records
+ * tenant-scoped mutations (the unauthenticated login routes carry no
+ * claims and record nothing).
  */
 @ApiTags('identity')
 @Controller()
 @UseFilters(new ApiErrorFilter())
+@UseInterceptors(AuditInterceptor)
 export class AuthController {
   constructor(
     private readonly identity: ShopIdentityService,

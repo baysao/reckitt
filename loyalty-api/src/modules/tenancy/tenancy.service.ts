@@ -9,6 +9,7 @@ import {
   KyselyTx,
   platformOps,
   uuidv7,
+  withTenantTransaction,
 } from '../../common/tenancy/tenant-context';
 import { apiError } from '../shared/api-boundary';
 import { assertAccentPasses, DEFAULT_TENANT_SETTINGS } from './tenant-settings.service';
@@ -75,9 +76,17 @@ export class TenancyService {
 
   /**
    * POST /v1/platform/tenants: the accent passes the contrast gate first
-   * (ACCENT_CONTRAST_FAILED before any write), the code is checked inside
-   * the transaction (CODE_EXISTS), then the tenant, its default settings
-   * row and the invited Super Admin land in one transaction, audited.
+   * (ACCENT_CONTRAST_FAILED before any write), then two transactions
+   * land the tenant. The platform pool creates the tenant row and
+   * audits the console call (platform_ops authority over the tenant
+   * table); the application pool carries the tenant-scoped half (the
+   * invited Super Admin, the default settings row and the SUPER_ADMIN
+   * role) because the grants give platform_ops only SELECT on
+   * staff_user, tenant_settings and staff_role (migrations 0001 and
+   * 0002), while app writes those tables under row level security. A
+   * failure in the second transaction leaves the tenant row alone; the
+   * call can be retried after the CODE_EXISTS path is repaired by hand,
+   * and the seed converges through its own check-then-create steps.
    */
   async createTenant(actorId: string, command: CreateTenantCommand): Promise<{ tenant_id: string }> {
     assertAccentPasses(command.accent);
@@ -91,6 +100,18 @@ export class TenancyService {
       await trx.executeQuery(
         sql`insert into tenant (tenant_id, code, display_name, status) values (${tenantId}, ${command.code}, ${command.name}, 'ONBOARDING')`.compile(trx),
       );
+      return tenantId;
+    }, {
+      actorType: 'PLATFORM_OPERATOR',
+      actorId,
+      action: 'tenant.create',
+      tenantIds: [tenantId],
+      detail: { code: command.code, name: command.name, accent: command.accent, admin_email: command.admin_email },
+    });
+    await withTenantTransaction(this.db, tenantId, async (trx) => {
+      await trx.executeQuery(
+        sql`insert into staff_user (staff_user_id, email, display_name, status) values (${adminId}, ${command.admin_email}, ${command.name}, 'INVITED')`.compile(trx),
+      );
       await trx.executeQuery(
         sql`insert into tenant_settings (tenant_id, channels, outlet_types, point_value_vnd, expiry_months, tiers, accent_hex, app_display_name,
               enabled_providers, feature_switches, price_tolerance_vnd, unmapped_retention_days, return_age_limit_days,
@@ -103,19 +124,9 @@ export class TenancyService {
               ${DEFAULT_TENANT_SETTINGS.daily_redemption_limit}, ${DEFAULT_TENANT_SETTINGS.earn_queue_concurrency})`.compile(trx),
       );
       await trx.executeQuery(
-        sql`insert into staff_user (staff_user_id, email, display_name, status) values (${adminId}, ${command.admin_email}, ${command.name}, 'INVITED')`.compile(trx),
-      );
-      await trx.executeQuery(
         sql`insert into staff_role (tenant_id, staff_user_id, role) values (${tenantId}, ${adminId}, 'SUPER_ADMIN')`.compile(trx),
       );
       this.provisionLedgerAccounts(tenantId);
-      return tenantId;
-    }, {
-      actorType: 'PLATFORM_OPERATOR',
-      actorId,
-      action: 'tenant.create',
-      tenantIds: [tenantId],
-      detail: { code: command.code, name: command.name, accent: command.accent, admin_email: command.admin_email },
     });
     return { tenant_id: tenantId };
   }
@@ -143,14 +154,19 @@ export class TenancyService {
     });
   }
 
-  /** PATCH /v1/platform/tenants/{id}: status on the tenant row, features merged into settings. */
+  /**
+   * PATCH /v1/platform/tenants/{id}: status on the tenant row, features
+   * merged into settings. The tenant status lands on the platform pool
+   * (platform table); the settings write goes through the tenant pool
+   * under row level security (platform_ops only SELECTs tenant tables).
+   */
   async updateTenant(actorId: string, tenantId: string, patch: { status?: string; features?: Record<string, boolean> }): Promise<{ tenant_id: string; status: string; features: Record<string, boolean> }> {
     if (patch.status !== undefined && !TENANT_STATUSES.includes(patch.status as (typeof TENANT_STATUSES)[number])) {
       throw Object.assign(new Error(`status must be one of ${TENANT_STATUSES.join(', ')}`), apiError(422, 'RULE_INVALID', [
         { field: 'status', issue: `must be one of ${TENANT_STATUSES.join(', ')}` },
       ]));
     }
-    return platformOps(this.db, this.platformDb, async (trx) => {
+    const result = await platformOps(this.db, this.platformDb, async (trx) => {
       const rows = await selectRows(
         trx,
         sql`select t.status as status, ts.feature_switches as feature_switches
@@ -163,14 +179,7 @@ export class TenancyService {
       if (patch.status !== undefined) {
         await trx.executeQuery(sql`update tenant set status = ${patch.status} where tenant_id = ${tenantId}`.compile(trx));
       }
-      let features: Record<string, boolean> = (rows[0].feature_switches as Record<string, boolean>) ?? {};
-      if (patch.features !== undefined) {
-        features = { ...features, ...patch.features };
-        await trx.executeQuery(
-          sql`update tenant_settings set feature_switches = ${JSON.stringify(features)}::jsonb, updated_at = now() where tenant_id = ${tenantId}`.compile(trx),
-        );
-      }
-      return { tenant_id: tenantId, status: (patch.status ?? rows[0].status) as string, features };
+      return { status: (patch.status ?? rows[0].status) as string, featureSwitches: (rows[0].feature_switches as Record<string, boolean>) ?? {} };
     }, {
       actorType: 'PLATFORM_OPERATOR',
       actorId,
@@ -178,6 +187,16 @@ export class TenancyService {
       tenantIds: [tenantId],
       detail: { ...patch },
     });
+    let features: Record<string, boolean> = result.featureSwitches;
+    if (patch.features !== undefined) {
+      features = { ...features, ...patch.features };
+      await withTenantTransaction(this.db, tenantId, async (trx) => {
+        await trx.executeQuery(
+          sql`update tenant_settings set feature_switches = ${JSON.stringify(features)}::jsonb, updated_at = now() where tenant_id = ${tenantId}`.compile(trx),
+        );
+      });
+    }
+    return { tenant_id: tenantId, status: result.status, features };
   }
 
   /**
@@ -222,26 +241,19 @@ export class TenancyService {
     });
   }
 
-  /** POST /v1/platform/distributor-accounts/{id}/link: the tenant's view of a platform distributor. */
+  /**
+   * POST /v1/platform/distributor-accounts/{id}/link: the tenant's view
+   * of a platform distributor. The platform pool resolves the account
+   * and audits the call; the distributor row itself is a tenant-scoped
+   * row written through the tenant pool under row level security.
+   */
   async linkDistributor(actorId: string, accountId: string, command: { tenant_id: string; distributor_code?: string }): Promise<{ distributor_id: string }> {
-    const distributorId = uuidv7();
-    await platformOps(this.db, this.platformDb, async (trx) => {
-      const account = await selectRows(trx, sql`select distributor_account_id from distributor_account where distributor_account_id = ${accountId}`.compile(trx));
-      if (account.length === 0) {
+    const account = await platformOps(this.db, this.platformDb, async (trx) => {
+      const rows = await selectRows(trx, sql`select distributor_account_id from distributor_account where distributor_account_id = ${accountId}`.compile(trx));
+      if (rows.length === 0) {
         throw Object.assign(new Error('no such distributor account'), apiError(404, 'NOT_FOUND'));
       }
-      const existing = await selectRows(
-        trx,
-        sql`select distributor_id from distributor where tenant_id = ${command.tenant_id} and distributor_account_id = ${accountId}`.compile(trx),
-      );
-      if (existing.length > 0) {
-        return existing[0].distributor_id as string;
-      }
-      await trx.executeQuery(
-        sql`insert into distributor (tenant_id, distributor_id, distributor_account_id, outbound_mode, status)
-          values (${command.tenant_id}, ${distributorId}, ${accountId}, 'PORTAL_QUEUE', 'ACTIVE')`.compile(trx),
-      );
-      return distributorId;
+      return rows[0].distributor_account_id as string;
     }, {
       actorType: 'PLATFORM_OPERATOR',
       actorId,
@@ -249,22 +261,52 @@ export class TenancyService {
       tenantIds: [command.tenant_id],
       detail: { distributor_account_id: accountId, distributor_code: command.distributor_code },
     });
-    return { distributor_id: distributorId };
+    return withTenantTransaction(this.db, command.tenant_id, async (trx) => {
+      const existing = await selectRows(
+        trx,
+        sql`select distributor_id from distributor where tenant_id = ${command.tenant_id} and distributor_account_id = ${account}`.compile(trx),
+      );
+      if (existing.length > 0) {
+        return { distributor_id: existing[0].distributor_id as string };
+      }
+      const distributorId = uuidv7();
+      await trx.executeQuery(
+        sql`insert into distributor (tenant_id, distributor_id, distributor_account_id, outbound_mode, status)
+          values (${command.tenant_id}, ${distributorId}, ${accountId}, 'PORTAL_QUEUE', 'ACTIVE')`.compile(trx),
+      );
+      return { distributor_id: distributorId };
+    });
   }
 
-  /** GET /v1/platform/audit: the platform audit trail, newest first, cursor keyed on occurred_at. */
-  async getPlatformAudit(actorId: string, query: { cursor?: string; limit?: number }): Promise<{ items: RawRow[]; next_cursor: string | null }> {
+  /**
+   * GET /v1/platform/audit: the platform audit trail, newest first,
+   * cursor keyed on occurred_at, filterable by tenant, actor and time
+   * range (api.md section 15).
+   */
+  async getPlatformAudit(actorId: string, query: { cursor?: string; limit?: number; tenant_id?: string; actor?: string; from?: string; to?: string }): Promise<{ items: RawRow[]; next_cursor: string | null }> {
     return platformOps(this.db, this.platformDb, async (trx) => {
       const limit = Math.min(Math.max(query.limit ?? 20, 1), 100);
-      const rows = query.cursor
-        ? await selectRows(
-            trx,
-            sql`select audit_id, actor_type, actor_id, action, tenant_ids, detail, occurred_at from platform_audit_record where occurred_at < ${query.cursor}::timestamptz order by occurred_at desc limit ${limit + 1}`.compile(trx),
-          )
-        : await selectRows(
-            trx,
-            sql`select audit_id, actor_type, actor_id, action, tenant_ids, detail, occurred_at from platform_audit_record order by occurred_at desc limit ${limit + 1}`.compile(trx),
-          );
+      const filters = [];
+      if (query.cursor) {
+        filters.push(sql`occurred_at < ${query.cursor}`);
+      }
+      if (query.tenant_id) {
+        filters.push(sql`${query.tenant_id}::uuid = any(tenant_ids)`);
+      }
+      if (query.actor) {
+        filters.push(sql`actor_id = ${query.actor}`);
+      }
+      if (query.from) {
+        filters.push(sql`occurred_at >= ${query.from}::timestamptz`);
+      }
+      if (query.to) {
+        filters.push(sql`occurred_at <= ${query.to}::timestamptz`);
+      }
+      const where = filters.length > 0 ? sql` where ${sql.join(filters, sql` and `)}` : sql``;
+      const rows = await selectRows(
+        trx,
+        sql`select audit_id, actor_type, actor_id, action, tenant_ids, detail, occurred_at from platform_audit_record${where} order by occurred_at desc limit ${limit + 1}`.compile(trx),
+      );
       const page = rows.slice(0, limit);
       const last = page[page.length - 1];
       return { items: page, next_cursor: rows.length > limit && last ? String(last.occurred_at) : null };
@@ -272,7 +314,7 @@ export class TenancyService {
       actorType: 'PLATFORM_OPERATOR',
       actorId,
       action: 'platform.audit.read',
-      detail: { cursor: query.cursor ?? null, limit: query.limit ?? 20 },
+      detail: { cursor: query.cursor ?? null, limit: query.limit ?? 20, tenant_id: query.tenant_id ?? null, actor: query.actor ?? null, from: query.from ?? null, to: query.to ?? null },
     });
   }
 }

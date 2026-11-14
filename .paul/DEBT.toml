@@ -99,3 +99,12 @@ origin = "01-03 task 3"
 owner = "agent"
 trigger = "event:api-md-review"
 check = { type = "text_present", path = ".paul/design/specs/loyalty-system/api.md", pattern = "DEBT-010" }
+
+[[debt]]
+id = "DEBT-011"
+title = "Add GRANT SELECT ON platform_audit_record TO platform_ops via a migration (or amend schema.md's grant table at review): the applied grants give platform_ops INSERT only, but api.md section 15 GET /v1/platform/audit reads the table through platform_ops (42501 at runtime). Applied manually on the live dev database for the demo."
+kind = "tech"
+origin = "01-04 task 2"
+owner = "agent"
+trigger = "phase:01"
+check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT has_table_privilege('platform_ops','platform_audit_record','SELECT')\\\"\"", expect = "t" }

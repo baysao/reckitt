@@ -12,6 +12,7 @@
     "forceConsistentCasingInFileNames": true,
     "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "./src",
     "baseUrl": "./",
     "strict": true,
     "noFallthroughCasesInSwitch": true,
@@ -23,6 +24,7 @@
     "node_modules",
     "dist",
     "test",
+    "scripts",
     "vitest.config.ts"
   ]
 }

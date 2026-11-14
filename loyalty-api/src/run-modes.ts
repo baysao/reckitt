@@ -4,6 +4,8 @@ import { CommonModule } from './common/common.module';
 import { HealthModule } from './modules/health/health.module';
 import { TenancyModule } from './modules/tenancy/tenancy.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { MasterDataModule } from './modules/master-data/master-data.module';
+import { AuditModule } from './modules/audit/audit.module';
 
 export type RunMode = 'api' | 'worker' | 'scheduler';
 
@@ -19,7 +21,7 @@ export interface RunModeDefinition {
 }
 
 export const RUN_MODE_REGISTRY: Record<RunMode, RunModeDefinition> = {
-  api: { featureModules: [HealthModule, TenancyModule, IdentityModule] },
+  api: { featureModules: [HealthModule, TenancyModule, IdentityModule, MasterDataModule, AuditModule] },
   worker: { featureModules: [] },
   scheduler: { featureModules: [] },
 };

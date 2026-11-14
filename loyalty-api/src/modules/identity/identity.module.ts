@@ -4,6 +4,7 @@ import { Redis } from 'ioredis';
 import { APP_DB, CommonModule, PLATFORM_DB } from '../../common/common.module';
 import { KyselyDatabase } from '../../common/tenancy/tenant-context';
 import { OtpRateLimiter } from '../../common/auth/otp';
+import { AuditModule } from '../audit/audit.module';
 import { TenancyModule } from '../tenancy/tenancy.module';
 import { AuthController } from './auth.controller';
 import { StaffController } from './staff.controller';
@@ -67,7 +68,7 @@ const staffLoginDepsProvider: Provider = {
 };
 
 @Module({
-  imports: [CommonModule, TenancyModule],
+  imports: [CommonModule, AuditModule, TenancyModule],
   controllers: [AuthController, StaffController],
   providers: [
     redisProvider,
