@@ -1,0 +1,43 @@
+import { DynamicModule, Type } from '@nestjs/common';
+import { AppModule } from './app.module';
+import { CommonModule } from './common/common.module';
+import { HealthModule } from './modules/health/health.module';
+
+export type RunMode = 'api' | 'worker' | 'scheduler';
+
+export class UnknownRunModeError extends Error {
+  constructor(mode: string) {
+    super(`Unknown RUN_MODE "${mode}". Expected api, worker, or scheduler.`);
+    this.name = 'UnknownRunModeError';
+  }
+}
+
+export interface RunModeDefinition {
+  readonly featureModules: Type[];
+}
+
+export const RUN_MODE_REGISTRY: Record<RunMode, RunModeDefinition> = {
+  api: { featureModules: [HealthModule] },
+  worker: { featureModules: [] },
+  scheduler: { featureModules: [] },
+};
+
+export function isRunMode(value: string): value is RunMode {
+  return Object.prototype.hasOwnProperty.call(RUN_MODE_REGISTRY, value);
+}
+
+export function parseRunMode(value: string): RunMode {
+  if (isRunMode(value)) {
+    return value;
+  }
+  throw new UnknownRunModeError(value);
+}
+
+export function modulesForRunMode(mode: string): DynamicModule {
+  const runMode = parseRunMode(mode);
+  const { featureModules } = RUN_MODE_REGISTRY[runMode];
+  return {
+    module: AppModule,
+    imports: [CommonModule, ...featureModules],
+  };
+}
