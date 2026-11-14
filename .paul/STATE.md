@@ -19,21 +19,21 @@ for planning build step 1
 ## Current Position
 
 Milestone: v0.1 Initial Release
-Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Planning
-Plan: 01-01 to 01-04 created, awaiting approval
-Status: PLAN created, ready for APPLY
-Last activity: 2026-11-14T11:57:07+07:00 - Created the four phase 1 plans
+Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Applying
+Plan: 01-01 applied (both tasks PASS); 01-02 next, then 01-03, 01-04
+Status: APPLY in progress across the phase's four plans
+Last activity: 2026-11-14T13:10:00+07:00 - Plan 01-01 applied and verified
 
 Progress:
 - Milestone: [░░░░░░░░░░] 0%
-- Phase 1: [░░░░░░░░░░] 0%
+- Phase 1: [█░░░░░░░░░] 10%
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ○        ○     [Plan created, awaiting approval]
+  ✓        ►        ○     [Applying phase 1 plans in wave order]
 ```
 
 ## Accumulated Context
@@ -83,15 +83,15 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 ## Session Continuity
 
 Last session: 2026-11-14
-Stopped at: Phase 1 plans 01-01 to 01-04 created (vertical slices:
-scaffold and environment; platform schema and kernel; tenancy and identity;
-master data, audit, seed, suites and demo)
-Next action: Review and approve the plans, then run
-/paul:apply .paul/phases/01-tenancy-identity/01-01-PLAN.md
-Resume file: .paul/phases/01-tenancy-identity/01-01-PLAN.md
-Resume context: the design sessions' handoff lives at
-`.paul/handoffs/archive/HANDOFF-2026-11-14.md`; PLANNING.md links every
-section to the spec section that holds the detail.
+Stopped at: Plan 01-01 applied and verified (commits 01b923f, d5a75bf,
+dda0851); compose stack verified live in WSL docker
+Next action: Apply plan 01-02 (migration 0001 and the common kernel),
+then 01-03 and 01-04
+Resume file: .paul/phases/01-tenancy-identity/01-02-PLAN.md
+Resume context: LEARNINGS L-001 and L-002 carry the environment facts
+(docker via WSL, minio images built locally); 01-01 deviations are in its
+execution log above; the design handoff lives at
+`.paul/handoffs/archive/HANDOFF-2026-11-14.md`.
 
 Git strategy: branch `main`; first commit `05847d4` holds `.paul/`.
 
