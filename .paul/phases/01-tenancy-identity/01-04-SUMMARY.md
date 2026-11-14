@@ -149,6 +149,11 @@ about: "loyalty-system"
 | The suites' throwaway e2e-* tenants accumulate in the dev database (57 tenants observed) | Test hygiene concern noted; a cleanup pass in globalSetup teardown is future work |
 | The first Playwright demo run failed on a too-strict assertion (item count 20 vs expected 1) | Root cause: suite-created fixtures share the seeded tenants and pagination caps at 20; the assertions were corrected to compare seeded membership ids, which is the actual isolation property |
 
+## Reflect and RSI
+
+reflect: phase-scope reflect panel (three reviewer lenses + synthesis) run at unify over all four summaries. Accepted findings: L-006 (candidate - an artifact without a trigger is not a fix; six instantiations), Session Rules R-1 to R-3 persisted to SPECIAL-FLOWS.md, DEBT-012 (suite hygiene) and DEBT-013 (spec drift) and DEBT-014 (CI never run) filed, DEBT-011's check tightened against vacuous discharge, D-003 (Playwright checkpoints) recorded. Backlog (skill-file edits awaiting owner approval): rsi description tune, paul-init refresh mode, paul-apply paul.toml sync gap, nestjs-expert step 5 boot check, poteto-mode brief shape, sibling flow audit.
+rsi: no new experiment - the rerun of DEBT-009's experiment was completed earlier in this unify (see 01-02's section); the panel's remaining findings route to debt rows and rules, not to before-and-after comparisons.
+
 ## Next Phase Readiness
 
 **Ready:**

@@ -203,6 +203,11 @@ DEBT-008 was discharged the same session (status = done) after the WSL docker en
 | Docker Hub transient rate limit during the parallel image pull | Serial pulls with retries succeeded for postgres, redis, atmoz/sftp; the minio/* repos stayed 401, which led to D-001 |
 | Garage image ships only the binary (no shell) | The init job runs on alpine with curl and jq against the admin API, replacing the CLI-in-sidecar approach after RPC quorum failures |
 
+## Reflect and RSI
+
+reflect: cstack-reflect run at apply (2026-11-14). Findings: L-001 (validated - WSL docker route) and L-002 (validated - registry 401s and the Garage path) filed to LEARNINGS.md; no rules or decisions beyond D-001.
+rsi: no experiment candidates - both findings are environment facts verified by passing checks (compose bring-up, registry probe), so no before-and-after comparison was needed.
+
 ## Next Phase Readiness
 
 **Ready:**

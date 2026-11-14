@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import {
   DeviceMismatchError,
-  KyselyDatabase,
   MembershipBlockedError,
   MembershipNotFoundError,
   MembershipDirectory,
   MembershipRow,
   RefreshInvalidError,
-  RefreshTokenRecord,
   RefreshTokenStore,
   ShopIdentityService,
   ShopIdentityServiceDependencies,
   decideSessionSwitch,
 } from '../../src/modules/identity/shop-identity.service';
+import { KyselyDatabase } from '../../src/common/tenancy/tenant-context';
+import { RefreshTokenRecord } from '../../src/common/auth/tokens';
 import { ColumnCryptoKeys } from '../../src/common/crypto/column-crypto';
 import { hashRefreshToken, verifyAccessToken } from '../../src/common/auth/tokens';
 

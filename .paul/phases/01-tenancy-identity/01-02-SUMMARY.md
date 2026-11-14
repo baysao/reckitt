@@ -185,6 +185,11 @@ None - no new rows in `.paul/DEBT.toml` from this plan.
 | vite failed to resolve the auth spec's imports | Root cause: import depth (../ vs ../../), not tooling; diagnosed with DEBUG=vite:resolve and fixed |
 | node-pg-migrate needs a schema_owner connection while DATABASE_URL holds the app role | scripts/migrate.mjs prefers MIGRATION_DATABASE_URL, wired through node --env-file=.env |
 
+## Reflect and RSI
+
+reflect: cstack-reflect run at apply and again at this unify. Findings: L-003 (candidate at apply; validated at unify after the DEBT-009 experiment passed on the completed tree), L-004 (candidate - delegate concurrency limit), L-005 predecessor discussion (DI break caught at boot; encoded as L-005 during 01-03). Deferred: DEBT-009 (experiment rerun) - discharged at unify with typecheck:tests adopted and wired into CI.
+rsi: the L-003 experiment was attempted at apply (polluted by in-flight delegate modules, deferred per the debt-row prescription) and completed at unify (tsc -p tsconfig.test.json clean; 7 real test-tree type errors found and fixed during the rerun). rsi skill itself not invoked - noted as a routing gap for the reflect panel.
+
 ## Next Phase Readiness
 
 **Ready:**

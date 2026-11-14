@@ -18,9 +18,9 @@ let loaded = false;
 function dotEnvCandidates(): string[] {
   const candidates = [resolve(process.cwd(), '.env')];
   try {
-    candidates.push(fileURLToPath(new URL('../../.env', import.meta.url)));
+    candidates.push(fileURLToPath(new URL('../../.env', __filename)));
   } catch {
-    // import.meta.url is unavailable under some bundlings; the cwd candidate stands.
+    // __filename is unavailable under some bundlings; the cwd candidate stands.
   }
   return candidates;
 }

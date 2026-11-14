@@ -20,7 +20,8 @@
     "contract:check": "oasdiff breaking --from openapi.json --to openapi.json",
     "migrate": "node --env-file=.env scripts/migrate.mjs",
     "seed": "tsx scripts/seed.ts",
-    "boot:smoke": "node scripts/boot-smoke.mjs"
+    "boot:smoke": "node scripts/boot-smoke.mjs",
+    "typecheck:tests": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3",

@@ -88,6 +88,7 @@ title = "Rerun the L-003 experiment once plan 01-03 lands: tsc -p tsconfig.test.
 kind = "experiment"
 origin = "01-02 task 3"
 owner = "agent"
+status = "done"
 trigger = "phase:01"
 check = { type = "command", run = "cd loyalty-api && npx tsc --noEmit -p tsconfig.test.json", expect = "exit 0 with no type errors" }
 
@@ -107,4 +108,31 @@ kind = "tech"
 origin = "01-04 task 2"
 owner = "agent"
 trigger = "phase:01"
-check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT has_table_privilege('platform_ops','platform_audit_record','SELECT')\\\"\"", expect = "t" }
+check = { type = "command", run = "grep -rE 'GRANT SELECT ON (platform_audit_record|staff_user) TO platform_ops' loyalty-api/migrations/ | wc -l", expect = "2" }
+
+[[debt]]
+id = "DEBT-012"
+title = "Suite hygiene: test/global-setup.ts teardown removes the run's throwaway e2e-* tenants and memberships (57 accumulated tenants observed; they broke the first demo assertion through pagination)"
+kind = "tech"
+origin = "01-04 task 3"
+owner = "agent"
+trigger = "phase:02"
+check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT count(*) FROM tenant WHERE code LIKE 'e2e-%'\\\"\"", expect = "0" }
+
+[[debt]]
+id = "DEBT-013"
+title = "Spec reconciliation at the next review: the spec's docker-compose section still mandates MinIO with object lock while D-001 swapped the local object store to Garage (no S3 Object Lock locally); reconcile through the EGM sync, never by hand-editing the spec"
+kind = "decision"
+origin = "01-01 task 2 (D-001)"
+owner = "owner"
+trigger = "event:spec-review"
+check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "MinIO for object storage" }
+
+[[debt]]
+id = "DEBT-014"
+title = "First observed CI run: the repo has no remote, so the authored ci.yml (build, typechecks, migrations, boot smoke, 208 tests, isolation) has never executed anywhere; the bare-roles-plus-migrations path it reproduces is the one environment that catches grant-class bugs"
+kind = "artifact"
+origin = "01-04 task 3"
+owner = "owner"
+trigger = "event:first-ci-run"
+check = { type = "file_exists", path = ".paul/ci-first-run.md" }

@@ -21,7 +21,7 @@ for planning build step 1
 Milestone: v0.1 Initial Release
 Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Applying
 Plan: 01-01 to 01-04 all applied, qualified and summarized (commits d5a75bf..fff1094)
-Status: Phase 1 APPLY complete; ready for phase exit gate and UNIFY
+Status: Phase 1 UNIFIED (exit gate clear); phase 2 Ledger is next
 Last activity: 2026-11-14T17:05:00+07:00 - Plan 01-04 checkpoint verified via Playwright (208 tests, 53 isolation)
 
 Progress:
@@ -33,7 +33,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ○     [Phase 1 applied; exit gate clear; ready for UNIFY]
+  ✓        ✓        ✓     [Phase 1 unified; loop closed]
 ```
 
 ## Accumulated Context
@@ -52,6 +52,8 @@ and the spec:
 - D5: one shared shop app and one shared rep app, each with a brand switcher
 - D6: four repositories (`loyalty-api`, `loyalty-admin`, `loyalty-shop-app`,
   `loyalty-rep-app`)
+
+Owner decisions D-001 to D-003 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints).
 
 Also fixed: `.paul/PLANNING.md` is EGM-synced from the spec (do not edit by
 hand; change the spec, then re-run the sync); where files differ, the spec
@@ -84,7 +86,7 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 
 Last session: 2026-11-14
 Stopped at: All four phase 1 plans applied and verified; the step 1 demo ran green through the Playwright checkpoint
-Next action: Run /paul:unify to close the phase 1 loop (exit gate already clear)
+Next action: Run /paul:plan 02-01 (phase 2 Ledger); the loop state is IDLE and the exit gate is clear
 Resume file: .paul/phases/01-tenancy-identity/01-04-SUMMARY.md
 Resume context: LEARNINGS L-001 and L-002 carry the environment facts
 (docker via WSL, minio images built locally); 01-01 deviations are in its

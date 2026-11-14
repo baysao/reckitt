@@ -43,6 +43,9 @@ jobs:
       - name: Type check
         run: pnpm tsc --noEmit
 
+      - name: Type check tests and scripts
+        run: pnpm typecheck:tests
+
   # The unit suites and the phase 1 isolation suites against real postgres
   # and redis, like the compose stack provides locally. The database roles
   # are created by a pre-migration step (the compose stack does this in

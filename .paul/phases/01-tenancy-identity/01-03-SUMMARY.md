@@ -147,6 +147,11 @@ Plan facts and lint tooling: `01b923f` lineage, `52c99a9` lineage.
 | The SWC build experiment (tooling chore) broke Nest DI at boot | Reverted to the tsc builder; decision D-002 records the measured numbers and the cause. The boot check that caught it is now a standing qualification step |
 | The delegate's verify chain never boots the app, so a DI break survived 107 green tests | Fixed in-thread; the boot check is now part of qualification (LEARNINGS L-005) |
 
+## Reflect and RSI
+
+reflect: cstack-reflect run at apply. Findings: L-005 (validated - compile-green does not imply DI-green; boot-smoke.mjs created and mutation-proven) filed to LEARNINGS.md; the two DI wiring fixes are recorded in Auto-fixed Issues.
+rsi: no separate experiment - the mechanical fix (boot-smoke.mjs) is the structure that enforces the lesson (encode-lessons-in-structure); its mutation probe is the verification.
+
 ## Next Phase Readiness
 
 **Ready:**

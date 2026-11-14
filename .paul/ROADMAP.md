@@ -21,7 +21,7 @@ settings and approvals are created through the API with `scripts/seed.ts`.
 
 **v0.1 Initial Release** (v0.1.0)
 Status: In progress
-Phases: 0 of 10 complete
+Phases: 1 of 10 complete
 
 ## Phases
 
@@ -34,7 +34,7 @@ parallel with phases 4 to 8.
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
-| 1 | Tenancy, identity, master data, approvals, audit | 4 | Planning | - |
+| 1 | Tenancy, identity, master data, approvals, audit | 4 | Complete | 2026-11-14 |
 | 2 | Ledger | TBD | Not started | - |
 | 3 | Rule engine and campaigns | TBD | Not started | - |
 | 4 | Nightly intake, returns, notifications | TBD | Not started | - |
@@ -62,10 +62,10 @@ major against the current release and records it in the lockfiles)
   a maker cannot approve their own change
 
 **Plans:**
-- [ ] 01-01: loyalty-api scaffold and local docker environment
-- [ ] 01-02: Migration 0001 and the common kernel (tenancy context, events, crypto, auth machinery)
-- [ ] 01-03: Migration 0002, tenancy module, identity module
-- [ ] 01-04: Master data, audit, seed, phase 1 suites, demo (checkpoint)
+- [x] 01-01: loyalty-api scaffold and local docker environment
+- [x] 01-02: Migration 0001 and the common kernel (tenancy context, events, crypto, auth machinery)
+- [x] 01-03: Migration 0002, tenancy module, identity module
+- [x] 01-04: Master data, audit, seed, phase 1 suites, demo (checkpoint)
 
 ### Phase 2: Ledger
 

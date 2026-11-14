@@ -14,21 +14,19 @@ source = "https://chrisai.cv/skool"
 [milestone]
 name = "v0.1 Initial Release"
 version = "0.1.0"
-status = "not_started"
+status = "in_progress"
 phases = 10
 
 # ─── Phase ───────────────────────────────────────────────────
 [phase]
-number = 0
-name = "None"
+number = 2
+name = "Ledger"
 status = "not_started"
 plans_completed = 0
 
 # ─── Loop ────────────────────────────────────────────────────
 [loop]
-position = "APPLY"
-plan = "01-01"
-plan_path = "phases/01-tenancy-identity/01-01-PLAN.md"
+position = "IDLE"
 
 # ─── Satellite ───────────────────────────────────────────────
 [satellite]
@@ -36,6 +34,6 @@ groom = true
 
 # ─── Stats ───────────────────────────────────────────────────
 [stats]
-total_plans = 0
-total_phases = 0
+total_plans = 4
+total_phases = 1
 last_activity = "2026-11-14T16:30:00+07:00"

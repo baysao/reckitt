@@ -15,7 +15,7 @@ import {
   withTenantTransaction,
   withTenantTransactionOn,
 } from '../../src/common/tenancy/tenant-context';
-import { Kysely } from 'kysely';
+import { CompiledQuery, Kysely } from 'kysely';
 
 interface RecordedQuery {
   readonly sql: string;
@@ -71,7 +71,7 @@ describe('withTenantTransactionOn', () => {
   it('binds the tenant on the open transaction before fn runs', async () => {
     const { executor, queries, state } = recordingExecutor();
     const result = await withTenantTransactionOn(executor, 'tenant-1', async (trx) => {
-      await trx.executeQuery({ sql: 'select 1', parameters: [] });
+      await trx.executeQuery(CompiledQuery.raw('select 1', []));
       return 'work-done';
     });
 
@@ -192,7 +192,7 @@ describe('platformOps', () => {
     const { appDb, platformDb, platformQueries, appOpened } = stubbedPools();
 
     const result = await platformOps(appDb, platformDb, async (trx) => {
-      await trx.executeQuery({ sql: 'select 1', parameters: [] });
+      await trx.executeQuery(CompiledQuery.raw('select 1', []));
       return 42;
     }, audit);
 

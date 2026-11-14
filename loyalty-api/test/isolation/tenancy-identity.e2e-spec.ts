@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { withTenantTransaction, MissingTenantError } from '../../src/common/tenancy/tenant-context';
+import { withTenantTransaction, MissingTenantError, withTenantTransactionOn } from '../../src/common/tenancy/tenant-context';
 import { asEnvelope, bootApi, E2EApp, insertKnownCodeChallenge, membershipByPhone, uniquePhone, uniqueRun } from '../support/e2e-app';
 import { seededState, SeededState } from '../support/seeded-state';
 
@@ -581,7 +581,7 @@ describe('tenancy and identity isolation (e2e, compose database)', () => {
 
     it('the kernel refuses a tenant-less transaction without allowPlatformOps (MissingTenantError)', async () => {
       await expect(
-        withTenantTransaction(ctx.db, null, async () => 1),
+        withTenantTransactionOn({ open: (fn) => fn(null as never) }, null, async () => 1),
       ).rejects.toThrow(MissingTenantError);
     }, TIMEOUT);
   });

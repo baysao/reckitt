@@ -42,7 +42,13 @@ security_audit:
 special_flows:
   pstack: enabled
   uxui: enabled
+  design_research: enabled
+  row_overrides: {}
+  disabled_rows: []
 ```
+
+Edit with `/paul-config` (configure special flows); it keeps `.paul/SPECIAL-FLOWS.md` in step.
+Default: everything SPECIAL-FLOWS.md references is enabled; only `disabled` or a `disabled_rows` entry turns it off.
 
 ## Preferences
 

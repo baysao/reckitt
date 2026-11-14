@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hashOtp } from '../../src/common/auth/otp';
-import { OtpExpiredError, OtpInvalidError } from '../../src/modules/identity/shop-identity.service';
+import { OtpExpiredError } from '../../src/modules/identity/shop-identity.service';
+import { OtpInvalidError } from '../../src/common/auth/otp';
 import {
   ConsentRequiredError,
   LinkChallenge,

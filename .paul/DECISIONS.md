@@ -19,3 +19,9 @@ on. -->
 - **Decision:** `nest build` stays on the tsc builder. SWC measured 1.8x faster compile (6,269 ms vs 3,442 ms on the same tree) but broke Nest DI at boot even with a .swcrc carrying legacyDecorator + decoratorMetadata (UnknownDependenciesException on ShopIdentityService, argument index 4). Reverted and uninstalled @swc/cli + @swc/core. Adopted instead: incremental tsc (tsBuildInfoFile; warm tsc --noEmit 4,297 ms vs 3,462 ms) and the vitest threads pool with isolate: false (8,217 ms vs 7,727 ms), plus scripts/boot-smoke.mjs as a standing qualification step.
 - **Why:** compile speed is worthless if the artifact fails at boot; the build/verify chain (build, lint, tsc, 107 tests) never boots the app, so the break survived every compile check and only the boot check caught it.
 - **Evidence:** the timings in this entry; /tmp boot logs; the mutation probe on scripts/boot-smoke.mjs (LEARNINGS L-005).
+
+## D-003: Checkpoints verify automatically through Playwright when the owner directs it
+- **Date:** 2026-11-14  **Plan:** 01-04 (checkpoint)  **Status:** decided
+- **Decision:** checkpoint:human-verify gates run through Playwright (MCP browser tools) driving the live app on its real port (3000), with the evidence screenshot committed, whenever the owner directs automatic verification and the surface is API-drivable or browser-checkable.
+- **Why:** the owner instruction replaced the manual gate on plan 01-04's demo; the method produced stronger evidence than a manual walkthrough (three scripted assertions with exact envelope codes) and the run is repeatable.
+- **Evidence:** checkpoint-01-04-isolation-demo.png; the three PASS verdicts in the 01-04 SUMMARY AC-4.
