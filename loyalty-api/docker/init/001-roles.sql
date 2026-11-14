@@ -29,7 +29,10 @@ ALTER ROLE platform_ops BYPASSRLS;
 GRANT CONNECT ON DATABASE :"db_name" TO schema_owner, app, platform_ops;
 
 -- schema_owner owns the schema and everything created in it, so migrations
--- running as schema_owner can create every object.
+-- running as schema_owner can create every object. CREATE on the database
+-- lets schema_owner install trusted extensions (citext) from migration
+-- 0001.
+GRANT CREATE ON DATABASE :"db_name" TO schema_owner;
 ALTER SCHEMA public OWNER TO schema_owner;
 GRANT USAGE ON SCHEMA public TO app, platform_ops;
 

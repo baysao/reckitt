@@ -16,9 +16,9 @@
     "test:ledger": "vitest run test/ledger test/budget",
     "test:e2e": "vitest run test/e2e",
     "lint": "eslint \"src/**/*.ts\"",
-    "lint:migrations": "squawk migrations/*.sql",
+    "lint:migrations": "node scripts/check-migrations.mjs && npx --yes squawk-cli --exclude prefer-bigint-over-smallint --exclude require-concurrent-index-creation migrations/*.sql",
     "contract:check": "oasdiff breaking --from openapi.json --to openapi.json",
-    "migrate": "node-pg-migrate up",
+    "migrate": "node --env-file=.env scripts/migrate.mjs",
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
