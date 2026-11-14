@@ -14,7 +14,9 @@ Skills and commands that apply to this project's work.
 |-----------|---------------|----------|---------|---------------|-------|
 | any execute-type plan task | /poteto-mode | required | apply-start | before the first task of every plan | pstack preset |
 | code crossing a function boundary | /architect | required | per-task | when a task adds or changes a module or service boundary | pstack preset |
-| after APPLY of each plan | /cstack-reflect | required | post-apply | runs in APPLY's completion step | pstack preset |
+| after APPLY of each plan (step 1 of 3) | plan SUMMARY.md | required | post-apply | write `{phase}-{plan}-SUMMARY.md` beside the PLAN.md before reflecting; same template UNIFY uses | user rule 2026-11-14 |
+| after APPLY of each plan (step 2 of 3) | /cstack-reflect | required | post-apply | runs after SUMMARY.md exists, reads it as input | pstack preset; order set by user rule 2026-11-14 |
+| after APPLY of each plan (step 3 of 3) | /rsi | required | post-apply | runs last, after /cstack-reflect; a plan is not done until all three ran | user rule 2026-11-14 |
 | UNIFY close-out, once per phase | /reflect | required | unify | prompted at UNIFY; declining records `deferred`, not a gap | pstack preset |
 | loyalty-api module work | /nestjs-expert | required | per-task | any task touching a loyalty-api module (NestJS 11, run modes api, worker, scheduler) | Backend set |
 | schema, RLS, indexing or query-plan work | /postgres-pro | required | per-task | FORCE RLS and ledger correctness are the core risk of D2/D3 | Backend set |
@@ -80,6 +82,11 @@ None configured.
 
 ## Verification Checklist
 
+After APPLY of each plan, before marking it done (in this order):
+- [ ] `{phase}-{plan}-SUMMARY.md` written
+- [ ] /cstack-reflect run
+- [ ] /rsi run
+
 During UNIFY, confirm:
 - [ ] Required skills were invoked for matching work types
 - [ ] Gaps documented in STATE.md Deviations section
@@ -100,6 +107,7 @@ Use this during UNIFY to track invocations:
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-11-14 | Post-apply chain made explicit: SUMMARY.md, then /cstack-reflect, then /rsi, all required after every plan's APPLY | User rule: each applied plan must close with summary, cstack-reflect, rsi |
 | 2026-11-14 | Fresh generation: pstack preset, uxui kit preset, Backend, Flutter, Admin and Quality skill sets | /paul:init re-run importing the EGM-synced PLANNING.md; /seed launch default integrations |
 
 ---

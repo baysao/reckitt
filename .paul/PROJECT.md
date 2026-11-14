@@ -223,6 +223,7 @@ See: .paul/SPECIAL-FLOWS.md
 
 Quick Reference:
 - /poteto-mode, /architect, /cstack-reflect, /reflect: required pstack preset rows
+- After APPLY of every plan, in order: plan SUMMARY.md, then /cstack-reflect, then /rsi (all required; plan is not done until all three ran)
 - /nestjs-expert, /postgres-pro, /flutter-expert, /react-expert: required per domain
 - /design-doctrine, /design-tokens, /design-component, /design-code, /a11y-audit, /design-gate, /design-taste-frontend: required uxui kit rows for UI work (phases 6 and 7)
 - /sql-expert, /typescript-pro, /code-review, /security-review, /interrogate, /swarm, /technical-writing, /show-me-your-work, /paul-security: optional
