@@ -3,6 +3,7 @@ import { CompiledQuery, sql } from 'kysely';
 import { APP_DB } from '../../common/common.module';
 import { KyselyDatabase, KyselyTx, withTenantTransaction, writeTenantAudit } from '../../common/tenancy/tenant-context';
 import { apiError } from '../shared/api-boundary';
+import { forProvider } from '../ledger/accounts';
 
 /**
  * Tenant settings (api.md section 13, spec src/modules/tenancy): the
@@ -514,13 +515,16 @@ export class TenantSettingsService {
 
   /**
    * Applies an approved settings change: the columns, the settings_version
-   * bump and the APPROVE audit row, on the checker's transaction. Called
-   * only by staff.service after the approval transition succeeded.
+   * bump and the APPROVE audit row, on the checker's transaction. A
+   * partner addition in the patch provisions one redeemed account per
+   * newly enabled provider in the SAME transaction (schema.md account
+   * provisioning; ON CONFLICT keeps a re-approved no-op harmless).
+   * Called only by staff.service after the approval transition succeeded.
    */
   async applyApprovedChange(tenantId: string, checkerId: string, approvalId: string, patch: SettingsPatch): Promise<void> {
     const columns = patchToColumns(patch);
     await withTenantTransaction(this.db, tenantId, async (trx) => {
-      const current = await selectOne(trx, sql`select settings_version from tenant_settings where tenant_id = ${tenantId}`.compile(trx));
+      const current = await selectOne(trx, sql`select settings_version, enabled_providers from tenant_settings where tenant_id = ${tenantId}`.compile(trx));
       if (!current) {
         throw new SettingsNotFoundError();
       }
@@ -530,13 +534,20 @@ export class TenantSettingsService {
         .set({ ...columns, settings_version: nextVersion })
         .where('tenant_id', '=', tenantId)
         .execute();
+      const currentProviders = (current.enabled_providers as string[] | null) ?? [];
+      const addedProviders = ((columns.enabled_providers as string[] | undefined) ?? []).filter(
+        (provider) => !currentProviders.includes(provider),
+      );
+      for (const provider of addedProviders) {
+        await forProvider(trx, tenantId, provider);
+      }
       await writeTenantAudit(trx, {
         tenantId,
         actorId: checkerId,
         action: 'APPROVE',
         subjectType: 'TENANT_SETTINGS',
         subjectId: tenantId,
-        detail: { approval_id: approvalId, settings_version: nextVersion },
+        detail: { approval_id: approvalId, settings_version: nextVersion, providers_provisioned: addedProviders },
       });
     });
   }

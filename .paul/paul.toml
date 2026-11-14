@@ -19,16 +19,14 @@ phases = 10
 
 # ─── Phase ───────────────────────────────────────────────────
 [phase]
-number = 2
-name = "Ledger"
+number = 3
+name = "Rule engine and campaigns"
 status = "not_started"
 plans_completed = 0
 
 # ─── Loop ────────────────────────────────────────────────────
 [loop]
 position = "PLAN"
-plan = "02-01"
-plan_path = "phases/02-ledger/02-01-PLAN.md"
 
 # ─── Satellite ───────────────────────────────────────────────
 [satellite]
@@ -36,6 +34,6 @@ groom = true
 
 # ─── Stats ───────────────────────────────────────────────────
 [stats]
-total_plans = 4
-total_phases = 1
-last_activity = "2026-11-14T16:30:00+07:00"
+total_plans = 7
+total_phases = 2
+last_activity = "2026-11-14T22:35:00+07:00"

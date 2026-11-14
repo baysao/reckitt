@@ -13,27 +13,29 @@ See: .paul/PROJECT.md (updated 2026-11-14)
 **Core value:** The distributor invoice is the single source of points; each
 line earns once, Finance reconciles to the last point, and a new brand is
 configuration, not code.
-**Current focus:** Re-initialized from the EGM-synced PLANNING.md - ready
-for planning build step 1
+**Current focus:** Phase 3 (Rule engine and campaigns), ready to plan once
+DEBT-002 is confirmed
 
 ## Current Position
 
 Milestone: v0.1 Initial Release
-Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Applying
-Plan: 02-01 to 02-03 created, awaiting approval (phase 2 Ledger)
-Status: Phase 2 plans 02-01 to 02-03 created, awaiting approval
-Last activity: 2026-11-14T17:20:00+07:00 - Created the three phase 2 ledger plans
+Phase: 3 of 10 (Rule engine and campaigns)
+Plan: Not started
+Status: Ready to plan (phase 2 unified; exit gate clear)
+Last activity: 2026-11-14T22:06:48+07:00 - Phase 2 complete, transitioned to Phase 3
 
 Progress:
-- Milestone: [░░░░░░░░░░] 0%
+- Milestone: [██░░░░░░░░] 20% (2 of 10 phases)
 - Phase 1: [██████████] 100%
+- Phase 2: [██████████] 100%
+- Phase 3: [░░░░░░░░░░] 0%
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ○        ○     [Phase 2: plans created, awaiting approval]
+  done     done     done  [Phase 2 unified; loop closed; ready for next PLAN]
 ```
 
 ## Accumulated Context
@@ -53,7 +55,7 @@ and the spec:
 - D6: four repositories (`loyalty-api`, `loyalty-admin`, `loyalty-shop-app`,
   `loyalty-rep-app`)
 
-Owner decisions D-001 to D-003 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints).
+Owner decisions D-001 to D-004 are in PROJECT.md Key Decisions and DECISIONS.md (Garage swap, tsc builder retained, Playwright checkpoints, aggregate held protection).
 
 Also fixed: `.paul/PLANNING.md` is EGM-synced from the spec (do not edit by
 hand; change the spec, then re-run the sync); where files differ, the spec
@@ -63,10 +65,10 @@ wins. The original V3 plan is archived at
 
 ### Deferred Issues
 
-7 rows in `.paul/DEBT.toml`, none overdue:
+20 rows in `.paul/DEBT.toml`, none overdue (done: 001, 008, 009, 011, 012):
 
-- DEBT-001: done (first commit `05847d4` holds `.paul/`).
-- DEBT-002: confirm Open Question 11 defaults before phase 3 (owner).
+- DEBT-002: confirm Open Question 11 defaults before phase 3 (owner,
+  blocks phase-3-exit).
 - DEBT-003: ERP sample exports, Open Question 12 (owner).
 - DEBT-004: pilot-gate decision and exit values; open, blocks the pilot
   milestone (owner).
@@ -74,6 +76,22 @@ wins. The original V3 plan is archived at
   OpenDesign MCP reconnected with /mcp).
 - DEBT-006: visual blocker B1, spec section 14a (agent).
 - DEBT-007: ZO-5 shared brand-switcher package or duplication (owner).
+- DEBT-010: api.md contract deviations at the next api.md review (agent).
+- DEBT-013: MinIO-vs-Garage spec reconciliation at spec review (owner).
+- DEBT-014: first observed CI run (owner).
+- DEBT-015: L-007 lint-first experiment on the next gated migration (agent).
+- DEBT-016: L-006 experiment (fixes land with a wired gate) in phase 3 (agent).
+- DEBT-017: L-004 experiment (serialized delegates) in phase 3 (agent).
+- DEBT-018: fundBudget/earnTopup/openingBalance suites before phase 3 wires
+  callers (agent, blocks phase-3-exit).
+- DEBT-019: ledger partition horizon (2027-03-01) + orphan measurement;
+  renewal owner is the phase 5 cron (agent, blocks phase-5-exit).
+- DEBT-020: COMMIT the phase 2 ledger deliverables - UNIFIED is not LANDED;
+  28 paths uncommitted (owner, before phase 3 planning).
+
+Pile-up: 15 non-blocking-equivalent rows against a budget of 12 - over
+budget. The next PLAN must schedule DEBT-002 and DEBT-018 and add no new
+rows without discharging.
 
 ### Blockers/Concerns
 
@@ -85,13 +103,22 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 ## Session Continuity
 
 Last session: 2026-11-14
-Stopped at: All four phase 1 plans applied and verified; the step 1 demo ran green through the Playwright checkpoint
-Next action: Review and approve the plans, then run /paul:apply .paul/phases/02-ledger/02-01-PLAN.md
-Resume file: .paul/phases/02-ledger/02-01-PLAN.md
-Resume context: LEARNINGS L-001 and L-002 carry the environment facts
-(docker via WSL, minio images built locally); 01-01 deviations are in its
-execution log above; the design handoff lives at
-`.paul/handoffs/archive/HANDOFF-2026-11-14.md`.
+Stopped at: Phase 2 (Ledger) complete and unified: migration 0003, the
+ledger service core (eleven methods), the points-lot engine, the
+test:ledger gate, and the step 2 demo (stored=300 rebuilt=300
+equal=true). 247/247 tests, boot smoke green, 12/12 acceptance criteria.
+The unify reflect panel corrected two module defects (expire sizing from
+unlocked reads; the redeem hold double-count) and repaired the fixture
+scar tissue they had left (15 dangling holds); the held-points-still-exist
+identity now gates the invariants suite.
+Next action: /paul:plan for Phase 3; the owner must confirm DEBT-002
+(Open Question 11 defaults) first, per the ROADMAP gate, and commit the
+phase 2 tree (DEBT-020) - UNIFIED is not LANDED: 28 paths uncommitted.
+Resume file: .paul/ROADMAP.md
+Resume context: LEARNINGS L-007 to L-018 are phase 2's lessons (L-008,
+L-009, L-010 validated; L-012..L-018 candidates from the unify panel).
+Experiment debt waiting: DEBT-015 (next migration), DEBT-016 and DEBT-017
+(phase 3). D-004 pins expire's aggregate held protection.
 
 Git strategy: branch `main`; first commit `05847d4` holds `.paul/`.
 

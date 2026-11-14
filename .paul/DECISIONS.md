@@ -25,3 +25,9 @@ on. -->
 - **Decision:** checkpoint:human-verify gates run through Playwright (MCP browser tools) driving the live app on its real port (3000), with the evidence screenshot committed, whenever the owner directs automatic verification and the surface is API-drivable or browser-checkable.
 - **Why:** the owner instruction replaced the manual gate on plan 01-04's demo; the method produced stronger evidence than a manual walkthrough (three scripted assertions with exact envelope codes) and the run is repeatable.
 - **Evidence:** checkpoint-01-04-isolation-demo.png; the three PASS verdicts in the 01-04 SUMMARY AC-4.
+
+## D-004: Expire protects held points by AGGREGATE, not per hold
+- **Date:** 2026-11-14  **Plan:** 02-02 (unify pin)  **Status:** decided
+- **Decision:** expire() expires at most (candidates − held) points, oldest first; the newest candidates survive regardless of which specific points an ACTIVE hold pins, and points released after their lot's expiry expire in the next monthly run (up to a month late). Deliberately not per-hold lot pinning - the schema has no hold-to-lot link and the aggregate keeps the sum(remaining) >= held identity without one.
+- **Why:** implemented in 02-02 (lots.ts planExpiry) and recorded only in SUMMARY prose until the phase-2 reflect panel flagged it; the spec states the behavior in plain terms without pinning granularity (section 6 "Expiry and held points"), so the implementation's stronger granularity commitment is now pinned here. Phase 5 reconciliation and member statements derive expiry attribution from point_lot_consumption rows, never from lot expiry dates.
+- **Evidence:** lots.ts planExpiry; 02-02-SUMMARY composition decisions; spec wording reconciliation rides the DEBT-013 event:spec-review trigger.

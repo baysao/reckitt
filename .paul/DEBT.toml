@@ -107,6 +107,7 @@ title = "Add GRANT SELECT ON platform_audit_record TO platform_ops via a migrati
 kind = "tech"
 origin = "01-04 task 2"
 owner = "agent"
+status = "done"
 trigger = "phase:01"
 check = { type = "command", run = "grep -rE 'GRANT SELECT ON (platform_audit_record|staff_user) TO platform_ops' loyalty-api/migrations/ | wc -l", expect = "2" }
 
@@ -116,6 +117,7 @@ title = "Suite hygiene: test/global-setup.ts teardown removes the run's throwawa
 kind = "tech"
 origin = "01-04 task 3"
 owner = "agent"
+status = "done"
 trigger = "phase:02"
 check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT count(*) FROM tenant WHERE code LIKE 'e2e-%'\\\"\"", expect = "0" }
 
@@ -136,3 +138,59 @@ origin = "01-04 task 3"
 owner = "owner"
 trigger = "event:first-ci-run"
 check = { type = "file_exists", path = ".paul/ci-first-run.md" }
+
+[[debt]]
+id = "DEBT-015"
+title = "Run the L-007 experiment on the next gated migration: lint-first must complete without a reset-and-reapply cycle (baseline: 02-01 task 1 applied before squawk and paid a reset cycle)"
+kind = "experiment"
+origin = "02-01 task 1"
+owner = "agent"
+trigger = "event:next-migration"
+check = { type = "file_exists", path = ".paul/experiments/L-007.md" }
+
+[[debt]]
+id = "DEBT-016"
+title = "Run the L-006 experiment in the next plan: audit every fix that plan lands for a wired gate (package.json script, CI step, or DEBT row with a failing check); baseline is 02-03's silent teardown catch that hid 13 tenants for two runs. Not run in phase 2 because no plan had a fix landed both with and without its gate to compare"
+kind = "experiment"
+origin = "rsi audit of phase 2 (L-006 candidate, hit 2 in 02-03, never routed)"
+owner = "agent"
+trigger = "phase:03"
+check = { type = "file_exists", path = ".paul/experiments/L-006.md" }
+
+[[debt]]
+id = "DEBT-017"
+title = "Run the L-004 experiment at the next plan that delegates work: serialize the delegates and record whether any is stopped for concurrency (baseline: 01-02 task 1, two concurrent delegates, one stopped). Not run now because deliberately triggering the limit spends budget for no task output"
+kind = "experiment"
+origin = "rsi audit of phase 2 (L-004 candidate since 01-02, never routed)"
+owner = "agent"
+trigger = "phase:03"
+check = { type = "file_exists", path = ".paul/experiments/L-004.md" }
+
+[[debt]]
+id = "DEBT-018"
+title = "Suites for fundBudget, earnTopup and openingBalance before phase 3 wires their callers: fundBudget and earnTopup have zero service-level coverage and openingBalance's idempotency collapse is untested (the spec-verbatim keys fund:{campaign}:{budget_version} and opening:{batch}:{membership} silently return the first txn on a same-version corrected-amount fund retry or a second batch row); suites pin the collapse behavior, they do not change the spec's keys"
+kind = "tech"
+origin = "02-02 unify (divergent reflect lens)"
+owner = "agent"
+blocking = "phase-3-exit"
+trigger = "phase:03"
+check = { type = "file_exists", path = "loyalty-api/test/ledger/fund-opening.spec.ts" }
+
+[[debt]]
+id = "DEBT-019"
+title = "Ledger partition horizon: 0003 created monthly partitions only through 2027-03-01 (no DEFAULT partition), so from that date every posting hard-fails; the designed renewal owner is the phase 5 monthly cron and nothing gates it before then, and orphan ledger rows accumulate unmeasured (teardown deletes tenants, not ledger rows; the property suite writes random-key txns to the seeded tenant per run). Also reconcile the spec's 'first 13 monthly partitions' wording against 0003's four at the spec review"
+kind = "tech"
+origin = "02-02 unify (divergent reflect lens)"
+owner = "agent"
+blocking = "phase-5-exit"
+trigger = "phase:05"
+check = { type = "command", run = "wsl.exe -e bash -c \"cd /mnt/c/Users/Dell/project/reckitt/loyalty-api && sudo -n docker compose exec -T postgres psql -U postgres -d loyalty -Atc \\\"SELECT CASE WHEN (SELECT max(c.relname) FROM pg_class c JOIN pg_inherits i ON i.inhrelid=c.oid WHERE i.inhparent='ledger_posting'::regclass) >= 'ledger_posting_y' || to_char(current_date + 90, 'YYYY') || 'm' || to_char(current_date + 90, 'MM') THEN 'ok' ELSE 'expired' END\\\"\"", expect = "ok" }
+
+[[debt]]
+id = "DEBT-020"
+title = "Commit the phase 2 ledger deliverables: migration 0003_ledger.sql, the ledger module (7 files), the test/ledger suites (6 files) and the test/modules ledger specs are entirely untracked (git ls-files over those paths = 0; 28 porcelain entries); UNIFIED is not LANDED until they are committed (auto_commit is false, so the commit is the owner's)"
+kind = "artifact"
+origin = "02-02 unify (divergent reflect lens; DEBT-001 precedent)"
+owner = "owner"
+trigger = "phase:03"
+check = { type = "command", run = "git ls-files loyalty-api/src/modules/ledger loyalty-api/test/ledger loyalty-api/migrations/0003_ledger.sql loyalty-api/test/modules/ledger-accounts.spec.ts loyalty-api/test/modules/ledger-core.spec.ts | wc -l", expect = "16" }

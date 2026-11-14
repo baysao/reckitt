@@ -20,12 +20,15 @@ import { CompiledQuery, Kysely, PostgresDialect, sql } from 'kysely';
 // @ts-expect-error pg ships no type declarations and @types/pg is not a dependency of this repo; only a Pool is constructed here
 import { Pool } from 'pg';
 import { ColumnCryptoKeys, hmacBlindIndex, loadColumnCryptoKeys, normalisePhone } from '../src/common/crypto/column-crypto';
+import { createEventPublisher } from '../src/common/events/publish';
 import { createPlatformPool, KyselyDatabase, KyselyTx, uuidv7, withTenantTransaction } from '../src/common/tenancy/tenant-context';
 import { CodeExistsError, TenancyService, TenantRow } from '../src/modules/tenancy/tenancy.service';
-import { TenantSettingsService } from '../src/modules/tenancy/tenant-settings.service';
+import { DEFAULT_TENANT_SETTINGS, TenantSettingsService, assertAccentPasses } from '../src/modules/tenancy/tenant-settings.service';
 import { StaffService } from '../src/modules/identity/staff.service';
 import { MembershipImportService } from '../src/modules/master-data/imports/membership-import.service';
-import { assertAccentPasses } from '../src/modules/tenancy/tenant-settings.service';
+import { LedgerService } from '../src/modules/ledger/ledger.service';
+import { ensureAccount, forMembership, forProvider, forTenant } from '../src/modules/ledger/accounts';
+import { redeemKey } from '../src/modules/ledger/idempotency-keys';
 import { signAccessToken } from '../src/common/auth/tokens';
 import { resolveJwtSecret } from '../src/modules/shared/api-boundary';
 
@@ -116,6 +119,26 @@ export const TENANT_A = { name: 'Mia Beauty', code: 'mia-beauty', accent: '#b833
 export const TENANT_B = { name: 'Care Compass', code: 'care-compass', accent: '#155e75', admin_email: 'admin@care-compass.example' };
 export const DEMO_PHONE = '+84901234567';
 
+/**
+ * The demo campaign and redemption: fixed ids so every seed run converges
+ * on the same ledger postings (the idempotency keys below derive from
+ * them). Campaigns arrive in phase 3, so the campaign_budget account is
+ * provisioned directly - the seed is the event that needs it.
+ */
+export const DEMO_CAMPAIGN_ID = '01900000-0000-7000-8000-00000000d001';
+const DEMO_REDEMPTION_ID = '01900000-0000-7000-8000-00000000d002';
+const DEMO_PROVIDER = 'gotit';
+
+/** The step 2 demo result: rebuilt balances equal the stored projection. */
+export interface LedgerDemoResult {
+  readonly earnTxnId: string;
+  readonly redeemTxnId: string | null;
+  readonly expireTxnId: string | null;
+  readonly runMonth: string;
+  readonly stored: number;
+  readonly rebuilt: number;
+}
+
 /** The seeded state the demo print and the e2e suites both consume. */
 export interface SeedResult {
   readonly tenantA: { readonly tenant_id: string; readonly code: string; readonly display_name: string };
@@ -133,6 +156,62 @@ export interface SeedResult {
   readonly tokenA: string;
   readonly tokenB: string;
   readonly port: number;
+  readonly demo: LedgerDemoResult;
+}
+
+/**
+ * The build-order step 2 demo (plan 02-03): one EARN, one REDEEM (with its
+ * hold) and one EXPIRE through the real ledger service for the seeded
+ * membership, then the shop_points account's stored projection compared
+ * with the balance rebuilt from postings. Fixed keys make the whole
+ * sequence converge: re-running the seed re-reads the same transactions
+ * instead of posting again.
+ */
+async function runLedgerDemo(db: KyselyDatabase, ledger: LedgerService, tenantId: string, membershipId: string): Promise<LedgerDemoResult> {
+  return withTenantTransaction(db, tenantId, async (trx) => {
+    const earnTxn = await ledger.earn(trx, {
+      membershipId, campaignId: DEMO_CAMPAIGN_ID, lineId: uuidv7(), points: 500,
+      explanation: { demo: 'seed' },
+      distributor: 'SEED', invoiceSeries: 'DEMO', invoiceNo: '0000001', line: '1',
+    });
+    const existingRedeem = await selectOneRow(
+      trx,
+      sql`select txn_id from ledger_transaction where tenant_id = ${tenantId} and idempotency_key = ${redeemKey(DEMO_REDEMPTION_ID)}`.compile(trx),
+    );
+    let redeemTxnId: string | null = existingRedeem ? String(existingRedeem.txn_id) : null;
+    if (!redeemTxnId) {
+      await ledger.hold(trx, { membershipId, redemptionId: DEMO_REDEMPTION_ID, points: 200 });
+      const redeemTxn = await ledger.redeem(trx, { membershipId, redemptionId: DEMO_REDEMPTION_ID, points: 200, provider: DEMO_PROVIDER });
+      redeemTxnId = redeemTxn.txnId;
+    }
+    const now = new Date();
+    const runMonth = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+    const expireTxn = await ledger.expire(trx, { membershipId, runMonth });
+    const accountRow = await selectOneRow(
+      trx,
+      sql`select account_id from ledger_account where tenant_id = ${tenantId} and account_type = 'shop_points' and owner_ref = ${membershipId}`.compile(trx),
+    );
+    if (!accountRow) {
+      throw new Error(`seed demo: no shop_points account for membership ${membershipId}`);
+    }
+    const accountId = accountRow.account_id as string;
+    const storedRow = await selectOneRow(
+      trx,
+      sql`select balance from account_balance where tenant_id = ${tenantId} and account_id = ${accountId}`.compile(trx),
+    );
+    const rebuiltRow = await selectOneRow(
+      trx,
+      sql`select coalesce(sum(points), 0) as rebuilt from ledger_posting where tenant_id = ${tenantId} and account_id = ${accountId}`.compile(trx),
+    );
+    return {
+      earnTxnId: earnTxn.txnId,
+      redeemTxnId,
+      expireTxnId: expireTxn ? expireTxn.txnId : null,
+      runMonth,
+      stored: Number(storedRow?.balance ?? 0),
+      rebuilt: Number((rebuiltRow?.rebuilt as string | number) ?? 0),
+    };
+  });
 }
 
 /** Seeds the demo data and returns it; idempotent, safe to call repeatedly. */
@@ -181,8 +260,8 @@ export async function runSeed(): Promise<SeedResult> {
     // when the phone is new). The LINK consent rows land directly: the
     // link/confirm routes need a live SMS one-time code the operator cannot
     // read (the SMS or ZNS delivery adapter is a later-phase seam), and
-    // consent has no service of its own yet. Ledger balances have no rows
-    // here at all: the ledger arrives with migration 0003 (phase 2).
+    // consent has no service of its own yet. The ledger accounts for these
+    // memberships converge in the block below (plan 02-03).
     const phoneHmac = hmacBlindIndex(normalisePhone(DEMO_PHONE), keys.hmacKey, keys.keyVersion);
     const seedCsv = Buffer.from(`shop_name,phone,channel,outlet_type\nCua Hang Minh,${DEMO_PHONE},GT,SHOP\n`, 'utf8');
 
@@ -214,6 +293,37 @@ export async function runSeed(): Promise<SeedResult> {
       });
       memberships.push({ tenant, membership_id: membership.membership_id, shop_identity_id: membership.shop_identity_id });
     }
+
+    // Ledger convergence and the step 2 demo (plan 02-03). Tenants seeded
+    // before migration 0003 existed get their accounts here - createTenant
+    // now provisions, but only when it creates the tenant. The demo
+    // campaign and provider accounts are provisioned directly: campaigns
+    // (phase 3) and the partner console have no service path yet, and the
+    // seed is the event that needs them. The five policy columns converge
+    // to the section 6 defaults: the e2e suites approve +1 settings
+    // changes per run, and a value that crests its POLICY_RANGES cap
+    // rejects every later submission (observed: daily_redemption_limit
+    // crossed its max of 20 and five suites went red).
+    const ledger = new LedgerService(createEventPublisher({ send: async () => 'seed-job' }));
+    for (const entry of memberships) {
+      await withTenantTransaction(db, entry.tenant.tenant_id, async (trx) => {
+        await forTenant(trx, entry.tenant.tenant_id);
+        await forMembership(trx, entry.tenant.tenant_id, entry.membership_id);
+        await ensureAccount(trx, { tenantId: entry.tenant.tenant_id, accountType: 'campaign_budget', ownerRef: DEMO_CAMPAIGN_ID });
+        await forProvider(trx, entry.tenant.tenant_id, DEMO_PROVIDER);
+      });
+      await withTenantTransaction(db, entry.tenant.tenant_id, async (trx) => {
+        await trx.executeQuery(
+          sql`update tenant_settings set daily_redemption_limit = ${DEFAULT_TENANT_SETTINGS.daily_redemption_limit},
+                negative_balance_case_days = ${DEFAULT_TENANT_SETTINGS.negative_balance_case_days},
+                unmapped_retention_days = ${DEFAULT_TENANT_SETTINGS.unmapped_retention_days},
+                return_age_limit_days = ${DEFAULT_TENANT_SETTINGS.return_age_limit_days},
+                earn_queue_concurrency = ${DEFAULT_TENANT_SETTINGS.earn_queue_concurrency}
+              where tenant_id = ${entry.tenant.tenant_id}`.compile(trx),
+        );
+      });
+    }
+    const demo = await runLedgerDemo(db, ledger, tenantA.tenant_id, memberships[0]!.membership_id);
 
     // The demo tokens: a real login needs the TOTP second factor and the
     // admin app does not exist yet, so the seed mints a 15 minute staff
@@ -248,6 +358,7 @@ export async function runSeed(): Promise<SeedResult> {
       tokenA,
       tokenB,
       port: Number(env.PORT) || 3000,
+      demo,
     };
   } finally {
     await db.destroy();
@@ -264,6 +375,12 @@ async function main(): Promise<void> {
   console.log(`            membership A=${seed.membershipA}`);
   console.log(`            membership B=${seed.membershipB}`);
   console.log('  staff     maker@<code>.example and checker@<code>.example per tenant (TM_MAKER, TM_CHECKER)');
+  console.log('');
+  console.log('Step 2 ledger demo (EARN 500, hold+REDEEM 200, EXPIRE for the run month):');
+  console.log(`  EARN     txn=${seed.demo.earnTxnId}`);
+  console.log(`  REDEEM   txn=${seed.demo.redeemTxnId ?? '(not posted)'}`);
+  console.log(`  EXPIRE   txn=${seed.demo.expireTxnId ?? `(nothing past expiry for ${seed.demo.runMonth})`}`);
+  console.log(`  balances shop_points stored=${seed.demo.stored} rebuilt=${seed.demo.rebuilt} equal=${seed.demo.stored === seed.demo.rebuilt}`);
   console.log('');
   console.log('Demo commands (tenant A cannot read tenant B):');
   console.log("  # 1. Tenant A lists its shops: only tenant A's membership appears.");

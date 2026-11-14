@@ -12,6 +12,7 @@ import {
   withTenantTransaction,
 } from '../../common/tenancy/tenant-context';
 import { apiError } from '../shared/api-boundary';
+import { forMembership } from '../ledger/accounts';
 import { OtpExpiredError } from './shop-identity.service';
 import { OTP_MAX_ATTEMPTS } from './shop-identity.service';
 
@@ -166,6 +167,7 @@ export class LinkingService {
         sql`insert into shop_membership (tenant_id, membership_id, shop_identity_id, shop_name, channel, outlet_type, current_tier, status, linked_via)
           values (${tenantId}, ${newId}, ${identityId}, ${command.store_name}, 'UNSPECIFIED', 'UNSPECIFIED', ${tiers[0]?.code ?? 'THANH_VIEN'}, 'PENDING_LINK', 'SELF_REGISTER')`.compile(trx),
       );
+      await forMembership(trx, tenantId, newId);
       return newId;
     });
     return { link_request_id: membershipId, status: 'PENDING_REVIEW' };
@@ -365,6 +367,7 @@ export class LinkingService {
         sql`insert into shop_membership (tenant_id, membership_id, shop_identity_id, shop_name, channel, outlet_type, current_tier, status, linked_via)
           values (${tenantId}, ${newId}, ${identity.shop_identity_id}, ${command.store_name}, 'UNSPECIFIED', 'UNSPECIFIED', ${tiers[0]?.code ?? 'THANH_VIEN'}, 'PENDING_LINK', 'REP_ACTIVATION')`.compile(trx),
       );
+      await forMembership(trx, tenantId, newId);
       return newId;
     });
     return { link_request_id: membershipId, status: 'PENDING_REVIEW' };

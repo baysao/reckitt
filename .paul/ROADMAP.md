@@ -21,7 +21,7 @@ settings and approvals are created through the API with `scripts/seed.ts`.
 
 **v0.1 Initial Release** (v0.1.0)
 Status: In progress
-Phases: 1 of 10 complete
+Phases: 2 of 10 complete
 
 ## Phases
 
@@ -35,7 +35,7 @@ parallel with phases 4 to 8.
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 1 | Tenancy, identity, master data, approvals, audit | 4 | Complete | 2026-11-14 |
-| 2 | Ledger | 3 | Planning | - |
+| 2 | Ledger | 3 | Complete | 2026-11-14 |
 | 3 | Rule engine and campaigns | TBD | Not started | - |
 | 4 | Nightly intake, returns, notifications | TBD | Not started | - |
 | 5 | E-voucher redemption and reconciliation | TBD | Not started | - |
@@ -80,9 +80,9 @@ stored ones.
 - Must pass: `test:ledger` (invariants, idempotency, lots)
 
 **Plans:**
-- [ ] 02-01: Migration 0003 + account provisioning integration
-- [ ] 02-02: Ledger module core (eleven methods, lots engine, holds)
-- [ ] 02-03: test:ledger suite, suite hygiene, step 2 demo
+- [x] 02-01: Migration 0003 + account provisioning integration
+- [x] 02-02: Ledger module core (eleven methods, lots engine, holds)
+- [x] 02-03: test:ledger suite, suite hygiene, step 2 demo
 
 ### Phase 3: Rule engine and campaigns
 
@@ -222,4 +222,4 @@ Tracked in `.paul/DEBT.toml`; checked with
 
 ---
 *Roadmap created: 2026-11-14*
-*Last updated: 2026-11-14*
+*Last updated: 2026-11-14 after Phase 2*

@@ -12,6 +12,7 @@ import {
   withTenantTransaction,
 } from '../../common/tenancy/tenant-context';
 import { apiError } from '../shared/api-boundary';
+import { forTenant } from '../ledger/accounts';
 import { assertAccentPasses, DEFAULT_TENANT_SETTINGS } from './tenant-settings.service';
 
 /**
@@ -126,20 +127,9 @@ export class TenancyService {
       await trx.executeQuery(
         sql`insert into staff_role (tenant_id, staff_user_id, role) values (${tenantId}, ${adminId}, 'SUPER_ADMIN')`.compile(trx),
       );
-      this.provisionLedgerAccounts(tenantId);
+      await forTenant(trx, tenantId);
     });
     return { tenant_id: tenantId };
-  }
-
-  /**
-   * Phase 2 seam (plan Facts, cross-phase boundary): the issuer, expired,
-   * adjustment and migration ledger accounts are provisioned here once
-   * migration 0003 creates ledger_account. Deliberately a documented
-   * no-op: no fake insert, the call site stays where the provisioning
-   * belongs.
-   */
-  private provisionLedgerAccounts(_tenantId: string): void {
-    void _tenantId;
   }
 
   async listTenants(): Promise<TenantRow[]> {

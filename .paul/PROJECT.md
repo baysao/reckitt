@@ -36,7 +36,7 @@ brand, so adding a new brand is configuration, not new code.
 |-----------|-------|
 | Type | Application (greenfield B2B SaaS) |
 | Version | 0.0.0 |
-| Status | Pre-build (design complete, EGM review Stages 5 to 9 concluded) |
+| Status | Building: phases 1 and 2 of 10 complete (tenancy and identity; ledger) |
 | Last Updated | 2026-11-14 |
 
 ## Requirements
@@ -61,11 +61,17 @@ Modules (spec sections 2 and 5 to 11):
 
 ### Validated (Shipped)
 
-None yet.
+- Tenancy and identity: two tenants, one shop linked to both, tenant A
+  cannot read tenant B (isolation suites, 53 tests); a maker cannot
+  approve their own change. Phase 1.
+- Ledger: double-entry postings, idempotency per type, holds, points lots
+  oldest-first, expiry; rebuilt balances equal the stored ones
+  (`test:ledger` property invariants, step 2 demo). Phase 2.
 
 ### Active (In Progress)
 
-None yet.
+- Rule engine and campaigns (phase 3): cannot start until the owner
+  confirms DEBT-002, the Open Question 11 defaults.
 
 ### Planned (Next)
 
@@ -186,6 +192,7 @@ shop while offline.
 | D5: one shared shop app and one shared rep app, each with a brand switcher | Per-brand apps rejected on cost | 2026-11-14 | Active |
 | D6: four repositories (`loyalty-api`, `loyalty-admin`, `loyalty-shop-app`, `loyalty-rep-app`) | Contract and tokens published at pinned versions | 2026-11-14 | Active |
 | `.paul/PLANNING.md` is EGM-synced from the spec; the spec wins on any difference | Planning summary stays faithful to the reviewed design | 2026-11-14 | Active |
+| Balance projection writes are read-modify-writes of absolutes under the ascending `ledger_account` row lock, not delta upserts | ON CONFLICT checks CHECK constraints against the proposed row (L-009); the lock order keeps it safe under concurrency | 2026-11-14 | Active |
 
 ## Success Metrics
 
@@ -244,4 +251,4 @@ Quick Reference:
 
 ---
 *PROJECT.md - Updated when requirements or context change*
-*Last updated: 2026-11-14*
+*Last updated: 2026-11-14 after Phase 2*

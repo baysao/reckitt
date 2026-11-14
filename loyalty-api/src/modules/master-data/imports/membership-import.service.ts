@@ -8,6 +8,7 @@ import { APP_DB, COLUMN_CRYPTO_KEYS } from '../../../common/common.module';
 import { ColumnCryptoKeys, encryptColumn, hmacBlindIndex, normalisePhone } from '../../../common/crypto/column-crypto';
 import { KyselyDatabase, KyselyTx, uuidv7, withTenantTransaction, writeTenantAudit } from '../../../common/tenancy/tenant-context';
 import { apiError } from '../../shared/api-boundary';
+import { forMembership } from '../../ledger/accounts';
 import { AlreadyLinkedError, maskPhone } from '../../identity/linking.service';
 
 /**
@@ -341,6 +342,7 @@ export class MembershipImportService {
         sql`insert into shop_membership (tenant_id, membership_id, shop_identity_id, shop_name, channel, outlet_type, current_tier, status, linked_via, created_by)
             values (${tenantId}, ${membershipId}, ${identityId}, ${command.shop_name}, ${command.channel}, ${command.outlet_type}, ${command.tier ?? 'THANH_VIEN'}, ${command.status}, 'BRAND_IMPORT', ${actorId})`.compile(trx),
       );
+      await forMembership(trx, tenantId, membershipId);
       await writeTenantAudit(trx, {
         tenantId,
         actorId,
