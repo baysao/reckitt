@@ -1,0 +1,39 @@
+# ─── Identity ────────────────────────────────────────────────
+name = "loyalty-system"
+version = "0.0.0"
+status = "active"
+path = "."
+tags = []
+
+# ─── Framework Provenance ────────────────────────────────────
+[paul]
+version = "1.4.0"
+source = "https://chrisai.cv/skool"
+
+# ─── Milestone ───────────────────────────────────────────────
+[milestone]
+name = "v0.1 Initial Release"
+version = "0.1.0"
+status = "not_started"
+phases = 10
+
+# ─── Phase ───────────────────────────────────────────────────
+[phase]
+number = 0
+name = "None"
+status = "not_started"
+plans_completed = 0
+
+# ─── Loop ────────────────────────────────────────────────────
+[loop]
+position = "IDLE"
+
+# ─── Satellite ───────────────────────────────────────────────
+[satellite]
+groom = true
+
+# ─── Stats ───────────────────────────────────────────────────
+[stats]
+total_plans = 0
+total_phases = 0
+last_activity = "2026-11-14T11:43:31+07:00"
