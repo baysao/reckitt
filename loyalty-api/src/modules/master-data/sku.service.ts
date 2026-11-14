@@ -144,7 +144,11 @@ export class SkuOwnershipService {
     if (decision.action === 'claim') {
       await withTenantTransaction(this.db, tenantId, async (trx) => {
         await trx.executeQuery(
-          sql`insert into sku_tenant_owner (tenant_id, sku_code, valid_from) values (${tenantId}, ${skuCode}, ${validFrom})`.compile(trx),
+          // Re-claiming a sku this tenant owned and relinquished on the same
+          // business day re-opens the closed row instead of colliding on the
+          // (tenant_id, sku_code, valid_from) primary key.
+          sql`insert into sku_tenant_owner (tenant_id, sku_code, valid_from) values (${tenantId}, ${skuCode}, ${validFrom})
+              on conflict (tenant_id, sku_code, valid_from) do update set valid_to = null`.compile(trx),
         );
         await writeTenantAudit(trx, {
           tenantId,

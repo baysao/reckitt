@@ -484,7 +484,18 @@ export class TenantSettingsService {
       if (!current) {
         throw new SettingsNotFoundError();
       }
-      const settingsVersion = (current.settings_version as number) + 1;
+      // The approval's subject_version is the approval sequence for this
+      // subject, not the settings row version: settings_version only
+      // advances when a checker approves, so a second submission while one
+      // is still PENDING (or after a rejection) would collide on the
+      // approval table's UNIQUE constraint. Same pattern as the user
+      // change submissions in staff.service.
+      const versions = await selectOne(
+        trx,
+        sql`select coalesce(max(subject_version), 0) as top from approval
+            where tenant_id = ${tenantId} and subject_type = 'TENANT_SETTINGS' and subject_id = ${tenantId}`.compile(trx),
+      );
+      const settingsVersion = ((versions?.top as number) ?? 0) + 1;
       await trx.executeQuery(
         sql`insert into approval (tenant_id, approval_id, subject_type, subject_id, subject_version, maker_id, status, created_by)
           values (${tenantId}, ${approvalId}, 'TENANT_SETTINGS', ${tenantId}, ${settingsVersion}, ${makerId}, 'PENDING', ${makerId})`.compile(trx),

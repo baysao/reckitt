@@ -14,7 +14,7 @@ import {
   verifyOtp,
   OTP_TTL_SECONDS,
 } from '../../common/auth/otp';
-import { hashPin, validatePinFormat, verifyPin } from '../../common/auth/pin';
+import { bumpLockout, hashPin, isLocked, PinLockedError, validatePinFormat, verifyPin, PIN_LOCK_MINUTES, PIN_MAX_FAILURES } from '../../common/auth/pin';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   evaluateRefresh,
@@ -673,7 +673,14 @@ export class ShopIdentityService {
     };
   }
 
-  /** PUT /v1/me/pin: the current PIN is required once one is set; 6 digits or PIN_WEAK. */
+  /**
+   * PUT /v1/me/pin: the current PIN is required once one is set; 6 digits
+   * or PIN_WEAK. The api.md rate-limit table locks after five wrong
+   * entries for 15 minutes (reset by one-time code), so the failure
+   * counter and lock state on shop_identity are bumped through the
+   * kernel's shared lockout rule; a locked identity is refused with
+   * PIN_LOCKED before any hash work.
+   */
   async putPin(claims: { shopIdentityId: string }, command: { current_pin?: string; new_pin: string }, now: Date): Promise<void> {
     validatePinFormat(command.new_pin);
     await withTenantTransaction(this.db, null, async (trx) => {
@@ -685,7 +692,27 @@ export class ShopIdentityService {
         if (!command.current_pin) {
           throw Object.assign(new Error('current_pin is required once a PIN is set'), apiError(400, 'PIN_INVALID'));
         }
-        await verifyPin(identity.pin_hash as string, command.current_pin);
+        const lock = {
+          failedCount: (identity.pin_failed_count as number) ?? 0,
+          lockedUntil: identity.pin_locked_until ? new Date(identity.pin_locked_until as string) : null,
+        };
+        if (isLocked(lock, now)) {
+          throw new PinLockedError(lock.lockedUntil as Date);
+        }
+        try {
+          await verifyPin(identity.pin_hash as string, command.current_pin);
+        } catch (error) {
+          const bumped = bumpLockout(lock, now, PIN_MAX_FAILURES, PIN_LOCK_MINUTES);
+          // The outer transaction rolls back with the PIN_INVALID error, so
+          // the counter bump needs its own transaction to survive it.
+          await withTenantTransaction(this.db, null, async (bumpTrx) => {
+            await bumpTrx.executeQuery(
+              sql`update shop_identity set pin_failed_count = ${bumped.failedCount}, pin_locked_until = ${bumped.lockedUntil}
+                  where shop_identity_id = ${claims.shopIdentityId}`.compile(bumpTrx),
+            );
+          }, { allowPlatformOps: true });
+          throw error;
+        }
       }
       const pinHash = await hashPin(command.new_pin);
       await trx.executeQuery(

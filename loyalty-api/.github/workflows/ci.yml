@@ -4,6 +4,13 @@ on:
   push:
   pull_request:
 
+# CI-only role passwords with sensible defaults; set the CI_*_PASSWORD
+# repository variables (or secrets) to override all uses consistently.
+env:
+  CI_POSTGRES_PASSWORD: ${{ vars.CI_POSTGRES_PASSWORD || 'ci-postgres-password' }}
+  CI_APP_PASSWORD: ${{ vars.CI_APP_PASSWORD || 'ci-app-password' }}
+  CI_PLATFORM_OPS_PASSWORD: ${{ vars.CI_PLATFORM_OPS_PASSWORD || 'ci-platform-ops-password' }}
+
 jobs:
   build-and-lint:
     runs-on: ubuntu-latest
@@ -35,3 +42,86 @@ jobs:
 
       - name: Type check
         run: pnpm tsc --noEmit
+
+  # The unit suites and the phase 1 isolation suites against real postgres
+  # and redis, like the compose stack provides locally. The database roles
+  # are created by a pre-migration step (the compose stack does this in
+  # docker/init on first volume use, which a CI service container has no
+  # equivalent of); the migrations then run through MIGRATION_DATABASE_URL
+  # as the postgres superuser.
+  test-and-isolation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loyalty-api
+    env:
+      DATABASE_URL: postgres://app:${{ env.CI_APP_PASSWORD }}@localhost:5432/loyalty
+      PLATFORM_DATABASE_URL: postgres://platform_ops:${{ env.CI_PLATFORM_OPS_PASSWORD }}@localhost:5432/loyalty
+      MIGRATION_DATABASE_URL: postgres://postgres:${{ env.CI_POSTGRES_PASSWORD }}@localhost:5432/loyalty
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-jwt-secret-not-for-any-deployment
+      MASTER_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+      BLIND_INDEX_KEY: 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'
+      MASTER_KEY_VERSION: '1'
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ env.CI_POSTGRES_PASSWORD }}
+          POSTGRES_DB: loyalty
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d loyalty"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: loyalty-api/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create the database roles
+        run: |
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE schema_owner NOLOGIN;
+          CREATE ROLE app LOGIN NOBYPASSRLS PASSWORD '$CI_APP_PASSWORD';
+          CREATE ROLE platform_ops LOGIN BYPASSRLS PASSWORD '$CI_PLATFORM_OPS_PASSWORD';
+          SQL
+
+      - name: Run the migrations
+        run: node scripts/migrate.mjs
+
+      - name: Build
+        run: pnpm build
+
+      - name: Boot smoke
+        run: node scripts/boot-smoke.mjs
+
+      - name: Unit and e2e suites (includes test/isolation, seeds via globalSetup)
+        run: pnpm test
+
+      - name: Isolation suites
+        run: pnpm test:isolation

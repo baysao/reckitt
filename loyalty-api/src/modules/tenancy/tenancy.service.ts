@@ -206,7 +206,11 @@ export class TenancyService {
    */
   async createDistributorAccount(actorId: string, command: { name: string; tax_code?: string; sftp: boolean; api: boolean }): Promise<{ distributor_account_id: string; client_id: string; client_secret: string }> {
     const accountId = uuidv7();
-    const code = accountId.slice(0, 8);
+    // The code is UNIQUE: derive it from the random tail of the uuid, not
+    // the head. The head is the millisecond timestamp, whose first 8 hex
+    // characters only advance every ~65 seconds, so two accounts created
+    // within that window collided on distributor_account_code_key.
+    const code = accountId.slice(27);
     const clientId = `dist-${code}`;
     const clientSecret = randomBytes(32).toString('base64url');
     const hmacSecret = randomBytes(32);
