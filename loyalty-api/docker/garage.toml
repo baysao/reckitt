@@ -1,0 +1,24 @@
+# Local development configuration for Garage (S3-compatible object storage).
+# The rpc_secret and admin_token gate nothing outside this compose network;
+# they are fixed dev values because the Garage image is a from-scratch
+# binary with no shell for env interpolation. Never reuse this file outside
+# local development.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+replication_factor = 1
+rpc_bind_addr = "[::]:3902"
+rpc_public_addr = "127.0.0.1:3902"
+rpc_secret = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+
+[s3_web]
+bind_addr = "[::]:3903"
+root_domain = ".web.garage.localhost"
+
+[admin]
+api_bind_addr = "[::]:3901"
+admin_token = "local-dev-admin-token"

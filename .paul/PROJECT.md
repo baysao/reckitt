@@ -214,6 +214,7 @@ tests including CUJ 1 to 6; load tests on staging; UI; migration.
 | `loyalty-admin` | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, Radix | Owns `design-tokens.json` |
 | `loyalty-shop-app`, `loyalty-rep-app` | Flutter 3, Riverpod, go_router, dio; rep app adds drift | One shared app per surface (D5) |
 | Database | PostgreSQL 16 | `tenant_id` + FORCE RLS, fails closed (D2) |
+| Storage | Garage locally (dxflrs/garage v1.1.0), S3 via `@aws-sdk/client-s3` 3 | Local dev has no S3 Object Lock; the write-once bucket is enforced by the managed provider (Open Question 8; decision D-001) |
 | Hosting | Open (Open Question 8) | Needs: container platform with three deployments (api, worker, scheduler); managed PostgreSQL with HA and a read replica; a write-once bucket |
 
 ## Specialized Flows

@@ -9,20 +9,23 @@
 #   service       image            host:container   purpose
 #   postgres      postgres:16      5432:5432        shared database, three roles (D2)
 #   redis         redis:7          6379:6379        rate limits and sessions only
-#   minio         minio/minio      9000:9000, 9001:9001  object storage
-#   minio-init    minio/mc         one-shot         creates bucket loyalty-local with object lock
+#   garage        dxflrs/garage:v1.1.0  3900:3900, 3901:3901  S3-compatible object storage
+#   garage-init   built locally    one-shot         layout, loyalty-local bucket, dev key
 #   sftp          atmoz/sftp       2222:22          one upload folder per test distributor
 #   fake-urbox    built locally    9002:9002        UrBox stand-in, GET /health
 #   fake-gotit    built locally    9003:9003        Got It stand-in, GET /health
 #
 #   volume         holds
 #   postgres-data  PostgreSQL data; docker/init runs once, on first use
-#   minio-data     MinIO objects
+#   garage-data    Garage metadata and objects
 #
 # Secrets come from .env (copy .env.example). Every reference uses the
 # required ${VAR:?...} form, so compose fails fast when a value is missing.
 # Role passwords are read by docker/init/001-roles.sql only when the data
 # volume is empty; after editing passwords, reset with `docker compose down -v`.
+# Garage runs from docker/garage.toml (fixed dev values, see that file);
+# Garage does not implement S3 Object Lock, so the local write-once
+# guarantee is deferred to the managed provider (Open Question 8).
 
 name: loyalty-api
 
@@ -57,42 +60,39 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    build:
-      context: .
-      dockerfile: docker/minio-server.Dockerfile
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env, see .env.example}"
-      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env, see .env.example}"
+  garage:
+    image: dxflrs/garage:v1.1.0
+    entrypoint: ["/garage"]
+    command: ["server"]
     volumes:
-      - minio-data:/data
+      - ./docker/garage.toml:/etc/garage.toml:ro
+      - garage-data:/var/lib/garage
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "3900:3900"
+      - "3901:3901"
     healthcheck:
-      # The official image healthcheck is `mc ready local`; our local build
-      # configures no mc alias, so use the server's liveness endpoint.
-      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live"]
+      # The image ships only the garage binary (no shell), so the health
+      # check is `garage status` itself, which needs the RPC up.
+      test: ["CMD", "/garage", "-c", "/etc/garage.toml", "status"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  # One-shot job: creates the write-once bucket. Object lock can only be
-  # enabled at creation time, and enabling it turns on versioning.
-  minio-init:
-    image: minio/mc:latest
+  # One-shot job: assigns the single-node layout, creates the loyalty-local
+  # bucket and imports the dev access key, over the Garage admin API.
+  # Garage does not implement S3 Object Lock; the write-once guarantee is a
+  # managed-provider requirement (Open Question 8).
+  garage-init:
     build:
-      context: .
-      dockerfile: docker/mc.Dockerfile
-    depends_on:
-      minio:
-        condition: service_healthy
+      context: docker
+      dockerfile: garage-init.Dockerfile
+    entrypoint: ["/bin/sh", "/garage-init.sh"]
     environment:
-      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env, see .env.example}"
-      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env, see .env.example}"
-    entrypoint: ["sh", "-c", "mc alias set local http://minio:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\" && mc mb --with-lock --ignore-existing local/loyalty-local"]
+      GARAGE_KEY_ID: "${GARAGE_KEY_ID:?set GARAGE_KEY_ID in .env, see .env.example}"
+      GARAGE_KEY_SECRET: "${GARAGE_KEY_SECRET:?set GARAGE_KEY_SECRET in .env, see .env.example}"
+    depends_on:
+      garage:
+        condition: service_healthy
 
   sftp:
     image: atmoz/sftp:latest
@@ -118,4 +118,4 @@ services:
 
 volumes:
   postgres-data:
-  minio-data:
+  garage-data:
