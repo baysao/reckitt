@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soạn chiến dịch · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .section-card .card-body { display: grid; gap: var(--s-5); }
+  .group { display: grid; gap: var(--s-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+  .group legend { padding: 0; margin-bottom: var(--s-2); font-size: var(--fs-sm); font-weight: var(--w-medium); }
+  .scope-grid { display: grid; gap: var(--s-5); }
+  @media (min-width: 900px) { .scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tier-head, .tier-row { display: grid; grid-template-columns: var(--s-8) minmax(0, 1fr) minmax(0, 1fr) var(--ctl-h-sm); gap: var(--s-3); align-items: center; }
+  .tier-head { font-size: var(--fs-xs); color: var(--c-muted); font-weight: var(--w-medium); }
+  .tier-list { display: grid; gap: var(--s-2); }
+  .tier-n { font-size: var(--fs-sm); color: var(--c-muted); text-align: center; }
+  .inline-rule { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--fs-body); }
+  .inline-rule .input-group { width: 180px; }
+  .sku-table td { vertical-align: middle; }
+  .sku-table .input-group { width: 160px; margin-left: auto; }
+  .err-summary { margin-bottom: var(--s-6); }
+  .err-summary ul { margin: var(--s-1) 0 0; padding-left: var(--s-5); }
+  .err-summary a { color: var(--c-text); text-underline-offset: 3px; }
+  .sim-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .sim-stats { display: grid; gap: var(--s-4); }
+  @media (min-width: 640px) { .sim-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sim-stat { padding: var(--s-4); background: var(--c-ground); border-radius: var(--r-card); --od-gap: var(--s-1); }
+  .sim-budget { display: grid; gap: var(--s-2); }
+  .sim-budget .meter { height: var(--s-3); }
+  .sim-placeholder { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-5); background: var(--c-ground); border-radius: var(--r-card); font-size: var(--fs-sm); color: var(--c-text-2); }
+  .sim-placeholder .od-icon { --od-icon-size: var(--icon-lg); }
+  .money-hint { display: flex; align-items: flex-start; gap: var(--s-2); }
+  .money-hint .od-icon { --od-icon-size: var(--icon-md); margin-top: 3px; flex: none; }
+  .head-actions .btn-primary { order: 2; }
+</style>
+</head>
+<body data-page="chien-dich" data-user="Lê Thu Trang" data-role="Trade Marketing, người tạo">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <nav class="crumbs" aria-label="Đường dẫn">
+            <a href="02-chien-dich.html">Chiến dịch</a>
+            <svg class="od-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            <span aria-current="page">Soạn chiến dịch</span>
+          </nav>
+          <h1>Soạn chiến dịch</h1>
+        </div>
+        <div class="actions head-actions">
+          <button type="button" class="btn btn-secondary" id="save-draft">Lưu nháp</button>
+          <button type="button" class="btn btn-primary" id="submit"><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span>Gửi duyệt</span></button>
+        </div>
+      </div>
+
+      <div class="notice is-neg err-summary" id="err-summary" role="alert" tabindex="-1" hidden>
+        <svg class="od-icon" aria-hidden="true"><use href="#i-circle-alert"/></svg>
+        <div class="notice-body">
+          <span class="notice-title" id="err-title">Cần sửa trước khi gửi duyệt</span>
+          <ul id="err-list"></ul>
+        </div>
+      </div>
+
+      <div class="with-rail">
+        <div class="stack">
+
+          <!-- 1. General -->
+          <section class="card section-card" aria-labelledby="s1">
+            <div class="card-head"><h2 id="s1">Thông tin chung</h2></div>
+            <div class="card-body">
+              <div class="od-field field">
+                <label class="field-label" for="f-name">Tên chiến dịch<span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="f-name" value="Thưởng doanh số Nhà thuốc Tết 2027" required aria-describedby="f-name-err">
+                <span class="error-msg" id="f-name-err" hidden></span>
+              </div>
+              <div class="form-grid cols-3">
+                <div class="od-field field">
+                  <label class="field-label" for="f-start">Ngày bắt đầu<span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" id="f-start" value="01/01/2027" inputmode="numeric" required aria-describedby="f-start-hint f-start-err">
+                  <span class="hint" id="f-start-hint">Ngày/tháng/năm</span>
+                  <span class="error-msg" id="f-start-err" hidden></span>
+                </div>
+                <div class="od-field field">
+                  <label class="field-label" for="f-end">Ngày kết thúc<span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" id="f-end" value="28/02/2027" inputmode="numeric" required aria-describedby="f-end-hint f-end-err">
+                  <span class="hint" id="f-end-hint">Ngày/tháng/năm</span>
+                  <span class="error-msg" id="f-end-err" hidden></span>
+                </div>
+                <div class="od-field field">
+                  <label class="field-label" for="f-grace">Thời gian ân hạn</label>
+                  <span class="input-group"><input id="f-grace" value="7" inputmode="numeric" aria-describedby="f-grace-hint"><span class="addon">ngày</span></span>
+                  <span class="hint" id="f-grace-hint">Hóa đơn nộp trễ trong số ngày này sau khi kết thúc vẫn được tính điểm.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Scope -->
+          <section class="card section-card" aria-labelledby="s2">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s2">Phạm vi</h2>
+                <span class="hint" id="scope-sum"></span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="scope-grid">
+                <fieldset class="group" data-group="channel">
+                  <legend>Kênh</legend>
+                  <div class="od-cluster" id="g-channel"></div>
+                </fieldset>
+                <fieldset class="group" data-group="region">
+                  <legend>Khu vực</legend>
+                  <div class="od-cluster" id="g-region"></div>
+                </fieldset>
+                <fieldset class="group" data-group="type">
+                  <legend>Loại điểm bán</legend>
+                  <div class="od-cluster" id="g-type"></div>
+                </fieldset>
+                <fieldset class="group" data-group="npp">
+                  <legend>Nhà phân phối</legend>
+                  <div class="od-cluster" id="g-npp"></div>
+                </fieldset>
+              </div>
+              <span class="error-msg" id="scope-err" hidden></span>
+            </div>
+          </section>
+
+          <!-- 3. Rule -->
+          <section class="card section-card" aria-labelledby="s3">
+            <div class="card-head"><h2 id="s3">Quy tắc thưởng</h2></div>
+            <div class="card-body">
+              <div class="seg-grid" role="radiogroup" aria-labelledby="s3" id="rule-type">
+                <div class="seg-card" role="radio" tabindex="0" aria-checked="true" data-rule="tier">
+                  <span class="seg-top"><svg class="od-icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="seg-state"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg>Đã chọn</span></span>
+                  <span class="seg-name">Bậc doanh số</span>
+                  <span class="seg-desc">Thưởng cố định theo giá trị hóa đơn đạt từng bậc.</span>
+                </div>
+                <div class="seg-card" role="radio" tabindex="-1" aria-checked="false" data-rule="rate">
+                  <span class="seg-top"><svg class="od-icon" aria-hidden="true"><use href="#i-percent"/></svg><span class="seg-state"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg>Đã chọn</span></span>
+                  <span class="seg-name">Tỷ lệ cố định</span>
+                  <span class="seg-desc">Cộng điểm theo tỷ lệ trên mọi đồng doanh số.</span>
+                </div>
+                <div class="seg-card" role="radio" tabindex="-1" aria-checked="false" data-rule="sku">
+                  <span class="seg-top"><svg class="od-icon" aria-hidden="true"><use href="#i-package"/></svg><span class="seg-state"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg>Đã chọn</span></span>
+                  <span class="seg-name">Thưởng SKU</span>
+                  <span class="seg-desc">Cộng điểm cho mỗi đơn vị sản phẩm chỉ định.</span>
+                </div>
+                <div class="seg-card" role="radio" tabindex="-1" aria-checked="false" data-rule="combo">
+                  <span class="seg-top"><svg class="od-icon" aria-hidden="true"><use href="#i-blocks"/></svg><span class="seg-state"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg>Đã chọn</span></span>
+                  <span class="seg-name">Combo</span>
+                  <span class="seg-desc">Thưởng khi một hóa đơn có đủ nhóm sản phẩm.</span>
+                </div>
+              </div>
+
+              <div id="cfg-tier" class="stack-sm">
+                <div class="tier-head" aria-hidden="true"><span>Bậc</span><span>Doanh số hóa đơn từ</span><span>Thưởng</span><span></span></div>
+                <div class="tier-list" id="tiers"></div>
+                <span class="error-msg" id="tier-err" hidden></span>
+                <div class="od-cluster">
+                  <button type="button" class="btn btn-secondary btn-sm" id="add-tier"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Thêm bậc</span></button>
+                  <span class="hint">Mỗi hóa đơn nhận thưởng của bậc cao nhất đạt được.</span>
+                </div>
+              </div>
+
+              <div id="cfg-rate" class="stack-sm" hidden>
+                <div class="inline-rule">
+                  <span>Cứ mỗi</span>
+                  <span class="input-group"><input id="rate-step" value="10.000" inputmode="numeric" aria-label="Doanh số mỗi bước"><span class="addon">₫</span></span>
+                  <span>doanh số, thưởng</span>
+                  <span class="input-group"><input id="rate-pts" value="1" inputmode="numeric" aria-label="Số điểm mỗi bước"><span class="addon">điểm</span></span>
+                </div>
+                <span class="hint">Tính trên giá trị trước thuế của từng hóa đơn, làm tròn xuống.</span>
+              </div>
+
+              <div id="cfg-sku" hidden>
+                <div class="table-wrap">
+                  <table class="table sku-table">
+                    <thead><tr><th scope="col">Sản phẩm</th><th scope="col">Mã SKU</th><th scope="col" class="num">Thưởng mỗi đơn vị</th></tr></thead>
+                    <tbody>
+                      <tr><td>Siro ho thảo dược 125ml</td><td>NA-SH125</td><td class="num"><span class="input-group"><input value="5" inputmode="numeric" aria-label="Thưởng mỗi chai Siro ho thảo dược 125ml"><span class="addon">điểm/chai</span></span></td></tr>
+                      <tr><td>Viên sủi Vitamin C 1000mg</td><td>NA-VC1000</td><td class="num"><span class="input-group"><input value="3" inputmode="numeric" aria-label="Thưởng mỗi tuýp Viên sủi Vitamin C 1000mg"><span class="addon">điểm/tuýp</span></span></td></tr>
+                      <tr><td>Kẽm Gluconat 15mg</td><td>NA-ZN15</td><td class="num"><span class="input-group"><input value="2" inputmode="numeric" aria-label="Thưởng mỗi hộp Kẽm Gluconat 15mg"><span class="addon">điểm/hộp</span></span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="cfg-combo" class="stack-sm" hidden>
+                <div class="inline-rule">
+                  <span>Một hóa đơn có đủ 10 tuýp Vitamin C 1000mg và 10 hộp Kẽm 15mg, thưởng</span>
+                  <span class="input-group"><input id="combo-pts" value="80" inputmode="numeric" aria-label="Thưởng mỗi combo"><span class="addon">điểm</span></span>
+                </div>
+                <span class="hint">Mỗi hóa đơn tính tối đa 3 combo.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Budget -->
+          <section class="card section-card" aria-labelledby="s4">
+            <div class="card-head"><h2 id="s4">Ngân sách</h2></div>
+            <div class="card-body">
+              <div class="form-grid cols-2">
+                <div class="od-field field">
+                  <label class="field-label" for="f-budget">Ngân sách tối đa<span class="req" aria-hidden="true">*</span></label>
+                  <span class="input-group" id="f-budget-wrap"><input id="f-budget" value="1.200.000" inputmode="numeric" required aria-describedby="f-budget-hint f-budget-err"><span class="addon">điểm</span></span>
+                  <span class="hint money-hint" id="f-budget-hint"><svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Chiến dịch tương tự kỳ trước phát hành 1.200.000 điểm</span></span>
+                  <span class="error-msg" id="f-budget-err" hidden></span>
+                </div>
+                <div class="od-field field">
+                  <span class="field-label">Ngưỡng cảnh báo</span>
+                  <span class="text-2" id="warn-line"></span>
+                  <span class="hint">Khi hết ngân sách, chiến dịch chuyển sang Hết ngân sách và ngừng cộng điểm.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Simulation -->
+          <section class="card section-card" aria-labelledby="s5">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s5">Mô phỏng</h2>
+                <span class="hint">Áp quy tắc lên 48.216 hóa đơn tháng 10/2026</span>
+              </div>
+              <button type="button" class="btn btn-secondary" id="run-sim"><svg class="od-icon" aria-hidden="true"><use href="#i-flask"/></svg><span>Chạy mô phỏng</span></button>
+            </div>
+            <div class="card-body" aria-live="polite">
+              <div class="sim-placeholder" id="sim-empty">
+                <svg class="od-icon" aria-hidden="true"><use href="#i-flask"/></svg>
+                <span>Chưa chạy mô phỏng. Kết quả cho biết bao nhiêu điểm bán đạt thưởng và chiến dịch sẽ phát hành bao nhiêu điểm trong một tháng.</span>
+              </div>
+              <div class="notice is-warn" id="sim-stale" hidden>
+                <svg class="od-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>
+                <div class="notice-body"><span class="notice-title">Kết quả đã cũ</span><span>Quy tắc, phạm vi hoặc ngân sách vừa thay đổi. Chạy lại mô phỏng để cập nhật.</span></div>
+              </div>
+              <div id="sim-result" class="stack-sm" hidden></div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Properties rail -->
+        <aside class="rail" aria-label="Thuộc tính chiến dịch">
+          <div class="card">
+            <div class="props">
+              <div class="prop"><span class="prop-label">Trạng thái</span><span class="prop-value" id="p-status"><span class="pill pill-neu"><svg class="od-icon" aria-hidden="true"><use href="#i-pencil-line"/></svg><span>Nháp</span></span></span></div>
+              <div class="prop"><span class="prop-label">Mã</span><span class="prop-value">CD-2027-004</span></div>
+              <div class="prop"><span class="prop-label">Người tạo</span><span class="prop-value">Lê Thu Trang</span></div>
+              <div class="prop"><span class="prop-label">Người duyệt</span><span class="prop-value">Nhóm kiểm duyệt Trade Marketing<span class="cell-sub">Không gồm người tạo</span></span></div>
+              <div class="prop"><span class="prop-label">Lưu lần cuối</span><span class="prop-value" id="p-saved">09:12, 14/11/2026</span></div>
+              <div class="prop"><span class="prop-label">Mô phỏng</span><span class="prop-value" id="p-sim">Chưa chạy</span></div>
+            </div>
+          </div>
+          <div class="notice is-quiet">
+            <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            <div class="notice-body">
+              <span class="notice-title">Cần phê duyệt</span>
+              <span>Sau khi gửi duyệt, nội dung bị khóa cho đến khi người kiểm duyệt phê duyệt hoặc từ chối.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var fmt = App.fmt, icon = App.icon, esc = App.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var parseNum = function (s) { var n = parseInt(String(s).replace(/[^\d]/g, ''), 10); return isNaN(n) ? null : n; };
+
+  /* ---------- Scope chips ---------- */
+  var SCOPE = {
+    channel: [['Nhà thuốc', true], ['Tạp hóa', false]],
+    region: [['Miền Bắc', true], ['Miền Trung', true], ['Miền Nam', true]],
+    type: [['Nhà thuốc đơn lẻ', true], ['Chuỗi nhà thuốc', true], ['Quầy thuốc', true], ['Tạp hóa truyền thống', false], ['Cửa hàng tiện lợi', false]],
+    npp: [['Phú Hưng', true], ['Thành Tâm', true], ['Sao Mai', true], ['Minh Châu', true], ['Tân Thịnh Phát', true], ['Hoàng Long', true]]
+  };
+  var NPP_REGION = { 'Phú Hưng': 'Miền Nam', 'Thành Tâm': 'Miền Nam', 'Sao Mai': 'Miền Nam', 'Minh Châu': 'Miền Bắc', 'Tân Thịnh Phát': 'Miền Bắc', 'Hoàng Long': 'Miền Trung' };
+  var NPP_W = { 'Phú Hưng': 0.20, 'Thành Tâm': 0.12, 'Sao Mai': 0.13, 'Minh Châu': 0.24, 'Tân Thịnh Phát': 0.14, 'Hoàng Long': 0.17 };
+  var CH = {
+    'Nhà thuốc': { shops: 3904, invoices: 19770, types: { 'Nhà thuốc đơn lẻ': 0.72, 'Chuỗi nhà thuốc': 0.18, 'Quầy thuốc': 0.10 } },
+    'Tạp hóa': { shops: 8414, invoices: 28446, types: { 'Tạp hóa truyền thống': 0.86, 'Cửa hàng tiện lợi': 0.14 } }
+  };
+
+  Object.keys(SCOPE).forEach(function (g) {
+    $('g-' + g).innerHTML = SCOPE[g].map(function (c) {
+      return '<button type="button" class="chip" aria-pressed="' + c[1] + '" data-v="' + esc(c[0]) + '">' + icon('check') + '<span>' + esc(c[0]) + '</span></button>';
+    }).join('');
+  });
+  function picked(g) {
+    return Array.prototype.map.call(document.querySelectorAll('#g-' + g + ' .chip[aria-pressed="true"]'), function (b) { return b.dataset.v; });
+  }
+  document.querySelector('.scope-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    onChange();
+  });
+
+  function scopeNumbers() {
+    var regions = picked('region'), types = picked('type');
+    var nppShare = picked('npp').filter(function (n) { return regions.indexOf(NPP_REGION[n]) > -1; })
+      .reduce(function (s, n) { return s + NPP_W[n]; }, 0);
+    var shops = 0, invoices = 0;
+    picked('channel').forEach(function (c) {
+      var t = CH[c].types, share = 0;
+      Object.keys(t).forEach(function (k) { if (types.indexOf(k) > -1) share += t[k]; });
+      shops += CH[c].shops * share * nppShare;
+      invoices += CH[c].invoices * share * nppShare;
+    });
+    return { shops: Math.round(shops), invoices: Math.round(invoices) };
+  }
+  function renderScopeSum() {
+    var s = scopeNumbers();
+    $('scope-sum').textContent = fmt(s.shops) + ' điểm bán, ' + fmt(s.invoices) + ' hóa đơn tháng 10/2026 trong phạm vi';
+  }
+
+  /* ---------- Rule type (radiogroup, roving focus) ---------- */
+  var rule = 'tier';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#rule-type [role=radio]'));
+  function selectRule(card, focus) {
+    if (submitted) return;
+    cards.forEach(function (c) {
+      var on = c === card;
+      c.setAttribute('aria-checked', on ? 'true' : 'false');
+      c.tabIndex = on ? 0 : -1;
+    });
+    rule = card.dataset.rule;
+    ['tier', 'rate', 'sku', 'combo'].forEach(function (r) { $('cfg-' + r).hidden = r !== rule; });
+    if (focus) card.focus();
+    onChange();
+  }
+  cards.forEach(function (c, i) {
+    c.addEventListener('click', function () { selectRule(c); });
+    c.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); selectRule(c); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); selectRule(cards[(i + 1) % cards.length], true); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); selectRule(cards[(i - 1 + cards.length) % cards.length], true); }
+    });
+  });
+
+  /* ---------- Tiers ---------- */
+  var tiers = [{ min: 500000, pts: 50 }, { min: 1000000, pts: 120 }];
+  function renderTiers(focusIdx, focusField) {
+    $('tiers').innerHTML = tiers.map(function (t, i) {
+      return '<div class="tier-row" data-i="' + i + '">' +
+        '<span class="tier-n">' + (i + 1) + '</span>' +
+        '<span class="input-group"><input data-f="min" inputmode="numeric" value="' + (t.min == null ? '' : fmt(t.min)) + '" aria-label="Doanh số hóa đơn từ, bậc ' + (i + 1) + '"><span class="addon">₫</span></span>' +
+        '<span class="input-group"><input data-f="pts" inputmode="numeric" value="' + (t.pts == null ? '' : fmt(t.pts)) + '" aria-label="Thưởng, bậc ' + (i + 1) + '"><span class="addon">điểm</span></span>' +
+        '<button type="button" class="btn btn-quiet btn-icon" data-del="' + i + '" aria-label="Xóa bậc ' + (i + 1) + '"' + (tiers.length === 1 ? ' disabled' : '') + '>' + icon('trash') + '</button>' +
+      '</div>';
+    }).join('');
+    if (focusIdx != null) {
+      var el = document.querySelector('.tier-row[data-i="' + focusIdx + '"] input[data-f="' + (focusField || 'min') + '"]');
+      if (el) el.focus();
+    }
+  }
+  $('tiers').addEventListener('input', function (e) {
+    var inp = e.target.closest('input'); if (!inp) return;
+    var i = +inp.closest('.tier-row').dataset.i;
+    tiers[i][inp.dataset.f] = parseNum(inp.value);
+    onChange();
+  });
+  $('tiers').addEventListener('focusout', function (e) {
+    var inp = e.target.closest('input'); if (!inp) return;
+    var n = parseNum(inp.value); inp.value = n == null ? '' : fmt(n);
+  });
+  $('tiers').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var i = +b.dataset.del;
+    tiers.splice(i, 1);
+    renderTiers();
+    var next = document.querySelector('.tier-row[data-i="' + Math.max(0, i - 1) + '"] input[data-f="min"]');
+    (next || $('add-tier')).focus();
+    onChange();
+  });
+  $('add-tier').addEventListener('click', function () {
+    var last = tiers[tiers.length - 1];
+    tiers.push({ min: last && last.min ? last.min + 1000000 : null, pts: null });
+    renderTiers(tiers.length - 1, 'pts');
+    onChange();
+  });
+
+  /* ---------- Budget ---------- */
+  function budget() { return parseNum($('f-budget').value); }
+  function renderWarn() {
+    var b = budget();
+    $('warn-line').textContent = b ? 'Cảnh báo khi dùng 80%: ' + fmt(Math.round(b * 0.8)) + ' điểm' : 'Nhập ngân sách để tính ngưỡng';
+  }
+  ['f-budget', 'rate-step', 'rate-pts', 'combo-pts', 'f-grace'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('input', onChange);
+    el.addEventListener('blur', function () { var n = parseNum(el.value); el.value = n == null ? '' : fmt(n); });
+  });
+
+  /* ---------- Simulation ---------- */
+  var F = [[0, 1], [200000, 0.62], [500000, 0.36], [1000000, 0.17], [2000000, 0.06], [3000000, 0.025], [5000000, 0.008], [10000000, 0.001]];
+  function share(x) {
+    if (x <= 0) return 1;
+    for (var i = 1; i < F.length; i++) {
+      if (x <= F[i][0]) {
+        var a = F[i - 1], b = F[i];
+        var t = (x - a[0]) / (b[0] - a[0]);
+        return Math.exp(Math.log(a[1]) + t * (Math.log(b[1]) - Math.log(a[1])));
+      }
+    }
+    return 0.0005;
+  }
+  var simRan = false;
+  function simulate() {
+    var sc = scopeNumbers();
+    var rows = [], points = 0, hitShare = 0;
+    if (rule === 'tier') {
+      var list = tiers.filter(function (t) { return t.min && t.pts; }).sort(function (a, b) { return a.min - b.min; });
+      list.forEach(function (t, i) {
+        var hi = list[i + 1] ? share(list[i + 1].min) : 0;
+        var n = Math.round(sc.invoices * (share(t.min) - hi));
+        rows.push({ label: 'Từ ' + fmt(t.min) + ' ₫', n: n, pts: n * t.pts, each: t.pts });
+        points += n * t.pts;
+      });
+      hitShare = list.length ? share(list[0].min) : 0;
+    } else if (rule === 'rate') {
+      var step = parseNum($('rate-step').value) || 10000, rp = parseNum($('rate-pts').value) || 0;
+      points = Math.round(sc.invoices * 780000 / step * rp);
+      rows.push({ label: 'Mọi hóa đơn', n: sc.invoices, pts: points, each: null });
+      hitShare = 1;
+    } else if (rule === 'sku') {
+      points = Math.round(sc.invoices * 3.46); hitShare = 0.21;
+      rows.push({ label: 'Hóa đơn có SKU chỉ định', n: Math.round(sc.invoices * 0.21), pts: points, each: null });
+    } else {
+      var cp = parseNum($('combo-pts').value) || 0;
+      var n = Math.round(sc.invoices * 0.026);
+      points = Math.round(n * 1.3 * cp); hitShare = 0.026;
+      rows.push({ label: 'Hóa đơn đủ combo', n: n, pts: points, each: null });
+    }
+    var perShop = sc.shops ? sc.invoices / sc.shops : 0;
+    var reached = Math.round(sc.shops * (1 - Math.pow(1 - hitShare, perShop)));
+    return { sc: sc, rows: rows, points: points, reached: reached };
+  }
+  function renderSim() {
+    var r = simulate(), b = budget() || 0;
+    var p = b ? r.points / b * 100 : 0;
+    var over = b && r.points > b;
+    var months = 2;
+    $('sim-result').innerHTML =
+      '<div class="sim-stats">' +
+        '<div class="sim-stat od-stat"><span class="stat-label">Điểm bán đạt thưởng</span><span class="stat-value"><span class="count">' + fmt(r.reached) + '</span> <span class="stat-unit">/ ' + fmt(r.sc.shops) + '</span></span><span class="stat-desc">Điểm bán trong phạm vi có ít nhất 1 hóa đơn đạt điều kiện.</span></div>' +
+        '<div class="sim-stat od-stat"><span class="stat-label">Điểm sẽ phát hành</span><span class="stat-value"><span class="money">' + fmt(r.points) + '</span> <span class="stat-unit">điểm/tháng</span></span><span class="stat-desc">Khoảng ' + fmt(r.points * months) + ' điểm cho ' + months + ' tháng chạy.</span></div>' +
+        '<div class="sim-stat od-stat"><span class="stat-label">So với ngân sách</span><span class="stat-value"><span class="count">' + App.pct(p) + '</span> <span class="stat-unit">/ tháng</span></span><span class="stat-desc">Của ngân sách ' + fmt(b) + ' điểm.</span></div>' +
+      '</div>' +
+      '<div class="sim-budget">' +
+        '<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(p)) + '" aria-label="Điểm phát hành một tháng so với ngân sách"><span class="meter-fill" style="width:' + Math.min(100, p).toFixed(1) + '%"></span></span>' +
+        (over || r.points * months > b
+          ? '<span class="status warn-ink">' + icon('triangle-alert') + '<span>Dự kiến hết ngân sách trước ngày kết thúc. Cân nhắc giảm thưởng hoặc tăng ngân sách.</span></span>'
+          : '<span class="status pos-ink">' + icon('circle-check') + '<span>Ngân sách đủ cho ' + months + ' tháng chạy theo mức hóa đơn tháng 10.</span></span>') +
+      '</div>' +
+      '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">Nhóm hóa đơn</th><th scope="col" class="num">Số hóa đơn</th><th scope="col" class="num">Thưởng mỗi hóa đơn</th><th scope="col" class="num">Điểm</th></tr></thead><tbody>' +
+        r.rows.map(function (x) {
+          return '<tr><td>' + esc(x.label) + '</td><td class="num count">' + fmt(x.n) + '</td><td class="num">' + (x.each ? fmt(x.each) + ' điểm' : 'Theo quy tắc') + '</td><td class="num money">' + fmt(x.pts) + '</td></tr>';
+        }).join('') +
+      '</tbody></table></div>';
+    $('sim-result').hidden = false;
+    $('sim-empty').hidden = true;
+    $('sim-stale').hidden = true;
+    simRan = true;
+    $('p-sim').textContent = 'Đã chạy lúc ' + nowTime();
+  }
+  function nowTime() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  $('run-sim').addEventListener('click', function () {
+    var btn = this;
+    App.busy(btn, true, 'Đang mô phỏng');
+    setTimeout(function () { App.busy(btn, false); renderSim(); }, 900);
+  });
+
+  /* ---------- Change tracking ---------- */
+  var submitted = false;
+  function onChange() {
+    renderScopeSum();
+    renderWarn();
+    if (simRan) { $('sim-stale').hidden = false; $('p-sim').textContent = 'Kết quả đã cũ'; }
+  }
+
+  /* ---------- Validation + submit ---------- */
+  var DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+  function toDate(s) { var m = DATE.exec(s.trim()); if (!m) return null; var d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null; }
+  function setErr(id, msg, inputId) {
+    var el = $(id); if (!el) return;
+    el.hidden = !msg;
+    el.innerHTML = msg ? icon('circle-alert') + '<span>' + esc(msg) + '</span>' : '';
+    var inp = inputId ? $(inputId) : null;
+    if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function validate() {
+    var errs = [];
+    var name = $('f-name').value.trim();
+    var m1 = name ? '' : 'Nhập tên chiến dịch để người kiểm duyệt nhận ra yêu cầu.';
+    setErr('f-name-err', m1, 'f-name'); if (m1) errs.push(['f-name', 'Tên chiến dịch: ' + m1]);
+    var s = toDate($('f-start').value), e = toDate($('f-end').value);
+    var m2 = s ? '' : 'Nhập ngày bắt đầu theo dạng ngày/tháng/năm, ví dụ 01/01/2027.';
+    setErr('f-start-err', m2, 'f-start'); if (m2) errs.push(['f-start', 'Ngày bắt đầu: ' + m2]);
+    var m3 = !e ? 'Nhập ngày kết thúc theo dạng ngày/tháng/năm, ví dụ 28/02/2027.' : (s && e <= s ? 'Ngày kết thúc phải sau ngày bắt đầu.' : '');
+    setErr('f-end-err', m3, 'f-end'); if (m3) errs.push(['f-end', 'Ngày kết thúc: ' + m3]);
+    var b = budget();
+    var m4 = b ? '' : 'Nhập ngân sách tối đa lớn hơn 0 điểm.';
+    setErr('f-budget-err', m4); $('f-budget-wrap').classList.toggle('is-invalid', !!m4); $('f-budget').setAttribute('aria-invalid', m4 ? 'true' : 'false');
+    if (m4) errs.push(['f-budget', 'Ngân sách: ' + m4]);
+    var m5 = '';
+    if (!picked('channel').length || !picked('npp').length || !picked('region').length || !picked('type').length) m5 = 'Chọn ít nhất một mục trong mỗi nhóm Kênh, Khu vực, Loại điểm bán và Nhà phân phối.';
+    else if (!scopeNumbers().shops) m5 = 'Phạm vi đã chọn không có điểm bán nào. Kiểm tra lại Loại điểm bán và Kênh.';
+    setErr('scope-err', m5); if (m5) errs.push(['g-channel', 'Phạm vi: ' + m5]);
+    var m6 = '';
+    if (rule === 'tier') {
+      if (tiers.some(function (t) { return !t.min || !t.pts; })) m6 = 'Nhập doanh số và số điểm cho mọi bậc, hoặc xóa bậc còn trống.';
+      else if (tiers.some(function (t, i) { return i && t.min <= tiers[i - 1].min; })) m6 = 'Doanh số của bậc sau phải lớn hơn bậc trước.';
+    }
+    setErr('tier-err', m6); if (m6) errs.push(['tiers', 'Bậc doanh số: ' + m6]);
+    return errs;
+  }
+  function showSummary(errs) {
+    var box = $('err-summary');
+    if (!errs.length) { box.hidden = true; return; }
+    $('err-title').textContent = 'Cần sửa ' + errs.length + ' mục trước khi gửi duyệt';
+    $('err-list').innerHTML = errs.map(function (x) { return '<li><a href="#' + x[0] + '" data-jump="' + x[0] + '">' + esc(x[1]) + '</a></li>'; }).join('');
+    box.hidden = false;
+    box.focus();
+  }
+  $('err-list').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-jump]'); if (!a) return;
+    e.preventDefault();
+    var t = $(a.dataset.jump);
+    var f = t && (t.matches('input,button') ? t : t.querySelector('input,button'));
+    if (f) f.focus();
+  });
+  ['f-name', 'f-start', 'f-end', 'f-budget'].forEach(function (id) {
+    $(id).addEventListener('blur', function () { if (!$('err-summary').hidden) validate(); });
+  });
+
+  $('submit').addEventListener('click', function () {
+    if (submitted) return;
+    var errs = validate();
+    showSummary(errs);
+    if (errs.length) return;
+    var btn = this;
+    App.busy(btn, true, 'Đang gửi');
+    setTimeout(function () {
+      App.busy(btn, false);
+      submitted = true;
+      btn.disabled = true;
+      $('save-draft').disabled = true;
+      $('p-status').innerHTML = '<span class="pill pill-warn">' + icon('hourglass') + '<span>Chờ duyệt</span></span>';
+      $('p-saved').textContent = nowTime() + ', 14/11/2026';
+      document.querySelectorAll('main input, main .chip, main .seg-card, #add-tier, #tiers button').forEach(function (el) {
+        if (el.matches('input,button')) el.disabled = true; else el.setAttribute('aria-disabled', 'true');
+      });
+      App.toast('Đã gửi duyệt. Nhóm kiểm duyệt Trade Marketing sẽ nhận yêu cầu.');
+    }, 900);
+  });
+  $('save-draft').addEventListener('click', function () {
+    $('p-saved').textContent = nowTime() + ', 14/11/2026';
+    App.toast('Đã lưu nháp lúc ' + nowTime() + '.');
+  });
+
+  renderTiers();
+  renderScopeSum();
+  renderWarn();
+})();
+</script>
+</body>
+</html>

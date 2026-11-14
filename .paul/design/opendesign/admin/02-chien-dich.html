@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiến dịch · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .camp-table td { white-space: nowrap; }
+  .camp-table td.name-cell { white-space: normal; min-width: 240px; }
+  .no-result { padding: var(--s-12) var(--s-5); text-align: center; display: grid; justify-items: center; gap: var(--s-3); }
+  .filters .lb-trigger { min-width: 188px; }
+  .result-count { margin-left: auto; font-size: var(--fs-sm); color: var(--c-muted); white-space: nowrap; }
+</style>
+</head>
+<body data-page="chien-dich" data-user="Lê Thu Trang" data-role="Trade Marketing, người tạo">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <!-- ===== List state ===== -->
+      <div id="state-list">
+        <div class="page-head">
+          <div class="page-head-text">
+            <h1>Chiến dịch</h1>
+            <p class="page-sub"><span class="count">7</span> chiến dịch, <span class="count">2</span> đang chạy, <span class="count">1</span> chờ duyệt</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="03-soan-chien-dich.html"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Tạo chiến dịch</span></a>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="tbl-title">
+          <h2 class="sr-only" id="tbl-title">Danh sách chiến dịch</h2>
+          <div class="filters" role="search" aria-label="Lọc chiến dịch">
+            <label class="search">
+              <svg class="od-icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <span class="sr-only">Tìm theo tên chiến dịch</span>
+              <input type="search" id="q" placeholder="Tìm theo tên chiến dịch" autocomplete="off">
+            </label>
+            <div class="lb" id="f-status" data-name="Trạng thái" data-lead="filter" data-options="Mọi trạng thái|Nháp|Chờ duyệt|Đang chạy|Hết ngân sách|Tạm dừng|Đã kết thúc" data-value="Mọi trạng thái"></div>
+            <div class="lb" id="f-owner" data-name="Người phụ trách" data-lead="user" data-options="Mọi người phụ trách|Lê Thu Trang|Nguyễn Minh Khôi|Trần Hải Yến|Võ Thanh Tùng" data-value="Mọi người phụ trách"></div>
+            <span class="result-count" id="result-count" aria-live="polite"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="table camp-table">
+              <thead>
+                <tr>
+                  <th scope="col">Chiến dịch</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Bắt đầu</th>
+                  <th scope="col">Kết thúc</th>
+                  <th scope="col">Ngân sách đã dùng</th>
+                  <th scope="col">Người phụ trách</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="no-result" id="no-result" hidden>
+            <h3>Không có chiến dịch khớp bộ lọc</h3>
+            <p class="hint">Thử tên khác hoặc bỏ bớt điều kiện lọc.</p>
+            <button type="button" class="btn btn-secondary" id="clear">Xóa bộ lọc</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Variant: new tenant, no campaigns ===== -->
+      <div id="state-empty" hidden>
+        <div class="page-head">
+          <div class="page-head-text">
+            <h1>Chiến dịch</h1>
+            <p class="page-sub">Chưa có chiến dịch nào</p>
+          </div>
+        </div>
+        <section class="card empty" aria-labelledby="empty-title">
+          <div class="empty-inner">
+            <span class="empty-icon"><svg class="od-icon" aria-hidden="true"><use href="#i-megaphone"/></svg></span>
+            <h2 class="empty-title" id="empty-title">Tạo chiến dịch đầu tiên</h2>
+            <p class="empty-text">Chiến dịch quy định cách hóa đơn NPP được đổi thành điểm cho nhà thuốc và tạp hóa. Khi chưa có chiến dịch đang chạy, lô xử lý hằng đêm không phát hành điểm.</p>
+            <ol class="steps-list">
+              <li><span class="step-n">1</span><span>Soạn quy tắc thưởng, phạm vi và ngân sách tối đa.</span></li>
+              <li><span class="step-n">2</span><span>Chạy mô phỏng trên hóa đơn tháng trước để xem số điểm dự kiến.</span></li>
+              <li><span class="step-n">3</span><span>Gửi duyệt. Một người kiểm duyệt khác phê duyệt thì chiến dịch mới chạy.</span></li>
+            </ol>
+            <a class="btn btn-primary" href="03-soan-chien-dich.html"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Tạo chiến dịch</span></a>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var fmt = App.fmt, esc = App.esc, icon = App.icon;
+
+  var STATUS = {
+    'Nháp':          { cls: 'pill-neu',  ic: 'pencil-line' },
+    'Chờ duyệt':     { cls: 'pill-warn', ic: 'hourglass' },
+    'Đang chạy':     { cls: 'pill-pos',  ic: 'circle-play' },
+    'Hết ngân sách': { cls: 'pill-neg',  ic: 'wallet' },
+    'Tạm dừng':      { cls: 'pill-neu',  ic: 'circle-pause' },
+    'Đã kết thúc':   { cls: 'pill-neu',  ic: 'circle-stop' }
+  };
+
+  var CAMPAIGNS = [
+    { name: 'Thưởng doanh số Nhà thuốc Q4/2026', rule: 'Bậc doanh số, kênh Nhà thuốc', status: 'Đang chạy', start: '01/10/2026', end: '31/12/2026', used: 812000, cap: 1000000, owner: 'Lê Thu Trang' },
+    { name: 'Combo Vitamin C + Kẽm', rule: 'Combo, toàn quốc', status: 'Đang chạy', start: '01/11/2026', end: '30/11/2026', used: 214600, cap: 600000, owner: 'Trần Hải Yến' },
+    { name: 'Tạp hóa Xuân Sum Vầy 2027', rule: 'Bậc doanh số, kênh Tạp hóa', status: 'Chờ duyệt', start: '15/12/2026', end: '15/02/2027', used: 0, cap: 1500000, owner: 'Nguyễn Minh Khôi' },
+    { name: 'Tích điểm khai trương nhà thuốc mới', rule: 'Tỷ lệ cố định, Miền Nam', status: 'Nháp', start: '01/12/2026', end: '31/01/2027', used: 0, cap: 400000, owner: 'Nguyễn Minh Khôi' },
+    { name: 'Thưởng SKU Siro ho thảo dược 125ml', rule: 'Thưởng SKU, kênh Nhà thuốc', status: 'Hết ngân sách', start: '01/09/2026', end: '30/11/2026', used: 500000, cap: 500000, owner: 'Lê Thu Trang' },
+    { name: 'Tỷ lệ cố định Tạp hóa miền Tây', rule: 'Tỷ lệ cố định, 13 tỉnh miền Tây', status: 'Tạm dừng', start: '01/08/2026', end: '31/12/2026', used: 356200, cap: 800000, owner: 'Võ Thanh Tùng' },
+    { name: 'Thưởng bậc Nhà thuốc Hè 2026', rule: 'Bậc doanh số, kênh Nhà thuốc', status: 'Đã kết thúc', start: '01/06/2026', end: '31/08/2026', used: 1200000, cap: 1250000, owner: 'Trần Hải Yến' }
+  ];
+
+  var q = document.getElementById('q');
+  var fStatus = document.getElementById('f-status');
+  var fOwner = document.getElementById('f-owner');
+  var rows = document.getElementById('rows');
+
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var st = fStatus.dataset.value, ow = fOwner.dataset.value;
+    var list = CAMPAIGNS.filter(function (c) {
+      return (!term || c.name.toLowerCase().indexOf(term) > -1) &&
+             (st === 'Mọi trạng thái' || c.status === st) &&
+             (ow === 'Mọi người phụ trách' || c.owner === ow);
+    });
+    rows.innerHTML = list.map(function (c) {
+      var s = STATUS[c.status];
+      var p = c.cap ? Math.min(100, c.used / c.cap * 100) : 0;
+      return '<tr>' +
+        '<td class="name-cell"><a class="cell-link" href="03-soan-chien-dich.html">' + esc(c.name) + '</a><span class="cell-sub">' + esc(c.rule) + '</span></td>' +
+        '<td><span class="pill ' + s.cls + '">' + icon(s.ic) + '<span>' + c.status + '</span></span></td>' +
+        '<td>' + c.start + '</td>' +
+        '<td>' + c.end + '</td>' +
+        '<td><div class="budget">' +
+          '<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="' + c.cap + '" aria-valuenow="' + c.used + '" aria-label="Ngân sách đã dùng ' + Math.round(p) + '%"><span class="meter-fill" style="width:' + p.toFixed(1) + '%"></span></span>' +
+          '<span class="budget-text"><b>' + fmt(c.used) + '</b> / ' + fmt(c.cap) + ' điểm</span>' +
+        '</div></td>' +
+        '<td>' + esc(c.owner) + '</td>' +
+      '</tr>';
+    }).join('');
+    var none = list.length === 0;
+    document.getElementById('no-result').hidden = !none;
+    rows.closest('table').hidden = none;
+    document.getElementById('result-count').textContent = list.length + ' / ' + CAMPAIGNS.length + ' chiến dịch';
+  }
+
+  q.addEventListener('input', render);
+  fStatus.addEventListener('lb-change', render);
+  fOwner.addEventListener('lb-change', render);
+  document.getElementById('clear').addEventListener('click', function () {
+    q.value = '';
+    App.setLbValue(fStatus, 'Mọi trạng thái');
+    App.setLbValue(fOwner, 'Mọi người phụ trách');
+    q.focus();
+  });
+
+  /* Variant switch: 02-chien-dich.html#trong shows a new tenant with no campaigns */
+  function applyState() {
+    var empty = location.hash === '#trong';
+    document.getElementById('state-list').hidden = empty;
+    document.getElementById('state-empty').hidden = !empty;
+  }
+  window.addEventListener('hashchange', applyState);
+  applyState();
+  render();
+})();
+</script>
+</body>
+</html>

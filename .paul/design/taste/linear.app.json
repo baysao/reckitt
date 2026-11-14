@@ -1,0 +1,83 @@
+{
+  "source": "https://linear.app",
+  "tokens": {
+    "spacing": {
+      "scale": [2, 4, 6, 8, 10, 12, 24, 48, 224],
+      "base_unit": 4,
+      "optical_exceptions": ["11px", "14px", "19px", "-2px heading margin-left"]
+    },
+    "typography": {
+      "families": ["Inter Variable", "Berkeley Mono"],
+      "scale": [
+        { "role": "h1", "size": "64px", "weight": "510", "line_height": "64px", "letter_spacing": "-1.408px", "family": "Inter Variable" },
+        { "role": "h2", "size": "48px", "weight": "510", "line_height": "48px", "letter_spacing": "-1.056px", "family": "Inter Variable" },
+        { "role": "h3", "size": "20px", "weight": "590", "line_height": "26.6px", "letter_spacing": "-0.24px", "family": "Inter Variable" },
+        { "role": "h4", "size": "16px", "weight": "590", "line_height": "28px", "family": "Inter Variable" },
+        { "role": "body", "size": "15px", "weight": "400", "line_height": "24px", "family": "Inter Variable" },
+        { "role": "ui", "size": "13px", "weight": "510", "family": "Inter Variable" },
+        { "role": "ui-small", "size": "12px", "weight": "400", "family": "Inter Variable" },
+        { "role": "code-id", "size": "12px", "weight": "400", "family": "Berkeley Mono" }
+      ]
+    },
+    "colors": [
+      { "role": "background", "value": "#08090A" },
+      { "role": "surface-panel", "value": "#0F1011" },
+      { "role": "surface-raised", "value": "#161718" },
+      { "role": "border", "value": "#2E2E32" },
+      { "role": "text-primary", "value": "#F7F8F8" },
+      { "role": "text-secondary", "value": "#D0D6E0" },
+      { "role": "text-tertiary", "value": "#8A8F98" },
+      { "role": "text-muted", "value": "#62666D" },
+      { "role": "accent-status", "value": "#F3CD00" }
+    ],
+    "radius": ["4px", "6px", "8px", "9px", "12px", "12px 12px 0 0", "9999px"],
+    "shadows": [
+      "rgba(255,255,255,0.08) 0 0 0 0.5px inset",
+      "rgba(255,255,255,0.05) 0 0 0 1px inset",
+      "#23252A 0 0 0 1px inset",
+      "rgba(0,0,0,0.2) 0 0 0 1px",
+      "rgba(0,0,0,0.25) 0 2px 32px 0"
+    ],
+    "motion": {
+      "properties": ["color", "background", "border-color", "filter"],
+      "durations": ["100ms", "160ms"],
+      "easing": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+      "reduced_motion_respected": true
+    },
+    "image_ratios": [
+      { "usage": "hero product render", "ratio": "1.79:1" },
+      { "usage": "avatar / icon", "ratio": "1:1" }
+    ],
+    "grid": { "max_width": "~1280px (80px side inset at 1440)", "columns": "app frame 232px + 1072px; footer 6 columns", "gutter": "~224px column pitch in footer" }
+  },
+  "taste": [
+    {
+      "name": "Colour is reserved for state",
+      "trigger": "When deciding where saturated colour goes on a near-black surface",
+      "decision": "Chose to put colour only on status glyphs over a brand-coloured primary button, links and headings",
+      "reason": "Because in a working tool people scan for what changed or is blocked, and colour spent on decoration stops pointing at problems",
+      "evidence": ["accent #F3CD00 under 1% of surface", "buttons are neutral light and dark pills", "pink #F79CE0 and green tint each under 5%"]
+    },
+    {
+      "name": "Hierarchy built from tone and weight",
+      "trigger": "When dense lists and panels needed several levels of importance",
+      "decision": "Chose 4 grey tones and 3 weights of one family over colour-coded sections or a second display typeface",
+      "reason": "Because a reader can rank rows in a 13px list at a glance only when the differences are tonal and consistent, not decorative",
+      "evidence": ["text tones #F7F8F8 / #D0D6E0 / #8A8F98 / #62666D", "weights 400, 510, 590", "Inter Variable on 2407 nodes; mono only for codes and IDs"]
+    },
+    {
+      "name": "Depth from hairlines, not shadow",
+      "trigger": "When layering panels, windows and comment cards on a dark page",
+      "decision": "Chose 0.5 to 1px inset rings and three surface tones over soft drop shadows, glow or glass blur",
+      "reason": "Because on dark surfaces shadows vanish or turn muddy, while a crisp edge says 'new container' without taking attention from the content",
+      "evidence": ["rgba(255,255,255,0.08) 0.5px inset ring", "surfaces #08090A / #0F1011 / #161718", "only 5 nodes use the 0 2px 32px float"]
+    },
+    {
+      "name": "Calm frame, dense contents",
+      "trigger": "When showing a data-heavy product on a page meant to persuade",
+      "decision": "Chose real-scale 12 to 13px app windows on a 4 to 8px grid surrounded by ~224px section gaps over shrunk thumbnails or marketing-scale UI",
+      "reason": "Because people judge a tool by whether real-sized data looks manageable, and empty space around it reads as control",
+      "evidence": ["~224px section gap", "12px on 201 nodes, 13px on 139", "spacing 8px x135, 4px x128", "app frame 232px + 1072px"]
+    }
+  ]
+}

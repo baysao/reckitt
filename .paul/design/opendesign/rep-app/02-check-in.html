@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>02 Check-in | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .shop-head { display: grid; gap: 2px; }
+    .shop-head > * { display: block; }
+    .map-card {
+      margin: 0;
+      background: var(--color-surface);
+      border: var(--border-hairline) solid var(--color-border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .map { display: block; width: 100%; height: auto; }
+    .map-ground { fill: var(--color-border); }
+    .map-road { fill: var(--color-surface); }
+    .map-label { fill: var(--color-muted); font-family: var(--font-family); font-size: var(--text-caption); font-weight: var(--weight-medium); }
+    .map-radius { fill: var(--color-text); fill-opacity: var(--opacity-map-fill); stroke: var(--color-muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .map-pin { fill: var(--color-text); }
+    .map-pin-hole { fill: var(--color-surface); }
+    .map-acc { fill: var(--color-text); fill-opacity: var(--opacity-accuracy); }
+    .map-rep { fill: var(--color-surface); stroke: var(--color-text); stroke-width: 3; }
+    .map-rep-core { fill: var(--color-text); }
+    .map-scale { stroke: var(--color-text); stroke-width: 2; stroke-linecap: square; }
+    .map-legend {
+      display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-top: var(--border-hairline) solid var(--color-border);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--color-muted); }
+    .legend-item .od-icon { --od-icon-size: var(--size-icon-xs); color: var(--color-text); }
+    .distance { display: grid; gap: var(--space-2); }
+    .distance > * { display: block; }
+    .distance-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+    .photo-taken { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+    .photo-thumb { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: var(--radius-control); background: var(--color-raised); color: var(--color-muted); }
+    .photo-thumb .od-icon { --od-icon-size: 32px; }
+    .photo-info { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .photo-info > * { display: block; }
+    .action-note { font-size: var(--text-caption); color: var(--color-muted); line-height: var(--leading-snug); }
+    .action-done { display: grid; gap: var(--space-3); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 2/6</p>
+    <h1 class="board-title">Check-in</h1>
+    <p class="board-desc">Check-in bằng GPS tại Nhà thuốc Phúc Khang, bán kính cho phép 50 m. Hai biến thể: đứng ngoài bán kính (check-in ngoại lệ cần lý do và ảnh) và phát hiện vị trí giả lập (chặn check-in).</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+
+    <!-- ===== Phone A: inside radius ===== -->
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định: trong bán kính</h2>
+        <p class="board-label-note">Bấm Check-in để xem trạng thái đang gửi và đã check-in.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-checkin="inside">
+              <header class="appbar" data-appbar data-title="Check-in" data-subtitle="Điểm 5/8 trong tuyến" data-back="01-tuyen-hom-nay.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="shop-head">
+                    <h2 class="lead">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                  </div>
+                  <figure class="map-card">
+                    <svg class="map" viewBox="0 0 358 230" role="img" aria-label="Bản đồ: bạn đang cách điểm bán 35 m, trong vòng bán kính 50 m" data-map data-rep="116,115"></svg>
+                    <figcaption class="map-legend">
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Điểm bán</span>
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg>Vị trí của bạn</span>
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Bán kính 50 m</span>
+                    </figcaption>
+                  </figure>
+                  <section class="distance" aria-label="Khoảng cách">
+                    <p class="display">Cách 35 m</p>
+                    <div class="distance-meta">
+                      <span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Trong bán kính 50 m</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Sai số ±8 m</span></span>
+                    </div>
+                    <p class="caption">Vị trí cập nhật lúc 09:31</p>
+                  </section>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-primary btn-block" data-checkin-btn>Check-in</button>
+                  <div class="action-done" data-checkin-done hidden>
+                    <p class="status tone-positive" role="status"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã check-in lúc 09:32</span></p>
+                    <a class="btn btn-primary btn-block" href="03-chi-tiet-diem-ban.html">Mở chi tiết điểm bán</a>
+                  </div>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:31</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Phone B: outside radius ===== -->
+    <section class="board-item" aria-labelledby="lbl-b">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-b">Biến thể: ngoài bán kính</h2>
+        <p class="board-label-note">Nút chính đổi thành Check-in ngoại lệ, chỉ bật khi đã chọn lý do và chụp ảnh.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-checkin="outside">
+              <header class="appbar" data-appbar data-title="Check-in" data-subtitle="Điểm 5/8 trong tuyến" data-back="01-tuyen-hom-nay.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="shop-head">
+                    <h2 class="lead">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                  </div>
+                  <figure class="map-card">
+                    <svg class="map" viewBox="0 0 358 230" role="img" aria-label="Bản đồ: bạn đang cách điểm bán 120 m, ngoài vòng bán kính 50 m" data-map data-rep="312,100"></svg>
+                    <figcaption class="map-legend">
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Điểm bán</span>
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg>Vị trí của bạn</span>
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Bán kính 50 m</span>
+                    </figcaption>
+                  </figure>
+                  <section class="distance" aria-label="Khoảng cách">
+                    <p class="display">Cách 120 m</p>
+                    <div class="distance-meta">
+                      <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span>Ngoài bán kính 50 m</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Sai số ±8 m</span></span>
+                    </div>
+                  </section>
+                  <div class="banner tone-warning">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title">Cách 120 m, ngoài bán kính 50 m</p>
+                      <p class="banner-text">Hãy đến gần điểm bán hơn. Nếu không thể, chọn lý do và chụp ảnh mặt tiền để check-in ngoại lệ. Quản lý vùng sẽ duyệt lại lượt này.</p>
+                    </div>
+                  </div>
+                  <div class="field" data-listbox>
+                    <span class="field-label" id="reason-label-b">Lý do check-in ngoại lệ <span class="field-req">(bắt buộc)</span></span>
+                    <button type="button" class="listbox-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="reason-label-b reason-value-b" aria-controls="reason-list-b">
+                      <span class="listbox-value is-placeholder" id="reason-value-b">Chọn lý do</span>
+                      <svg class="od-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <ul class="listbox-popup" role="listbox" id="reason-list-b" aria-labelledby="reason-label-b" tabindex="-1" hidden>
+                      <li class="listbox-option" role="option" id="reason-b-1" data-value="hem" aria-selected="false"><span>Điểm bán trong hẻm, GPS bị lệch</span><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+                      <li class="listbox-option" role="option" id="reason-b-2" data-value="toa-nha" aria-selected="false"><span>Trong chợ hoặc tòa nhà, sóng GPS yếu</span><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+                      <li class="listbox-option" role="option" id="reason-b-3" data-value="doi-dia-chi" aria-selected="false"><span>Điểm bán đã chuyển địa chỉ</span><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+                      <li class="listbox-option" role="option" id="reason-b-4" data-value="gap-chu" aria-selected="false"><span>Gặp chủ điểm bán ở kho hoặc chi nhánh</span><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+                      <li class="listbox-option" role="option" id="reason-b-5" data-value="khac" aria-selected="false"><span>Lý do khác (ghi chú cho quản lý)</span><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg></li>
+                    </ul>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">Ảnh mặt tiền điểm bán <span class="field-req">(bắt buộc)</span></span>
+                    <button type="button" class="btn btn-secondary btn-block" data-photo-take><svg class="od-icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Chụp ảnh mặt tiền</span></button>
+                    <div class="photo-taken" data-photo-taken hidden>
+                      <span class="photo-thumb" aria-hidden="true"><svg class="od-icon"><use href="#i-store"/></svg></span>
+                      <span class="photo-info">
+                        <span class="body-strong">Ảnh mặt tiền, 09:34</span>
+                        <span class="caption">1,2 MB, có tọa độ GPS và giờ chụp</span>
+                      </span>
+                      <button type="button" class="btn btn-text btn-sm" data-photo-retake>Chụp lại</button>
+                    </div>
+                    <p class="field-help">Chụp rõ biển hiệu để quản lý đối chiếu.</p>
+                  </div>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <p class="action-note" data-exception-note>Chọn lý do và chụp ảnh để check-in ngoại lệ.</p>
+                  <button type="button" class="btn btn-primary btn-block" data-checkin-btn disabled>Check-in ngoại lệ</button>
+                  <div class="action-done" data-checkin-done hidden>
+                    <p class="status tone-positive" role="status"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã check-in ngoại lệ lúc 09:35, chờ duyệt</span></p>
+                    <a class="btn btn-primary btn-block" href="03-chi-tiet-diem-ban.html">Mở chi tiết điểm bán</a>
+                  </div>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:33</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Phone C: mock location ===== -->
+    <section class="board-item" aria-labelledby="lbl-c">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-c">Biến thể: phát hiện vị trí giả lập</h2>
+        <p class="board-label-note">Check-in bị chặn, nêu rõ lý do và cách khắc phục.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-checkin="mock">
+              <header class="appbar" data-appbar data-title="Check-in" data-subtitle="Điểm 5/8 trong tuyến" data-back="01-tuyen-hom-nay.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="shop-head">
+                    <h2 class="lead">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                  </div>
+                  <div class="banner tone-negative" role="alert">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-shield-alert"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title">Đã chặn check-in: phát hiện vị trí giả lập</p>
+                      <p class="banner-text">Máy đang bật ứng dụng giả lập vị trí, nên không thể xác nhận bạn đang ở điểm bán. Hãy tắt ứng dụng đó trong Cài đặt, mục Tùy chọn nhà phát triển, rồi bấm Kiểm tra lại vị trí.</p>
+                      <p class="banner-text">Lần thử lúc 09:36 đã được ghi nhận để quản lý vùng xem xét.</p>
+                    </div>
+                  </div>
+                  <figure class="map-card">
+                    <svg class="map" viewBox="0 0 358 230" role="img" aria-label="Bản đồ: vị trí điểm bán. Không hiển thị vị trí của bạn vì vị trí không hợp lệ" data-map></svg>
+                    <figcaption class="map-legend">
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Điểm bán</span>
+                      <span class="legend-item"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg>Vị trí của bạn: không hợp lệ</span>
+                    </figcaption>
+                  </figure>
+                  <section class="distance" aria-label="Trạng thái vị trí">
+                    <p class="headline">Không xác nhận được vị trí</p>
+                    <div class="distance-meta">
+                      <span class="status tone-negative" data-mock-status><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Vị trí giả lập, lúc 09:36</span></span>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-primary btn-block" data-recheck-btn>Kiểm tra lại vị trí</button>
+                  <a class="btn btn-secondary btn-block" href="tel:0909318472"><svg class="od-icon" aria-hidden="true"><use href="#i-phone"/></svg><span>Gọi quản lý vùng</span></a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:36</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SHOP = { x: 150, y: 150 };
+  var RADIUS_PX = 70; /* 50 m at 1,4 px per metre */
+
+  function mapMarkup(rep) {
+    var parts = [
+      '<rect class="map-ground" width="358" height="230"/>',
+      '<rect class="map-road" x="0" y="96" width="358" height="18"/>',
+      '<rect class="map-road" x="196" y="0" width="16" height="230"/>',
+      '<rect class="map-road" x="66" y="0" width="12" height="96"/>',
+      '<rect class="map-road" x="0" y="190" width="196" height="12"/>',
+      '<rect class="map-road" x="268" y="114" width="10" height="116"/>',
+      '<text class="map-label" x="226" y="110">Nguyễn Thái Bình</text>',
+      '<text class="map-label" transform="rotate(-90 208 82)" x="208" y="82">Calmette</text>',
+      '<circle class="map-radius" cx="' + SHOP.x + '" cy="' + SHOP.y + '" r="' + RADIUS_PX + '"/>'
+    ];
+    if (rep) {
+      parts.push('<circle class="map-acc" cx="' + rep[0] + '" cy="' + rep[1] + '" r="11"/>');
+      parts.push('<circle class="map-rep" cx="' + rep[0] + '" cy="' + rep[1] + '" r="7"/>');
+      parts.push('<circle class="map-rep-core" cx="' + rep[0] + '" cy="' + rep[1] + '" r="3"/>');
+    }
+    parts.push('<g transform="translate(' + SHOP.x + ' ' + SHOP.y + ')"><path class="map-pin" d="M0 0C-4-10-14-16-14-27a14 14 0 1 1 28 0C14-16 4-10 0 0Z"/><circle class="map-pin-hole" cx="0" cy="-27" r="5"/></g>');
+    parts.push('<path class="map-scale" d="M12 220h70M12 215v5M82 215v5"/>');
+    parts.push('<text class="map-label" x="12" y="210">50 m</text>');
+    return parts.join('');
+  }
+
+  document.querySelectorAll('[data-map]').forEach(function (svg) {
+    var rep = svg.dataset.rep ? svg.dataset.rep.split(',').map(Number) : null;
+    svg.innerHTML = mapMarkup(rep);
+  });
+
+  document.querySelectorAll('[data-checkin]').forEach(function (app) {
+    var variant = app.dataset.checkin;
+    var btn = app.querySelector('[data-checkin-btn]');
+    var done = app.querySelector('[data-checkin-done]');
+
+    function complete() {
+      App.busy(btn, 'Đang check-in');
+      setTimeout(function () {
+        btn.hidden = true;
+        App.idle(btn);
+        var note = app.querySelector('[data-exception-note]');
+        if (note) note.hidden = true;
+        done.hidden = false;
+        var link = done.querySelector('a');
+        if (link) link.focus();
+      }, 900);
+    }
+
+    if (variant === 'inside' && btn) {
+      btn.addEventListener('click', complete);
+    }
+
+    if (variant === 'outside' && btn) {
+      var field = app.querySelector('[data-listbox]');
+      var take = app.querySelector('[data-photo-take]');
+      var taken = app.querySelector('[data-photo-taken]');
+      var retake = app.querySelector('[data-photo-retake]');
+      var note = app.querySelector('[data-exception-note]');
+      var hasPhoto = false;
+
+      function update() {
+        var hasReason = Boolean(field.dataset.value);
+        btn.disabled = !(hasReason && hasPhoto);
+        if (hasReason && hasPhoto) note.textContent = 'Đủ thông tin. Lượt này sẽ được đánh dấu ngoại lệ.';
+        else if (hasReason) note.textContent = 'Còn thiếu ảnh mặt tiền.';
+        else if (hasPhoto) note.textContent = 'Còn thiếu lý do check-in ngoại lệ.';
+        else note.textContent = 'Chọn lý do và chụp ảnh để check-in ngoại lệ.';
+      }
+      field.addEventListener('listbox-change', update);
+      take.addEventListener('click', function () {
+        App.busy(take, 'Đang mở máy ảnh');
+        setTimeout(function () {
+          App.idle(take);
+          take.hidden = true;
+          taken.hidden = false;
+          hasPhoto = true;
+          update();
+          retake.focus();
+        }, 700);
+      });
+      retake.addEventListener('click', function () {
+        App.toast(retake, 'Đã chụp lại ảnh mặt tiền lúc 09:35.');
+        taken.querySelector('.body-strong').textContent = 'Ảnh mặt tiền, 09:35';
+      });
+      btn.addEventListener('click', complete);
+      update();
+    }
+
+    if (variant === 'mock') {
+      var recheck = app.querySelector('[data-recheck-btn]');
+      var status = app.querySelector('[data-mock-status] span');
+      var checks = 0;
+      recheck.addEventListener('click', function () {
+        App.busy(recheck, 'Đang kiểm tra vị trí');
+        setTimeout(function () {
+          App.idle(recheck);
+          checks += 1;
+          var time = '09:3' + Math.min(6 + checks, 9);
+          status.textContent = 'Vẫn là vị trí giả lập, lúc ' + time;
+          App.toast(recheck, 'Vẫn phát hiện vị trí giả lập. Tắt ứng dụng giả lập rồi thử lại.');
+        }, 1000);
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>

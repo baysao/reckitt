@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di động · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  /* ---- Handset shell (platform-neutral). Presentation only, kept separate from product tokens.
+     Flattened to solid colours: this project bans gradients and drop shadows. ---- */
+  :root {
+    --phone-screen-width: 390px;
+    --phone-screen-height: 844px;
+    --phone-bezel: 10px;
+    --phone-outer-radius: 52px;
+    --phone-screen-radius: 42px;
+    --phone-safe-top: 50px;
+    --phone-safe-bottom: 29px;
+    --phone-system-fg: #17181a;
+    --phone-body: #202227;
+    --phone-key: #15161a;
+  }
+  .phone-frame {
+    position: relative;
+    width: calc(var(--phone-screen-width, 390px) + var(--phone-bezel, 10px) * 2);
+    height: calc(var(--phone-screen-height, 844px) + var(--phone-bezel, 10px) * 2);
+    padding: var(--phone-bezel, 10px);
+    border-radius: var(--phone-outer-radius, 52px);
+    background: var(--phone-body, #202227);
+    border: 1px solid var(--phone-key, #15161a);
+    flex: none;
+  }
+  .hardware-button { position: absolute; width: 4px; border-radius: 3px; background: var(--phone-key, #15161a); }
+  .hardware-button.volume { left: -4px; top: 222px; height: 86px; }
+  .hardware-button.power { right: -4px; top: 270px; height: 82px; }
+  .phone-screen {
+    position: relative;
+    width: var(--phone-screen-width, 390px);
+    height: var(--phone-screen-height, 844px);
+    overflow: hidden;
+    border-radius: var(--phone-screen-radius, 42px);
+    background: var(--c-ground);
+  }
+  .phone-content {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    padding-top: var(--phone-safe-top, 50px);
+    padding-bottom: var(--phone-safe-bottom, 29px);
+    background: var(--c-ground);
+  }
+  .camera-dot { position: absolute; z-index: 20; top: 13px; left: 50%; width: 10px; height: 10px; transform: translateX(-50%); border-radius: 50%; background: #0a0c10; pointer-events: none; }
+  .status-bar {
+    position: absolute; z-index: 15; inset: 0 0 auto; height: var(--phone-safe-top, 50px);
+    display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: start;
+    padding: 14px 20px 0; color: var(--phone-system-fg, #17181a); opacity: .8; pointer-events: none;
+  }
+  .status-time { justify-self: start; display: flex; align-items: center; height: 15px; font-size: 14px; font-weight: 600; line-height: 1; }
+  .status-cutout-zone { width: 56px; }
+  .status-icons { justify-self: end; display: inline-flex; align-items: center; height: 15px; gap: 6px; }
+  .status-icons svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  .status-icons .connectivity, .status-icons .wifi { width: 15px; height: 12px; }
+  .status-icons .battery { width: 19px; height: 11px; }
+  .gesture-indicator { position: absolute; z-index: 40; left: 50%; bottom: 8px; width: 96px; height: 4px; transform: translateX(-50%); border-radius: 99px; background: var(--phone-system-fg, #17181a); opacity: .86; pointer-events: none; }
+  @media (max-height: 927px) { .phone-frame { zoom: 0.9; } }
+  @media (max-height: 840px) { .phone-frame { zoom: 0.82; } }
+  @media (max-height: 771px) { .phone-frame { zoom: 0.74; } }
+  @media (max-width: 480px) {
+    .phone-frame { width: 100%; height: 100dvh; padding: 0; border: 0; border-radius: 0; background: none; zoom: 1; }
+    .hardware-button { display: none; }
+    .phone-screen { width: 100%; height: 100%; border-radius: 0; }
+  }
+
+  /* ---- Presentation stage: two phones side by side ---- */
+  .stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s-12); padding: var(--s-8) var(--s-4); }
+  .stage figure { margin: 0; display: grid; gap: var(--s-3); justify-items: center; }
+  .stage figcaption { font-size: var(--fs-sm); color: var(--c-text-2); font-weight: var(--w-medium); }
+  @media (max-width: 480px) { .stage { padding: 0; gap: 0; } .stage figcaption { padding: var(--s-3) var(--s-4); justify-self: start; } .stage figure { width: 100%; } }
+
+  /* ---- Mobile app ---- */
+  .m-app { height: 100%; }
+  .m-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 56px; padding: 0 var(--s-3); background: var(--c-surface); border-bottom: var(--hair); }
+  .m-title { font-size: var(--fs-lg); font-weight: var(--w-medium); }
+  .m-btn { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; min-width: 44px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-ctl); background: transparent; font-size: var(--fs-sm); font-weight: var(--w-medium); color: var(--c-text); cursor: pointer; }
+  .m-btn:hover { background: var(--c-hover); }
+  .m-btn:active { background: var(--c-selected); }
+  .m-btn .od-icon { --od-icon-size: var(--icon-lg); }
+  .m-scroll { padding: var(--s-4); display: grid; gap: var(--s-5); align-content: start; }
+  .m-context { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+  .m-tenant { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); font-weight: var(--w-medium); }
+  .m-tenant .od-icon { --od-icon-size: var(--icon-md); color: var(--c-muted); }
+  .m-context .lb-trigger { min-width: 0; height: 44px; }
+  .lead { display: grid; gap: var(--s-1); }
+  .lead-label { font-size: var(--fs-body); font-weight: var(--w-medium); color: var(--c-text-2); }
+  .lead-value { font-size: clamp(32px, 10vw, var(--fs-lead)); font-weight: var(--w-strong); line-height: var(--lh-tight); white-space: nowrap; }
+  .lead-unit { font-size: var(--fs-lg); font-weight: var(--w-regular); color: var(--c-muted); }
+  .lead-desc { font-size: var(--fs-sm); color: var(--c-muted); }
+  .mini-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .mini-stats .card { padding: var(--s-3) var(--s-4); --od-gap: 2px; }
+  .mini-stats .stat-value { font-size: var(--fs-lg); }
+  .todo { list-style: none; margin: 0; padding: 0; }
+  .todo-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-4); min-height: 44px; border-bottom: var(--hair-rule); color: inherit; text-decoration: none; }
+  .todo li:last-child .todo-item { border-bottom: 0; }
+  a.todo-item:active { background: var(--c-selected); }
+  .todo-item > .od-icon { --od-icon-size: var(--icon-lg); }
+  .todo-item > .od-icon.go { --od-icon-size: var(--icon-md); color: var(--c-muted); margin-top: 2px; }
+  .todo-text { display: grid; gap: 2px; }
+  .todo-title { font-weight: var(--w-medium); }
+  .todo-desc { font-size: var(--fs-sm); color: var(--c-muted); }
+  .todo-state { font-size: var(--fs-xs); font-weight: var(--w-medium); }
+
+  /* Menu sheet inside the phone */
+  .sheet-wrap { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 300px) 1fr; }
+  .sheet-scrim { background: var(--c-scrim); grid-column: 2; border: 0; padding: 0; cursor: pointer; }
+  .sheet { grid-column: 1; grid-row: 1; background: var(--c-surface); padding: calc(var(--phone-safe-top, 50px) + var(--s-2)) var(--s-3) var(--s-6); overflow-y: auto; display: grid; gap: var(--s-4); align-content: start; animation: slide-in var(--dur) var(--ease-out); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .sheet .nav-sec { display: grid; gap: 2px; }
+  .sheet .nav-label { display: block; padding: 0 var(--s-3) var(--s-1); font-size: var(--fs-xs); color: var(--c-muted); }
+  .sheet .nav-item { min-height: 44px; }
+  @keyframes slide-in { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Approval phone */
+  .q-summary { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+  .q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .q-item { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-3); padding: var(--s-3) var(--s-4); min-height: 44px; background: var(--c-surface); border: var(--hair); border-radius: var(--r-card); cursor: pointer; }
+  .q-item:active { background: var(--c-hover); }
+  .q-item[aria-expanded="true"] { border-color: var(--c-text); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .q-type { font-size: var(--fs-xs); color: var(--c-muted); grid-column: 1 / -1; }
+  .q-title { font-weight: var(--w-medium); }
+  .q-sub { font-size: var(--fs-sm); color: var(--c-text-2); grid-column: 1 / -1; }
+  .q-detail { display: grid; gap: var(--s-4); padding: var(--s-4); background: var(--c-surface); border: 1px solid var(--c-text); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); }
+  .d-h { font-size: var(--fs-sm); font-weight: var(--w-medium); margin-bottom: var(--s-2); }
+  .reason { padding: var(--s-3); background: var(--c-ground); border-radius: var(--r-card); font-size: var(--fs-sm); }
+  .changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); font-size: var(--fs-sm); }
+  .changes li { display: grid; gap: 2px; }
+  .changes .old { color: var(--c-muted); text-decoration: line-through; text-decoration-color: var(--c-border-strong); }
+  .sims { display: grid; gap: var(--s-2); }
+  .sims .od-stat { padding: var(--s-3); border: var(--hair); border-radius: var(--r-card); --od-gap: 2px; }
+  .sims .stat-value { font-size: var(--fs-body); white-space: normal; }
+  .m-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-4); background: var(--c-surface); border-top: var(--hair); }
+  .m-foot .btn { height: 48px; }
+  .m-foot-note { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--c-muted); }
+  .reject-sheet { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-rows: 1fr auto; }
+  .reject-sheet .sheet-scrim { grid-column: 1; grid-row: 1; }
+  .reject-panel { grid-row: 2; background: var(--c-surface); border-radius: var(--r-card) var(--r-card) 0 0; padding: var(--s-5) var(--s-4) calc(var(--phone-safe-bottom, 29px) + var(--s-3)); display: grid; gap: var(--s-4); animation: rise var(--dur) var(--ease-out); }
+  .reject-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .reject-actions .btn { height: 48px; }
+</style>
+</head>
+<body>
+<main class="stage" id="main">
+  <h1 class="sr-only">Trang quản trị trên điện thoại, rộng 390px</h1>
+
+  <!-- ===== Phone A: Tổng quan ===== -->
+  <figure>
+    <figcaption>a. Tổng quan</figcaption>
+    <div class="phone-frame" data-phone-shell data-platform="neutral">
+      <span class="hardware-button volume" aria-hidden="true"></span>
+      <span class="hardware-button power" aria-hidden="true"></span>
+      <section class="phone-screen" data-phone-screen id="screen-a" aria-label="Điện thoại: Tổng quan">
+        <div class="phone-content" data-phone-content>
+          <!-- APP CONTENT START -->
+          <div class="m-app od-screen">
+            <header class="m-bar">
+              <button type="button" class="m-btn" id="menu-open" aria-expanded="false" aria-controls="menu-a"><svg class="od-icon" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
+              <span class="m-title">Tổng quan</span>
+              <span class="avatar" aria-label="Lê Thu Trang">TT</span>
+            </header>
+            <div class="od-scroll">
+              <div class="m-scroll">
+                <div class="m-context">
+                  <span class="m-tenant"><svg class="od-icon" aria-hidden="true"><use href="#i-building"/></svg>Nhãn hàng A</span>
+                  <div class="lb end" id="period-a" data-name="Kỳ báo cáo" data-lead="calendar" data-options="Hôm nay, 14/11/2026|7 ngày qua|Tháng 11/2026|Tháng 10/2026" data-value="Tháng 11/2026"></div>
+                </div>
+                <section class="lead" aria-labelledby="lead-a">
+                  <p class="lead-label" id="lead-a">Điểm đang lưu hành</p>
+                  <p class="lead-value"><span class="count">18.420.300</span> <span class="lead-unit">điểm</span></p>
+                  <p class="lead-desc">Số dư của 12.318 điểm bán. Cập nhật 06:00, 14/11/2026.</p>
+                </section>
+                <div class="mini-stats">
+                  <div class="card od-stat"><span class="stat-desc">Phát hành tháng này</span><span class="stat-value"><span class="count">1.979.100</span></span></div>
+                  <div class="card od-stat"><span class="stat-desc">Tỷ lệ đổi</span><span class="stat-value"><span class="count">32,5%</span></span></div>
+                </div>
+                <section class="card" aria-labelledby="todo-a">
+                  <div class="card-head">
+                    <div class="card-head-text"><h2 id="todo-a">Cần xử lý</h2><span class="hint"><span class="count">3</span> việc mở, 1 mục đã ổn</span></div>
+                  </div>
+                  <ul class="todo">
+                    <li><a class="todo-item" href="05-hoa-don-npp.html">
+                      <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-clock"/></svg>
+                      <span class="todo-text"><span class="todo-title"><span class="count">2</span> file NPP nộp trễ</span><span class="todo-desc">Hoàng Long nộp 02:47, Tân Thịnh Phát chưa nộp.</span><span class="todo-state warn-ink">Cần theo dõi</span></span>
+                      <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+                    <li><a class="todo-item" href="05-hoa-don-npp.html#chua-anh-xa">
+                      <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-link"/></svg>
+                      <span class="todo-text"><span class="todo-title"><span class="count">14</span> dòng chưa ánh xạ</span><span class="todo-desc">Điểm của các dòng này đang chờ.</span><span class="todo-state warn-ink">Cần ánh xạ</span></span>
+                      <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+                    <li><a class="todo-item" href="04-phe-duyet.html">
+                      <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-triangle-alert"/></svg>
+                      <span class="todo-text"><span class="todo-title"><span class="count">1</span> chiến dịch đạt 80% ngân sách</span><span class="todo-desc">Thưởng doanh số Nhà thuốc Q4/2026: 812.000 / 1.000.000 điểm.</span><span class="todo-state warn-ink">Cần quyết định</span></span>
+                      <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+                    <li><a class="todo-item" href="07-doi-soat.html">
+                      <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                      <span class="todo-text"><span class="todo-title"><span class="count">0</span> chênh lệch đối soát</span><span class="todo-desc">Đối soát 13/11 khớp cả 4 kiểm tra.</span><span class="todo-state pos-ink">Đã ổn</span></span>
+                      <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+            <span></span>
+          </div>
+
+          <div class="sheet-wrap" id="menu-a" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+            <nav class="sheet" aria-label="Điều hướng chính">
+              <div class="sheet-head">
+                <span class="brand-text"><span class="brand-name">Hệ thống Loyalty</span><span class="brand-sub">Nhãn hàng A</span></span>
+                <button type="button" class="m-btn" id="menu-close"><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg><span>Đóng</span></button>
+              </div>
+              <div class="nav-sec"><span class="nav-label">Vận hành</span>
+                <a class="nav-item" href="01-tong-quan.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span>Tổng quan</span></a>
+                <a class="nav-item" href="02-chien-dich.html"><svg class="od-icon" aria-hidden="true"><use href="#i-megaphone"/></svg><span>Chiến dịch</span></a>
+                <a class="nav-item" href="04-phe-duyet.html"><svg class="od-icon" aria-hidden="true"><use href="#i-badge-check"/></svg><span>Phê duyệt</span><span class="nav-badge">6</span></a>
+              </div>
+              <div class="nav-sec"><span class="nav-label">Dữ liệu</span>
+                <a class="nav-item" href="05-hoa-don-npp.html"><svg class="od-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span>Hóa đơn NPP</span></a>
+                <a class="nav-item" href="06-so-diem.html"><svg class="od-icon" aria-hidden="true"><use href="#i-book-open"/></svg><span>Sổ điểm</span></a>
+                <a class="nav-item" href="08-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+              </div>
+              <div class="nav-sec"><span class="nav-label">Kiểm soát</span>
+                <a class="nav-item" href="09-ho-tro.html"><svg class="od-icon" aria-hidden="true"><use href="#i-life-buoy"/></svg><span>Hỗ trợ</span></a>
+                <a class="nav-item" href="07-doi-soat.html"><svg class="od-icon" aria-hidden="true"><use href="#i-scale"/></svg><span>Đối soát</span></a>
+              </div>
+              <div class="nav-sec"><span class="nav-label">Hệ thống</span>
+                <a class="nav-item" href="10-cai-dat.html"><svg class="od-icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Cài đặt</span></a>
+              </div>
+            </nav>
+            <button type="button" class="sheet-scrim" id="menu-scrim" aria-label="Đóng menu"></button>
+          </div>
+          <!-- APP CONTENT END -->
+        </div>
+        <div class="status-bar" aria-hidden="true">
+          <span class="status-time">9:41</span><span class="status-cutout-zone"></span>
+          <span class="status-icons">
+            <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+            <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+            <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+        <div class="camera-dot" aria-hidden="true"></div>
+        <div class="gesture-indicator" aria-hidden="true"></div>
+      </section>
+    </div>
+  </figure>
+
+  <!-- ===== Phone B: Phê duyệt ===== -->
+  <figure>
+    <figcaption>b. Phê duyệt</figcaption>
+    <div class="phone-frame" data-phone-shell data-platform="neutral">
+      <span class="hardware-button volume" aria-hidden="true"></span>
+      <span class="hardware-button power" aria-hidden="true"></span>
+      <section class="phone-screen" data-phone-screen aria-label="Điện thoại: Phê duyệt">
+        <div class="phone-content" data-phone-content>
+          <!-- APP CONTENT START -->
+          <div class="m-app od-screen">
+            <header class="m-bar">
+              <a class="m-btn" href="01-tong-quan.html"><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Tổng quan</span></a>
+              <span class="m-title">Phê duyệt</span>
+              <span class="avatar" aria-label="Phạm Quốc Bảo, người kiểm duyệt">QB</span>
+            </header>
+            <div class="od-scroll">
+              <div class="m-scroll">
+                <div class="q-summary">
+                  <span class="cell-title"><span class="count" id="b-count">3</span> yêu cầu chờ bạn duyệt</span>
+                  <span class="xs muted">Bạn: người kiểm duyệt</span>
+                </div>
+                <ul class="q-list" id="b-queue"></ul>
+              </div>
+            </div>
+            <footer class="m-foot" id="b-foot">
+              <span class="m-foot-note" id="b-foot-note"></span>
+              <button type="button" class="btn btn-secondary" id="b-reject">Từ chối</button>
+              <button type="button" class="btn btn-primary" id="b-approve"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Phê duyệt</span></button>
+            </footer>
+          </div>
+
+          <div class="reject-sheet" id="b-sheet" role="dialog" aria-modal="true" aria-labelledby="rj-title" hidden>
+            <button type="button" class="sheet-scrim" id="rj-scrim" aria-label="Đóng"></button>
+            <div class="reject-panel">
+              <div class="stack-sm">
+                <h2 id="rj-title">Từ chối yêu cầu</h2>
+                <span class="hint" id="rj-sub"></span>
+              </div>
+              <div class="od-field field">
+                <label class="field-label" for="rj-reason">Lý do từ chối<span class="req" aria-hidden="true">*</span></label>
+                <textarea class="textarea" id="rj-reason" aria-describedby="rj-hint rj-err"></textarea>
+                <span class="hint" id="rj-hint">Người tạo sẽ nhận lý do này.</span>
+                <span class="error-msg" id="rj-err" hidden></span>
+              </div>
+              <div class="reject-actions">
+                <button type="button" class="btn btn-secondary" id="rj-cancel">Hủy</button>
+                <button type="button" class="btn btn-primary" id="rj-confirm">Xác nhận từ chối</button>
+              </div>
+            </div>
+          </div>
+          <!-- APP CONTENT END -->
+        </div>
+        <div class="status-bar" aria-hidden="true">
+          <span class="status-time">9:41</span><span class="status-cutout-zone"></span>
+          <span class="status-icons">
+            <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+            <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+            <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </div>
+        <div class="camera-dot" aria-hidden="true"></div>
+        <div class="gesture-indicator" aria-hidden="true"></div>
+      </section>
+    </div>
+  </figure>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Phone A: menu sheet ---------- */
+  var menu = $('menu-a'), opener = $('menu-open');
+  function openMenu() { menu.hidden = false; opener.setAttribute('aria-expanded', 'true'); $('menu-close').focus(); }
+  function closeMenu() { menu.hidden = true; opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+  opener.addEventListener('click', openMenu);
+  $('menu-close').addEventListener('click', closeMenu);
+  $('menu-scrim').addEventListener('click', closeMenu);
+  menu.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+    if (e.key === 'Tab') {
+      var f = menu.querySelectorAll('a, button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Phone B: approval queue ---------- */
+  var KIND = { camp: 'Chiến dịch mới', budget: 'Tăng ngân sách', adj: 'Điều chỉnh thủ công' };
+  var ITEMS = [
+    { id: 'YC-1142', kind: 'budget', title: 'Thưởng doanh số Nhà thuốc Q4/2026', sub: '1.000.000 → 1.300.000 điểm', maker: 'Lê Thu Trang', at: '08:47, 14/11',
+      reason: 'Đã dùng 812.000 / 1.000.000 điểm sau 6 tuần, dự kiến hết ngân sách khoảng 05/12.',
+      diff: [['Ngân sách tối đa', '1.000.000 điểm', '1.300.000 điểm'], ['Ngưỡng cảnh báo 80%', '800.000 điểm', '1.040.000 điểm']],
+      sim: [['Dự kiến phát hành đến 31/12', '1.236.000', 'điểm'], ['Điểm bán đạt thưởng', '3.212', 'điểm bán'], ['Dùng ngân sách mới', '95,1%', '']] },
+    { id: 'YC-1139', kind: 'budget', title: 'Combo Vitamin C + Kẽm', sub: '600.000 → 700.000 điểm', maker: 'Trần Hải Yến', at: '16:20, 13/11',
+      reason: 'Hóa đơn đủ combo ở Miền Bắc cao hơn dự kiến, cần thêm 100.000 điểm để chạy hết tháng 11.',
+      diff: [['Ngân sách tối đa', '600.000 điểm', '700.000 điểm']],
+      sim: [['Dự kiến phát hành đến 30/11', '462.800', 'điểm'], ['Dùng ngân sách mới', '66,1%', '']] },
+    { id: 'YC-1145', kind: 'adj', title: 'Nhà thuốc Hồng Phúc', sub: '+300 điểm', maker: 'Đỗ Ngọc Hân', at: '08:10, 14/11',
+      reason: 'Bù điểm hóa đơn PH-1030-01882 bị loại vì NPP gửi sai mã SKU. NPP đã xác nhận ngày 12/11.',
+      diff: [['Số dư', '5.240 điểm', '5.540 điểm']],
+      sim: [['Ảnh hưởng ngân sách', '300', 'điểm']] }
+  ];
+  ITEMS.forEach(function (i) { i.state = 'pending'; });
+  var open = 'YC-1142';
+  var PILL = {
+    pending: '<span class="pill pill-warn">' + icon('hourglass') + '<span>Chờ duyệt</span></span>',
+    approved: '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã duyệt</span></span>',
+    rejected: '<span class="pill pill-neg">' + icon('circle-x') + '<span>Đã từ chối</span></span>'
+  };
+  function cur() { return ITEMS.find(function (i) { return i.id === open; }); }
+
+  function render() {
+    $('b-queue').innerHTML = ITEMS.map(function (i) {
+      var isOpen = i.id === open;
+      return '<li><button type="button" class="q-item" data-id="' + i.id + '" aria-expanded="' + isOpen + '" aria-controls="d-' + i.id + '">' +
+        '<span class="q-type">' + KIND[i.kind] + ' · ' + i.id + '</span>' +
+        '<span class="q-title">' + esc(i.title) + '</span>' + PILL[i.state] +
+        '<span class="q-sub">' + esc(i.sub) + ', ' + esc(i.maker) + ', ' + i.at + '</span>' +
+      '</button>' +
+      (isOpen ? '<div class="q-detail" id="d-' + i.id + '">' +
+        '<div><h3 class="d-h">Lý do của ' + esc(i.maker) + '</h3><p class="reason">' + esc(i.reason) + '</p></div>' +
+        '<div><h3 class="d-h">Thay đổi</h3><ul class="changes">' + i.diff.map(function (d) {
+          return '<li><span class="muted xs">' + d[0] + '</span><span><span class="old">' + d[1] + '</span> → ' + d[2] + '</span></li>';
+        }).join('') + '</ul></div>' +
+        '<div><h3 class="d-h">Kết quả mô phỏng</h3><div class="sims">' + i.sim.map(function (s) {
+          return '<div class="od-stat"><span class="stat-desc">' + s[0] + '</span><span class="stat-value"><span class="count">' + s[1] + '</span>' + (s[2] ? ' <span class="stat-unit">' + s[2] + '</span>' : '') + '</span></div>';
+        }).join('') + '</div></div>' +
+        '<div class="notice is-quiet">' + icon('lock') + '<div class="notice-body"><span>' + esc(i.maker) + ' tạo yêu cầu này nên không thể tự duyệt. Bạn là người duyệt khác nên có thể quyết định.</span></div></div>' +
+      '</div>' : '') + '</li>';
+    }).join('');
+    var pending = ITEMS.filter(function (i) { return i.state === 'pending'; }).length;
+    $('b-count').textContent = pending;
+    var c = cur();
+    var can = c && c.state === 'pending';
+    $('b-approve').disabled = !can;
+    $('b-reject').disabled = !can;
+    $('b-foot-note').textContent = c ? (can ? 'Đang mở ' + c.id + ': ' + c.title : c.id + ' đã xử lý. Chọn yêu cầu khác.') : 'Chọn một yêu cầu';
+  }
+  $('b-queue').addEventListener('click', function (e) {
+    var b = e.target.closest('.q-item'); if (!b) return;
+    open = open === b.dataset.id ? null : b.dataset.id;
+    render();
+    var again = document.querySelector('.q-item[data-id="' + b.dataset.id + '"]'); if (again) again.focus();
+  });
+  function nextPending() { var n = ITEMS.find(function (i) { return i.state === 'pending'; }); return n ? n.id : open; }
+
+  $('b-approve').addEventListener('click', function () {
+    var btn = this, c = cur();
+    App.busy(btn, true, 'Đang duyệt');
+    setTimeout(function () {
+      App.busy(btn, false);
+      c.state = 'approved';
+      open = nextPending();
+      render();
+      App.toast('Đã phê duyệt ' + c.id + '.');
+      btn.disabled ? $('b-queue').querySelector('.q-item').focus() : btn.focus();
+    }, 700);
+  });
+
+  var sheet = $('b-sheet');
+  function closeSheet() { sheet.hidden = true; $('b-reject').focus(); }
+  $('b-reject').addEventListener('click', function () {
+    var c = cur();
+    $('rj-sub').textContent = c.id + ': ' + c.title;
+    $('rj-reason').value = '';
+    $('rj-err').hidden = true;
+    $('rj-reason').setAttribute('aria-invalid', 'false');
+    sheet.hidden = false;
+    $('rj-reason').focus();
+  });
+  $('rj-cancel').addEventListener('click', closeSheet);
+  $('rj-scrim').addEventListener('click', closeSheet);
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
+    if (e.key === 'Tab') {
+      var f = [$('rj-reason'), $('rj-cancel'), $('rj-confirm')];
+      var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[2].focus(); }
+      else if (!e.shiftKey && i === 2) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  $('rj-confirm').addEventListener('click', function () {
+    var v = $('rj-reason').value.trim();
+    var msg = !v ? 'Nhập lý do từ chối để người tạo biết cần sửa gì.' : (v.length < 10 ? 'Lý do quá ngắn, ghi rõ điều cần sửa.' : '');
+    $('rj-err').hidden = !msg;
+    $('rj-err').innerHTML = msg ? icon('circle-alert') + '<span>' + msg + '</span>' : '';
+    $('rj-reason').setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (msg) { $('rj-reason').focus(); return; }
+    var c = cur();
+    c.state = 'rejected';
+    sheet.hidden = true;
+    open = nextPending();
+    render();
+    App.toast('Đã từ chối ' + c.id + '. Lý do đã gửi cho ' + c.maker + '.');
+    $('b-queue').querySelector('.q-item').focus();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

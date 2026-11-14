@@ -1,0 +1,73 @@
+# .paul/DEBT.toml: the debt store for Loyalty System.
+#
+# A SET with state, not a log: a row is edited in place, so every discharge is a
+# diff. Evaluate with: python ~/.agents/paul-framework/scripts/debt.py --run-checks
+#
+# status: open | done | dropped     (overdue/scheduled/waiting are COMPUTED)
+
+[[debt]]
+id = "DEBT-001"
+title = "Commit the .paul/ folder (spec, companion files, opendesign export) before build step 1"
+kind = "tech"
+origin = "loyalty-system.md, Detailed Implementation Plan, section 0 (.paul/ Commit)"
+owner = "owner"
+blocking = "phase-1-exit"
+trigger = "phase:01"
+check = { type = "command", run = "git ls-files .paul/design/specs/loyalty-system.md", expect = "loyalty-system.md" }
+
+[[debt]]
+id = "DEBT-002"
+title = "Confirm or replace the Open Question 11 defaults (product rules and operating values) before build step 3"
+kind = "decision"
+origin = "loyalty-system.md Open Question 11; Stage 9 finding S9-18"
+owner = "owner"
+blocking = "phase-3-exit"
+trigger = "phase:03"
+check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "Each is a proposal until the\n    owner confirms it." }
+
+[[debt]]
+id = "DEBT-003"
+title = "Collect one sample export and field map per distributor ERP (SAP, Lac Viet, Fast) and per benefit provider"
+kind = "decision"
+origin = "loyalty-system.md Open Question 12; Stage 9 finding S9-24"
+owner = "owner"
+trigger = "event:design-partner-signed"
+check = { type = "file_exists", path = ".paul/design/integration/erp-samples/*" }
+
+[[debt]]
+id = "DEBT-004"
+title = "Make the pilot-gate decision and set the pilot exit values (Stage 5 findings ZO-1 and ZO-8)"
+kind = "decision"
+origin = "zoom_out_report.md ZO-1, ZO-8; Verification Plan, Pilot exit criteria"
+owner = "owner"
+blocking = "milestone-pilot"
+check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "the values below are proposals" }
+
+[[debt]]
+id = "DEBT-005"
+title = "Run an OpenDesign batch for every route marked 'needs design' (admin shops, field, reports, migration, platform console; rep auth and gift delivery)"
+kind = "artifact"
+origin = "Stage 9 finding S9-10"
+owner = "agent"
+blocking = "phase-7-exit"
+trigger = "phase:06"
+check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "| needs design |" }
+
+[[debt]]
+id = "DEBT-006"
+title = "Write visual blocker B1: one idea sentence per surface plus the competitor test, in spec section 14a"
+kind = "artifact"
+origin = "critic_report.md B1; loyalty-system.md section 14a"
+owner = "agent"
+blocking = "phase-6-exit"
+trigger = "phase:06"
+check = { type = "text_absent", path = ".paul/design/specs/loyalty-system.md", pattern = "competitor test. These are\n    not written yet." }
+
+[[debt]]
+id = "DEBT-007"
+title = "Decide ZO-5: share the brand switcher as one package across the two Flutter apps, or confirm duplication under D6"
+kind = "decision"
+origin = "zoom_out_report.md ZO-5"
+owner = "owner"
+trigger = "phase:06"
+check = { type = "text_present", path = ".paul/design/specs/loyalty-system.md", pattern = "ZO-5 decided" }

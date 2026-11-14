@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hóa đơn NPP · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .intake-sum { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); }
+  @media (min-width: 640px) { .intake-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .intake-sum .od-stat { --od-gap: var(--s-1); }
+  .tabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .files { display: grid; gap: var(--s-3); }
+  .file { display: grid; gap: var(--s-4); padding: var(--s-4) var(--s-5); }
+  .file-top { display: grid; gap: var(--s-4); align-items: start; }
+  @media (min-width: 1100px) { .file-top { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto; } }
+  .file-id { display: grid; gap: 2px; }
+  .file-npp { font-weight: var(--w-medium); }
+  .file-name { font-size: var(--fs-xs); color: var(--c-text-2); overflow-wrap: anywhere; }
+  .file-flags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
+  .counts { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--s-3) var(--s-4); background: var(--c-ground); border-radius: var(--r-card); }
+  @media (min-width: 760px) { .counts { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .counts .od-stat { --od-gap: 2px; }
+  .c-val { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-body); font-weight: var(--w-strong); white-space: nowrap; }
+  .c-val .od-icon { --od-icon-size: var(--icon-sm); }
+  .c-label { font-size: var(--fs-xs); color: var(--c-muted); }
+  .file-msg { font-size: var(--fs-sm); }
+  .map-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: var(--hair-rule); }
+  .check { width: 18px; height: 18px; accent-color: var(--c-primary); cursor: pointer; }
+  .check:disabled { opacity: 0.5; cursor: default; }
+  .match { display: block; font-size: var(--fs-xs); }
+  .raw { font-size: var(--fs-xs); color: var(--c-text-2); }
+  .panel-empty { padding: var(--s-12) var(--s-5); text-align: center; display: grid; justify-items: center; gap: var(--s-2); }
+  .panel-empty .od-icon { --od-icon-size: var(--icon-xl); color: var(--c-positive); }
+  .desc-cell { min-width: 240px; }
+  .row-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }
+</style>
+</head>
+<body data-page="hoa-don" data-user="Đỗ Ngọc Hân" data-role="Hỗ trợ vận hành" data-period="Hôm nay, 14/11/2026">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Hóa đơn NPP</h1>
+          <p class="page-sub">Lô đêm 13/11/2026. Hạn nộp 02:00, xử lý điểm lúc 06:00.</p>
+        </div>
+      </div>
+
+      <section class="intake-sum" aria-label="Tóm tắt lô đêm 13/11">
+        <div class="card card-body od-stat"><span class="stat-label">File đã nhận</span><span class="stat-value"><span class="count">5</span> <span class="stat-unit">/ 6 NPP</span></span><span class="stat-desc">Tân Thịnh Phát chưa nộp.</span></div>
+        <div class="card card-body od-stat"><span class="stat-label">Dòng hợp lệ</span><span class="stat-value"><span class="count">4.682</span> <span class="stat-unit">dòng</span></span><span class="stat-desc">Đã được tính điểm lúc 06:00.</span></div>
+        <div class="card card-body od-stat"><span class="stat-label">Cần xử lý</span><span class="stat-value"><span class="count" id="sum-open">17</span> <span class="stat-unit">dòng</span></span><span class="stat-desc">Chưa ánh xạ và xung đột, điểm đang chờ.</span></div>
+        <div class="card card-body od-stat"><span class="stat-label">Không thuộc nhãn hàng</span><span class="stat-value"><span class="count">134</span> <span class="stat-unit">dòng</span></span><span class="stat-desc">Hàng của nhãn khác trong cùng file, bị loại.</span></div>
+      </section>
+
+      <div class="tabs-row">
+        <div class="tabs" role="tablist" aria-label="Hàng đợi hóa đơn" id="tabs" data-manual="1">
+          <button type="button" class="tab" role="tab" id="tab-files" aria-controls="p-files" aria-selected="true">File đêm 13/11 <span class="count">6</span></button>
+          <button type="button" class="tab" role="tab" id="tab-unmapped" aria-controls="p-unmapped" aria-selected="false">Chưa ánh xạ <span class="count" id="c-unmapped">14</span></button>
+          <button type="button" class="tab" role="tab" id="tab-conflict" aria-controls="p-conflict" aria-selected="false">Xung đột <span class="count" id="c-conflict">3</span></button>
+        </div>
+      </div>
+
+      <!-- Files -->
+      <section id="p-files" role="tabpanel" aria-labelledby="tab-files">
+        <div class="files" id="files"></div>
+      </section>
+
+      <!-- Unmapped -->
+      <section id="p-unmapped" role="tabpanel" aria-labelledby="tab-unmapped" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2>Dòng chưa ánh xạ</h2>
+              <span class="hint">Mã khách trên hóa đơn chưa khớp điểm bán nào. Chọn gợi ý đúng rồi xác nhận, điểm sẽ cộng trong lô 06:00 tiếp theo.</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="unmapped-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Chọn</span></th>
+                  <th scope="col">Hóa đơn</th>
+                  <th scope="col">Khách trên hóa đơn</th>
+                  <th scope="col">Gợi ý điểm bán</th>
+                  <th scope="col" class="num">Giá trị</th>
+                  <th scope="col" class="num">Điểm chờ</th>
+                </tr>
+              </thead>
+              <tbody id="unmapped"></tbody>
+            </table>
+          </div>
+          <div class="panel-empty" id="unmapped-empty" hidden>
+            <svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>
+            <h3>Đã ánh xạ hết</h3>
+            <p class="hint">Không còn dòng nào chờ. Điểm sẽ cộng trong lô 06:00 ngày 15/11/2026.</p>
+          </div>
+          <div class="map-foot" id="map-foot">
+            <span class="hint" id="sel-hint">Chưa chọn dòng nào</span>
+            <button type="button" class="btn btn-primary" id="confirm-map" disabled><svg class="od-icon" aria-hidden="true"><use href="#i-link"/></svg><span id="confirm-label">Xác nhận ánh xạ</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conflicts -->
+      <section id="p-conflict" role="tabpanel" aria-labelledby="tab-conflict" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2>Xung đột</h2>
+              <span class="hint">Cùng một hóa đơn có hai phiên bản. Chọn bản đúng để hệ thống tính lại điểm.</span>
+            </div>
+          </div>
+          <div class="table-wrap" id="conflict-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Hóa đơn</th>
+                  <th scope="col">Mô tả</th>
+                  <th scope="col" class="num">Bản đã có</th>
+                  <th scope="col" class="num">Bản mới</th>
+                  <th scope="col"><span class="sr-only">Xử lý</span></th>
+                </tr>
+              </thead>
+              <tbody id="conflicts"></tbody>
+            </table>
+          </div>
+          <div class="panel-empty" id="conflict-empty" hidden>
+            <svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>
+            <h3>Không còn xung đột</h3>
+            <p class="hint">Các hóa đơn đã được chọn bản đúng.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Files ---------- */
+  var FILES = [
+    { npp: 'NPP Phú Hưng', city: 'TP.HCM', file: 'PHUHUNG_HD_20261113.csv', status: 'done', steps: ['23:48', '23:49', '23:53'], c: [1284, 6, 1, 3, 42] },
+    { npp: 'Công ty TNHH Dược phẩm Thành Tâm', city: 'Cần Thơ', file: 'THANHTAM_20261113.xlsx', status: 'done', steps: ['00:36', '00:36', '00:39'], c: [812, 0, 0, 1, 17] },
+    { npp: 'NPP Minh Châu', city: 'Hà Nội', file: 'MINHCHAU_HD_1311.csv', status: 'done', steps: ['01:12', '01:13', '01:19'], c: [2046, 5, 2, 0, 63] },
+    { npp: 'NPP Hoàng Long', city: 'Đà Nẵng', file: 'HOANGLONG_20261113.csv', status: 'run', late: true, steps: ['02:47', '09:10', null], c: [540, 3, 0, 0, 12],
+      msg: 'File nộp sau 02:00 nên không vào lô 06:00. Đang chạy bù, đã đọc 61% số dòng. Điểm của file này sẽ cộng trong lô 06:00 ngày 15/11.' },
+    { npp: 'Công ty CP Phân phối Sao Mai', city: 'Đồng Nai', file: 'SAOMAI_20261113.csv', status: 'error', steps: ['01:55', '01:55', '01:57'], c: null,
+      msg: 'Cột Ngày hóa đơn dùng dạng tháng/ngày ở 318 dòng nên cả file bị dừng. Cách xử lý: đề nghị Sao Mai xuất lại file theo mẫu ngày/tháng/năm và nộp trước 02:00 đêm nay.' },
+    { npp: 'NPP Tân Thịnh Phát', city: 'Hải Phòng', file: 'Chưa có file', status: 'missing', late: true, steps: [null, null, null], c: null,
+      msg: 'Chưa nhận file đêm 13/11. Hệ thống đã gửi nhắc lúc 02:15. Nếu file đến trước 02:00 đêm nay, hóa đơn vẫn được tính vì còn trong thời gian ân hạn.' }
+  ];
+  var STATUS = {
+    done:    '<span class="pill pill-pos">' + icon('circle-check') + '<span>Hoàn tất</span></span>',
+    run:     '<span class="pill pill-neu">' + icon('loader') + '<span>Đang xử lý</span></span>',
+    error:   '<span class="pill pill-neg">' + icon('circle-x') + '<span>Lỗi</span></span>',
+    missing: '<span class="pill pill-warn">' + icon('clock') + '<span>Chưa nhận</span></span>'
+  };
+  var CLABEL = ['Hợp lệ', 'Chưa ánh xạ', 'Xung đột', 'Không hợp lệ', 'Không thuộc nhãn hàng'];
+
+  function step(label, time, state) {
+    var ic = { done: 'circle-check', current: 'loader', error: 'circle-x', pending: 'circle-dashed' }[state];
+    return '<div class="tl-step is-' + state + '"><span class="tl-mark">' + icon(ic, state === 'current' ? 'spin' : '') + '<span>' + label + '</span></span>' +
+      '<span class="tl-time">' + (time || (state === 'pending' ? 'Chưa đến' : '')) + '</span></div>';
+  }
+  function timeline(f) {
+    var s1, s2, s3;
+    if (f.status === 'missing') { s1 = step('Đã nhận', null, 'pending'); s2 = step('Đang xử lý', null, 'pending'); s3 = step('Hoàn tất', null, 'pending'); }
+    else if (f.status === 'run') { s1 = step('Đã nhận', f.steps[0], 'done'); s2 = step('Đang xử lý', 'Từ ' + f.steps[1], 'current'); s3 = step('Hoàn tất', null, 'pending'); }
+    else if (f.status === 'error') { s1 = step('Đã nhận', f.steps[0], 'done'); s2 = step('Đang xử lý', f.steps[1], 'done'); s3 = step('Lỗi', f.steps[2], 'error'); }
+    else { s1 = step('Đã nhận', f.steps[0], 'done'); s2 = step('Đang xử lý', f.steps[1], 'done'); s3 = step('Hoàn tất', f.steps[2], 'done'); }
+    return '<div class="timeline" aria-label="Tiến trình xử lý file">' + s1 + '<span class="tl-line" aria-hidden="true"></span>' + s2 + '<span class="tl-line" aria-hidden="true"></span>' + s3 + '</div>';
+  }
+  function countsHtml(f) {
+    if (!f.c) return '';
+    return '<div class="counts">' + f.c.map(function (n, i) {
+      var warn = (i === 1 || i === 2 || i === 3) && n > 0;
+      return '<div class="od-stat"><span class="c-val' + (warn ? ' warn-ink' : '') + '">' + (warn ? icon('triangle-alert') : '') + '<span class="count">' + fmt(n) + '</span></span><span class="c-label">' + CLABEL[i] + '</span></div>';
+    }).join('') + '</div>';
+  }
+  $('files').innerHTML = FILES.map(function (f) {
+    var recv = f.status === 'missing' ? 'Chưa nhận' : 'Nhận lúc ' + f.steps[0] + (f.steps[0] > '20:00' ? ', 13/11' : ', 14/11');
+    return '<article class="card file" aria-label="' + esc(f.npp) + '">' +
+      '<div class="file-top">' +
+        '<div class="file-id">' +
+          '<span class="file-npp">' + esc(f.npp) + '</span>' +
+          '<span class="file-name">' + esc(f.file) + '</span>' +
+          '<span class="xs muted">' + f.city + ', ' + recv + '</span>' +
+          (f.late ? '<span class="file-flags"><span class="pill pill-warn">' + icon('flag') + '<span>' + (f.status === 'missing' ? 'Quá hạn 02:00' : 'Nộp sau 02:00') + '</span></span></span>' : '') +
+        '</div>' +
+        timeline(f) +
+        '<div>' + STATUS[f.status] + '</div>' +
+      '</div>' +
+      countsHtml(f) +
+      (f.msg ? '<div class="notice ' + (f.status === 'error' ? 'is-neg' : f.late ? 'is-warn' : '') + '">' + icon(f.status === 'error' ? 'circle-x' : f.status === 'run' ? 'info' : 'clock') + '<div class="notice-body"><span class="file-msg">' + esc(f.msg) + '</span></div></div>' : '') +
+    '</article>';
+  }).join('');
+
+  /* ---------- Unmapped ---------- */
+  var UNMAPPED = [
+    ['PH-1113-04790', 'NPP Phú Hưng', 'KH-PH-20817', 'NT THANH BINH 2 - Q.TAN PHU', 'Nhà thuốc Thanh Bình 2, Tân Phú', 94, 1840000],
+    ['PH-1113-04802', 'NPP Phú Hưng', 'KH-PH-21033', 'TAP HOA CO NAM', 'Tạp hóa Cô Năm, Bình Tân', 88, 620000],
+    ['PH-1113-04815', 'NPP Phú Hưng', 'KH-PH-21090', 'NHA THUOC PHUC AN', 'Nhà thuốc Phúc An, Quận 8', 91, 2310000],
+    ['PH-1113-04833', 'NPP Phú Hưng', 'KH-PH-19944', 'QT MINH TAM', 'Quầy thuốc Minh Tâm, Hóc Môn', 76, 455000],
+    ['PH-1113-04851', 'NPP Phú Hưng', 'KH-PH-21102', 'CH TIEN LOI 247 LE VAN SY', null, 0, 1120000],
+    ['PH-1113-04866', 'NPP Phú Hưng', 'KH-PH-20551', 'NT DUC TIN', 'Nhà thuốc Đức Tín, Gò Vấp', 97, 3050000],
+    ['MC-1113-00402', 'NPP Minh Châu', 'MC-KH-7731', 'Nhà thuốc Hà Anh', 'Nhà thuốc Hà Anh, Cầu Giấy', 95, 1560000],
+    ['MC-1113-00418', 'NPP Minh Châu', 'MC-KH-7790', 'TH Bác Hùng', 'Tạp hóa Bác Hùng, Hoàng Mai', 82, 380000],
+    ['MC-1113-00421', 'NPP Minh Châu', 'MC-KH-7802', 'NT Hoàng Gia 3', 'Nhà thuốc Hoàng Gia 3, Đống Đa', 89, 2740000],
+    ['MC-1113-00437', 'NPP Minh Châu', 'MC-KH-7815', 'QT Thu Hương', null, 0, 510000],
+    ['MC-1113-00449', 'NPP Minh Châu', 'MC-KH-7699', 'Nhà thuốc Bình Minh', 'Nhà thuốc Bình Minh, Thanh Xuân', 93, 1290000],
+    ['HL-1113-00118', 'NPP Hoàng Long', 'HL-0931', 'NT AN PHUOC', 'Nhà thuốc An Phước, Hải Châu', 90, 1780000],
+    ['HL-1113-00124', 'NPP Hoàng Long', 'HL-0944', 'TAP HOA BA SAU', 'Tạp hóa Bà Sáu, Sơn Trà', 85, 290000],
+    ['HL-1113-00131', 'NPP Hoàng Long', 'HL-0952', 'NT TAM AN', null, 0, 960000]
+  ].map(function (r) { return { inv: r[0], npp: r[1], code: r[2], raw: r[3], sug: r[4], score: r[5], value: r[6] }; });
+  var CONFLICTS = [
+    { inv: 'PH-1113-04712', npp: 'NPP Phú Hưng', desc: 'Số hóa đơn trùng với file đêm 12/11 nhưng giá trị khác. Nhà thuốc Hồng Phúc.', a: '1.250.000 ₫', b: '1.520.000 ₫' },
+    { inv: 'MC-1113-00388', npp: 'NPP Minh Châu', desc: 'Hóa đơn đã tính điểm ngày 12/11, nay gửi lại với số lượng khác. Nhà thuốc Bình Minh.', a: '2.100.000 ₫', b: '1.680.000 ₫' },
+    { inv: 'MC-1113-00395', npp: 'NPP Minh Châu', desc: 'Cùng hóa đơn có trong file của Minh Châu và Tân Thịnh Phát. Tạp hóa Cô Ba Lan.', a: '940.000 ₫', b: '940.000 ₫' }
+  ];
+  function pointsFor(v) { return v >= 2000000 ? 200 : v >= 1000000 ? 120 : v >= 500000 ? 50 : 0; }
+  var selected = {};
+
+  function renderUnmapped() {
+    $('unmapped').innerHTML = UNMAPPED.map(function (r) {
+      var has = !!r.sug;
+      var conf = r.score >= 90 ? 'pos-ink' : 'warn-ink';
+      return '<tr>' +
+        '<td><input type="checkbox" class="check" data-inv="' + r.inv + '"' + (has ? '' : ' disabled') + (selected[r.inv] ? ' checked' : '') + ' aria-label="' + (has ? 'Chấp nhận gợi ý ' + esc(r.sug) + ' cho hóa đơn ' + r.inv : 'Hóa đơn ' + r.inv + ' không có gợi ý') + '"></td>' +
+        '<td><span class="cell-title">' + r.inv + '</span><span class="cell-sub">' + esc(r.npp) + '</span></td>' +
+        '<td><span class="raw">' + esc(r.raw) + '</span><span class="cell-sub">' + r.code + '</span></td>' +
+        '<td>' + (has
+          ? '<span>' + esc(r.sug) + '</span><span class="match status ' + conf + '">' + icon(r.score >= 90 ? 'circle-check' : 'triangle-alert') + '<span>Khớp ' + r.score + '%' + (r.score < 90 ? ', nên kiểm tra' : '') + '</span></span>'
+          : '<span class="muted">Không có gợi ý</span><span class="match"><button type="button" class="link xs" data-find="' + r.inv + '">Tìm điểm bán</button></span>') + '</td>' +
+        '<td class="num">' + fmt(r.value) + ' ₫</td>' +
+        '<td class="num count">' + fmt(pointsFor(r.value)) + '</td>' +
+      '</tr>';
+    }).join('');
+    var n = Object.keys(selected).length;
+    $('confirm-map').disabled = n === 0;
+    $('confirm-label').textContent = n ? 'Xác nhận ánh xạ ' + n + ' dòng' : 'Xác nhận ánh xạ';
+    $('sel-hint').textContent = n ? 'Đã chọn ' + n + ' dòng' : 'Chưa chọn dòng nào';
+    var empty = UNMAPPED.length === 0;
+    $('unmapped-wrap').hidden = empty;
+    $('map-foot').hidden = empty;
+    $('unmapped-empty').hidden = !empty;
+    $('c-unmapped').textContent = UNMAPPED.length;
+    $('sum-open').textContent = UNMAPPED.length + CONFLICTS.length;
+  }
+  $('unmapped').addEventListener('change', function (e) {
+    var c = e.target.closest('.check'); if (!c) return;
+    if (c.checked) selected[c.dataset.inv] = true; else delete selected[c.dataset.inv];
+    var keep = c.dataset.inv;
+    renderUnmapped();
+    var again = document.querySelector('.check[data-inv="' + keep + '"]');
+    if (again) again.focus();
+  });
+  $('unmapped').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-find]');
+    if (b) App.toast('Tìm kiếm điểm bán chưa có trong bản mẫu này. Mã khách ' + b.dataset.find + ' giữ nguyên trong hàng đợi.', 'info');
+  });
+  $('confirm-map').addEventListener('click', function () {
+    var btn = this, n = Object.keys(selected).length;
+    App.busy(btn, true, 'Đang lưu');
+    setTimeout(function () {
+      App.busy(btn, false);
+      UNMAPPED = UNMAPPED.filter(function (r) { return !selected[r.inv]; });
+      selected = {};
+      renderUnmapped();
+      App.toast('Đã ánh xạ ' + n + ' dòng. Điểm sẽ cộng trong lô 06:00 ngày 15/11.');
+      var first = document.querySelector('#unmapped .check:not(:disabled)');
+      (first || $('tab-unmapped')).focus();
+    }, 700);
+  });
+
+  function renderConflicts() {
+    $('conflicts').innerHTML = CONFLICTS.map(function (c, i) {
+      return '<tr>' +
+        '<td><span class="cell-title">' + c.inv + '</span><span class="cell-sub">' + esc(c.npp) + '</span></td>' +
+        '<td class="desc-cell">' + esc(c.desc) + '</td>' +
+        '<td class="num money">' + c.a + '</td>' +
+        '<td class="num money">' + c.b + '</td>' +
+        '<td><div class="row-actions">' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-keep="old" data-i="' + i + '">Giữ bản đã có</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-keep="new" data-i="' + i + '">Dùng bản mới</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+    var empty = CONFLICTS.length === 0;
+    $('conflict-wrap').hidden = empty;
+    $('conflict-empty').hidden = !empty;
+    $('c-conflict').textContent = CONFLICTS.length;
+    $('sum-open').textContent = UNMAPPED.length + CONFLICTS.length;
+  }
+  $('conflicts').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-keep]'); if (!b) return;
+    var c = CONFLICTS.splice(+b.dataset.i, 1)[0];
+    renderConflicts();
+    App.toast(c.inv + ': ' + (b.dataset.keep === 'new' ? 'đã dùng bản mới, điểm sẽ tính lại.' : 'đã giữ bản đã có, bản mới bị loại.'));
+    var next = document.querySelector('#conflicts [data-keep]');
+    (next || $('tab-conflict')).focus();
+  });
+
+  /* ---------- Tabs (hash #chua-anh-xa / #xung-dot opens a queue) ---------- */
+  var tabs = App.initTabs($('tabs'));
+  var map = { '#chua-anh-xa': 'tab-unmapped', '#xung-dot': 'tab-conflict' };
+  if (map[location.hash]) tabs.select(map[location.hash]);
+
+  renderUnmapped();
+  renderConflicts();
+})();
+</script>
+</body>
+</html>

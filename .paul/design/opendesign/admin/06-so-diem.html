@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ điểm: Nhà thuốc Hồng Phúc · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  /* Ledger fits its card: fixed columns + one flexible, wrapping Chiến dịch column */
+  .ledger-wrap { overflow-x: auto; }
+  .ledger-wrap.is-scrollable { box-shadow: inset 0 0 0 1px var(--c-border-strong); }
+  .ledger { table-layout: fixed; min-width: 760px; }
+  .ledger td { white-space: nowrap; overflow-wrap: normal; }
+  .ledger td.wrap { white-space: normal; overflow-wrap: anywhere; }
+  .ledger .col-exp { width: 52px; }
+  .ledger .col-time { width: 116px; }
+  .ledger .col-type { width: 128px; }
+  .ledger .col-inv { width: 128px; }
+  .ledger .col-pts { width: 88px; }
+  .ledger .col-bal { width: 104px; }
+  .ledger .exp-cell { padding-right: 0; }
+  .ledger .t-time, .ledger .t-date { display: block; }
+  .ledger .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .scroll-hint { display: none; padding: var(--s-2) var(--s-5) 0; font-size: var(--fs-xs); color: var(--c-muted); }
+  .ledger-wrap.is-scrollable + .scroll-hint { display: block; }
+  .exp-btn .od-icon { transition: transform var(--dur-fast) var(--ease-out); }
+  .exp-btn[aria-expanded="true"] .od-icon { transform: rotate(90deg); }
+  .explain td { background: var(--c-ground); padding-top: var(--s-4); padding-bottom: var(--s-5); white-space: normal; }
+  .calc { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); max-width: 72ch; }
+  .calc li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s-3); }
+  .calc .k { color: var(--c-muted); }
+  .calc .result { font-weight: var(--w-medium); }
+  .explain .notice { margin-top: var(--s-3); max-width: 72ch; }
+  .amt-pos { color: var(--c-positive); }
+  .type { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .type .od-icon { --od-icon-size: var(--icon-md); color: var(--c-muted); }
+  .balance-big { font-size: var(--fs-h1); font-weight: var(--w-strong); line-height: var(--lh-tight); white-space: nowrap; }
+  .balance-box { padding: var(--s-5); border-bottom: var(--hair-rule); display: grid; gap: var(--s-1); }
+  .ledger-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .npp-list { display: grid; gap: var(--s-2); }
+  .rev-note { display: block; font-size: var(--fs-xs); color: var(--c-muted); }
+</style>
+</head>
+<body data-page="so-diem" data-user="Đỗ Ngọc Hân" data-role="Hỗ trợ vận hành">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <nav class="crumbs" aria-label="Đường dẫn">
+            <span>Sổ điểm</span>
+            <svg class="od-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            <span aria-current="page">Nhà thuốc Hồng Phúc</span>
+          </nav>
+          <h1>Nhà thuốc Hồng Phúc</h1>
+          <p class="page-sub">DB-HCM-004127 · 214 Nguyễn Trãi, Phường Nguyễn Cư Trinh, Quận 1, TP.HCM</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="adjust"><svg class="od-icon" aria-hidden="true"><use href="#i-pencil-line"/></svg><span>Điều chỉnh điểm</span></button>
+        </div>
+      </div>
+
+      <div class="with-rail">
+        <section class="card" aria-labelledby="ledger-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="ledger-title">Bút toán</h2>
+              <span class="hint">Sổ chỉ ghi thêm. Bút toán không bị sửa hay xóa, sai sót được sửa bằng bút toán điều chỉnh.</span>
+            </div>
+            <div class="ledger-tools">
+              <div class="lb end" id="f-type" data-name="Loại bút toán" data-lead="filter" data-options="Mọi loại|Cộng điểm|Đổi quà|Điều chỉnh" data-value="Mọi loại"></div>
+            </div>
+          </div>
+          <div class="ledger-wrap" id="ledger-wrap" tabindex="-1">
+            <table class="table ledger">
+              <colgroup>
+                <col class="col-exp"><col class="col-time"><col class="col-type"><col class="col-inv"><col><col class="col-pts"><col class="col-bal">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" class="exp-cell"><span class="sr-only">Mở cách tính</span></th>
+                  <th scope="col">Thời điểm</th>
+                  <th scope="col">Loại</th>
+                  <th scope="col">Hóa đơn</th>
+                  <th scope="col">Chiến dịch</th>
+                  <th scope="col" class="num">Điểm</th>
+                  <th scope="col" class="num">Số dư sau</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <p class="scroll-hint">Cuộn ngang trong bảng để xem đủ cột.</p>
+          <div class="card-foot"><span class="hint" id="foot"></span></div>
+        </section>
+
+        <aside class="rail" aria-label="Thuộc tính điểm bán">
+          <div class="card">
+            <div class="balance-box">
+              <span class="stat-label">Số dư khả dụng</span>
+              <span class="balance-big"><span class="money">5.240</span> <span class="stat-unit">điểm</span></span>
+              <span class="hint">Khớp tổng bút toán từ 03/2025.</span>
+            </div>
+            <div class="props">
+              <div class="prop"><span class="prop-label">Điểm tạm giữ</span><span class="prop-value"><span class="money">320</span> điểm<span class="cell-sub">2 bút toán trong thời gian ân hạn 7 ngày</span></span></div>
+              <div class="prop"><span class="prop-label">Chờ duyệt</span><span class="prop-value" id="pending"><a class="link" href="04-phe-duyet.html">+300 điểm, YC-1145</a></span></div>
+              <div class="prop"><span class="prop-label">Hạng</span><span class="prop-value">Vàng<span class="cell-sub">Doanh số 3 tháng 28.400.000 ₫</span></span></div>
+              <div class="prop"><span class="prop-label">NPP liên kết</span><span class="prop-value npp-list"><span>NPP Phú Hưng<span class="cell-sub">Mã khách KH-PH-10422</span></span><span>Công ty CP Phân phối Sao Mai<span class="cell-sub">Mã khách SM-KH-0388</span></span></span></div>
+              <div class="prop"><span class="prop-label">Trạng thái</span><span class="prop-value"><span class="pill pill-pos"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đang hoạt động</span></span></span></div>
+              <div class="prop"><span class="prop-label">Kênh</span><span class="prop-value">Nhà thuốc đơn lẻ</span></div>
+              <div class="prop"><span class="prop-label">Khu vực</span><span class="prop-value">TP.HCM, Miền Nam</span></div>
+              <div class="prop"><span class="prop-label">Tham gia</span><span class="prop-value">03/2025</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <dialog class="modal" id="adj-dialog" aria-labelledby="adj-title">
+        <div class="modal-head">
+          <div class="page-head-text">
+            <h2 id="adj-title">Điều chỉnh điểm</h2>
+            <span class="hint">Nhà thuốc Hồng Phúc, số dư 5.240 điểm</span>
+          </div>
+          <button type="button" class="btn btn-quiet btn-icon" id="adj-close" aria-label="Đóng"><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <div class="od-field field">
+            <label class="field-label" for="adj-pts">Số điểm<span class="req" aria-hidden="true">*</span></label>
+            <span class="input-group" id="adj-pts-wrap"><input id="adj-pts" inputmode="numeric" aria-describedby="adj-pts-hint adj-pts-err"><span class="addon">điểm</span></span>
+            <span class="hint" id="adj-pts-hint">Số dương để cộng, thêm dấu trừ để thu hồi, ví dụ -120.</span>
+            <span class="error-msg" id="adj-pts-err" hidden></span>
+          </div>
+          <div class="od-field field">
+            <label class="field-label" for="adj-reason">Lý do<span class="req" aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="adj-reason" aria-describedby="adj-reason-hint adj-reason-err"></textarea>
+            <span class="hint" id="adj-reason-hint">Ghi số hóa đơn hoặc phiếu liên quan để người kiểm duyệt đối chiếu.</span>
+            <span class="error-msg" id="adj-reason-err" hidden></span>
+          </div>
+          <div class="notice is-quiet">
+            <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            <div class="notice-body"><span>Yêu cầu vào hàng Phê duyệt. Bạn là người tạo nên không thể tự duyệt.</span></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="adj-cancel">Hủy</button>
+          <button type="button" class="btn btn-primary" id="adj-send">Gửi duyệt</button>
+        </div>
+      </dialog>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var TYPE_ICON = { 'Cộng điểm': 'plus', 'Đổi quà': 'gift', 'Điều chỉnh': 'pencil-line' };
+  var NONE = '<span class="muted">Không áp dụng</span>';
+
+  var ENTRIES = [
+    { id: 'BT-20261114-118204', at: '06:00, 14/11/2026', type: 'Cộng điểm', inv: 'PH-1113-04702', camp: 'Thưởng doanh số Nhà thuốc Q4/2026', pts: 200, bal: 5240,
+      calc: [['Hóa đơn', 'PH-1113-04702 ngày 13/11/2026, NPP Phú Hưng, giá trị 2.350.000 ₫'], ['Quy tắc', 'Bậc doanh số: từ 500.000 ₫ thưởng 50, từ 1.000.000 ₫ thưởng 120, từ 2.000.000 ₫ thưởng 200'], ['Áp dụng', '2.350.000 ₫ đạt bậc 3 (từ 2.000.000 ₫)'], ['Kết quả', '+200 điểm, ngân sách chiến dịch còn 188.000 điểm']] },
+    { id: 'BT-20261113-117650', at: '06:00, 13/11/2026', type: 'Cộng điểm', inv: 'SM-1112-00391', camp: 'Combo Vitamin C + Kẽm', pts: 80, bal: 5040, recon: true,
+      calc: [['Hóa đơn', 'SM-1112-00391 ngày 12/11/2026, Sao Mai, có 10 tuýp Vitamin C 1000mg và 10 hộp Kẽm 15mg'], ['Quy tắc', 'Combo: đủ 10 Vitamin C và 10 Kẽm trong một hóa đơn thưởng 80 điểm, tối đa 3 combo'], ['Áp dụng', 'Đủ 1 combo'], ['Kết quả', '+80 điểm']] },
+    { id: 'BT-20261112-117102', at: '14:22, 12/11/2026', type: 'Đổi quà', inv: null, camp: null, pts: -2000, bal: 4960,
+      calc: [['Quà', 'Phiếu mua hàng 200.000 ₫, mã đổi DQ-88213'], ['Quy đổi', '10 điểm cho 1.000 ₫ giá trị phiếu'], ['Đối tác', 'Đối tác voucher xác nhận phát hành lúc 14:23'], ['Kết quả', '−2.000 điểm']] },
+    { id: 'BT-20261110-115877', at: '06:00, 10/11/2026', type: 'Cộng điểm', inv: 'PH-1109-03377', camp: 'Thưởng doanh số Nhà thuốc Q4/2026', pts: 120, bal: 6960,
+      calc: [['Hóa đơn', 'PH-1109-03377 ngày 09/11/2026, NPP Phú Hưng, giá trị 1.180.000 ₫'], ['Quy tắc', 'Bậc doanh số Q4/2026'], ['Áp dụng', '1.180.000 ₫ đạt bậc 2 (từ 1.000.000 ₫)'], ['Kết quả', '+120 điểm']] },
+    { id: 'BT-20261108-114390', at: '09:15, 08/11/2026', type: 'Điều chỉnh', inv: 'PH-1101-02210', camp: 'Thưởng doanh số Nhà thuốc Q4/2026', pts: -120, bal: 6840,
+      calc: [['Lý do', 'Thu hồi điểm do điểm bán trả toàn bộ hàng, phiếu trả hàng TH-0397 của NPP Phú Hưng'], ['Đảo bút toán', 'BT-20261102-111025 (+120 điểm)'], ['Duyệt', 'Đỗ Ngọc Hân tạo, Phạm Quốc Bảo phê duyệt lúc 09:14'], ['Kết quả', '−120 điểm, hoàn 120 điểm vào ngân sách chiến dịch']] },
+    { id: 'BT-20261106-113218', at: '06:00, 06/11/2026', type: 'Cộng điểm', inv: 'PH-1105-02950', camp: 'Thưởng doanh số Nhà thuốc Q4/2026', pts: 50, bal: 6960,
+      calc: [['Hóa đơn', 'PH-1105-02950 ngày 05/11/2026, NPP Phú Hưng, giá trị 640.000 ₫'], ['Quy tắc', 'Bậc doanh số Q4/2026'], ['Áp dụng', '640.000 ₫ đạt bậc 1 (từ 500.000 ₫)'], ['Kết quả', '+50 điểm']] },
+    { id: 'BT-20261102-111025', at: '06:00, 02/11/2026', type: 'Cộng điểm', inv: 'PH-1101-02210', camp: 'Thưởng doanh số Nhà thuốc Q4/2026', pts: 120, bal: 6910, reversed: true,
+      calc: [['Hóa đơn', 'PH-1101-02210 ngày 01/11/2026, NPP Phú Hưng, giá trị 1.050.000 ₫'], ['Quy tắc', 'Bậc doanh số Q4/2026'], ['Áp dụng', '1.050.000 ₫ đạt bậc 2 (từ 1.000.000 ₫)'], ['Kết quả', '+120 điểm, đã bị đảo ngày 08/11/2026']] },
+    { id: 'BT-20261028-108771', at: '06:00, 28/10/2026', type: 'Cộng điểm', inv: 'SM-1027-00174', camp: 'Thưởng SKU Siro ho thảo dược 125ml', pts: 60, bal: 6790,
+      calc: [['Hóa đơn', 'SM-1027-00174 ngày 27/10/2026, Sao Mai, 12 chai Siro ho thảo dược 125ml'], ['Quy tắc', 'Thưởng SKU: 5 điểm mỗi chai'], ['Áp dụng', '12 chai × 5 điểm'], ['Kết quả', '+60 điểm']] }
+  ];
+
+  var rows = $('rows'), fType = $('f-type');
+  function render() {
+    var t = fType.dataset.value;
+    var list = ENTRIES.filter(function (e) { return t === 'Mọi loại' || e.type === t; });
+    rows.innerHTML = list.map(function (e) {
+      var rid = 'x-' + e.id;
+      return '<tr>' +
+        '<td class="exp-cell"><button type="button" class="btn btn-quiet btn-icon exp-btn" data-disclose aria-expanded="false" aria-controls="' + rid + '" aria-label="Cách tính bút toán ' + e.id + '">' + icon('chevron-right') + '</button></td>' +
+        '<td><span class="t-time">' + e.at.split(', ')[0] + '</span><span class="t-date cell-sub">' + e.at.split(', ')[1] + '</span></td>' +
+        '<td><span class="type">' + icon(TYPE_ICON[e.type]) + '<span>' + e.type + '</span></span></td>' +
+        '<td>' + (e.inv || NONE) + '</td>' +
+        '<td class="wrap">' + (e.camp ? esc(e.camp) : NONE) + (e.reversed ? '<span class="rev-note">Đã đảo ngày 08/11</span>' : '') + '</td>' +
+        '<td class="num money' + (e.pts > 0 ? ' amt-pos' : '') + '">' + App.signed(e.pts) + '</td>' +
+        '<td class="num">' + fmt(e.bal) + '</td>' +
+      '</tr>' +
+      '<tr class="explain" id="' + rid + '" hidden><td></td><td colspan="6">' +
+        '<ul class="calc"><li><span class="k">Mã bút toán</span><span>' + e.id + '</span></li>' + e.calc.map(function (c, i) {
+          return '<li><span class="k">' + c[0] + '</span><span' + (i === e.calc.length - 1 ? ' class="result"' : '') + '>' + esc(c[1]) + '</span></li>';
+        }).join('') + '</ul>' +
+        (e.recon ? '<div class="notice is-warn">' + icon('triangle-alert') + '<div class="notice-body"><span class="notice-title">Nằm trong chênh lệch đối soát</span><span>Bộ đếm ngân sách chưa ghi bút toán này. <a class="link" href="07-doi-soat.html">Xem đối soát 14/11</a></span></div></div>' : '') +
+      '</td></tr>';
+    }).join('');
+    $('foot').textContent = 'Hiển thị ' + list.length + ' / ' + ENTRIES.length + ' bút toán gần nhất. Số dư đầu kỳ 28/10/2026: 6.730 điểm.';
+  }
+  fType.addEventListener('lb-change', render);
+  render();
+
+  /* Scroll only when the card is too narrow; then frame the scroll area so its edge is visible */
+  var wrap = $('ledger-wrap');
+  function edge() {
+    var over = wrap.scrollWidth > wrap.clientWidth + 1;
+    wrap.classList.toggle('is-scrollable', over);
+    if (over) wrap.setAttribute('tabindex', '0'); else wrap.setAttribute('tabindex', '-1');
+    wrap.setAttribute('aria-label', over ? 'Bảng bút toán, cuộn ngang được' : 'Bảng bút toán');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(edge).observe(wrap);
+  window.addEventListener('resize', edge);
+  edge();
+
+  /* Manual adjustment dialog */
+  var dlg = $('adj-dialog');
+  function err(id, msg, field) {
+    var el = $(id);
+    el.hidden = !msg;
+    el.innerHTML = msg ? icon('circle-alert') + '<span>' + msg + '</span>' : '';
+    if (field) field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function readPts() {
+    var raw = $('adj-pts').value.replace(/\s/g, '').replace('−', '-').replace(/\./g, '');
+    return /^[+-]?\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+  }
+  function check() {
+    var n = readPts();
+    var m1 = isNaN(n) || n === 0 ? 'Nhập số điểm khác 0, chỉ gồm chữ số và dấu trừ nếu thu hồi.' : (5240 + n < 0 ? 'Thu hồi vượt số dư. Tối đa có thể thu hồi 5.240 điểm.' : '');
+    err('adj-pts-err', m1, $('adj-pts')); $('adj-pts-wrap').classList.toggle('is-invalid', !!m1);
+    var r = $('adj-reason').value.trim();
+    var m2 = !r ? 'Nhập lý do để người kiểm duyệt đối chiếu.' : (r.length < 10 ? 'Lý do quá ngắn, ghi rõ số hóa đơn hoặc phiếu liên quan.' : '');
+    err('adj-reason-err', m2, $('adj-reason'));
+    return !m1 && !m2 ? n : null;
+  }
+  $('adjust').addEventListener('click', function () {
+    $('adj-pts').value = ''; $('adj-reason').value = '';
+    err('adj-pts-err', '', $('adj-pts')); err('adj-reason-err', '', $('adj-reason'));
+    $('adj-pts-wrap').classList.remove('is-invalid');
+    dlg.showModal();
+    $('adj-pts').focus();
+  });
+  ['adj-pts', 'adj-reason'].forEach(function (id) {
+    $(id).addEventListener('blur', function () { if (!$('adj-pts-err').hidden || !$('adj-reason-err').hidden) check(); });
+  });
+  $('adj-close').addEventListener('click', function () { dlg.close(); });
+  $('adj-cancel').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('close', function () { $('adjust').focus(); });
+  $('adj-send').addEventListener('click', function () {
+    var n = check();
+    if (n === null) { (!$('adj-pts-err').hidden ? $('adj-pts') : $('adj-reason')).focus(); return; }
+    var btn = this;
+    App.busy(btn, true, 'Đang gửi');
+    setTimeout(function () {
+      App.busy(btn, false);
+      dlg.close();
+      $('pending').insertAdjacentHTML('beforeend', '<span class="cell-sub">' + App.signed(n) + ' điểm, YC-1147, vừa gửi</span>');
+      App.toast('Đã gửi yêu cầu điều chỉnh ' + App.signed(n) + ' điểm. Số dư chỉ đổi khi được phê duyệt.');
+    }, 700);
+  });
+})();
+</script>
+</body>
+</html>

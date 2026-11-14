@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .approval-note { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-xs); color: var(--c-text-2); white-space: nowrap; }
+  .approval-note .od-icon { --od-icon-size: var(--icon-sm); }
+  .role-table { table-layout: fixed; min-width: 640px; }
+  .role-table td { white-space: normal; vertical-align: top; }
+  .role-table .c-role { width: 176px; }
+  .role-table .c-n { width: 72px; }
+  .table-scroll { overflow-x: auto; }
+  .brand-grid { display: grid; gap: var(--s-6); }
+  @media (min-width: 900px) { .brand-grid { grid-template-columns: 220px minmax(0, 1fr); } }
+  .logo-box { display: grid; gap: var(--s-3); justify-items: start; }
+  .logo-preview { display: grid; place-items: center; width: 96px; height: 96px; border: var(--hair); border-radius: var(--r-card); background: var(--c-ground); font-size: var(--fs-h1); font-weight: var(--w-medium); color: var(--c-text-2); }
+  .file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-pick input[type="file"]:focus-visible + label { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .accent-row .input { width: 160px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+  .swatch-lg { display: inline-grid; place-items: center; width: var(--ctl-h); height: var(--ctl-h); border-radius: var(--r-ctl); border: var(--hair); color: var(--c-on-primary); font-size: var(--fs-xs); font-weight: var(--w-medium); }
+  .compare { display: grid; gap: var(--s-4); }
+  @media (min-width: 640px) { .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .compare-box { display: grid; gap: var(--s-3); padding: var(--s-4); border: var(--hair); border-radius: var(--r-card); }
+  .compare-head { display: flex; align-items: center; gap: var(--s-3); }
+  .sample-chip { display: inline-flex; align-items: center; height: var(--pill-h); padding: 0 var(--s-3); border-radius: var(--r-ctl); color: var(--c-on-primary); font-size: var(--fs-xs); font-weight: var(--w-medium); }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .switch-list { list-style: none; margin: 0; padding: 0; }
+  .switch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); align-items: center; padding: var(--s-4) 0; border-bottom: var(--hair-rule); }
+  .switch-list li:last-child .switch-row { border-bottom: 0; }
+  .switch-text { display: grid; gap: 2px; }
+  .switch-name { font-weight: var(--w-medium); }
+  .switch { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: var(--ctl-h-sm); padding: 0 var(--s-3) 0 var(--s-1); border: var(--hair); border-radius: var(--r-ctl); background: var(--c-surface); cursor: pointer; font-size: var(--fs-sm); font-weight: var(--w-medium); min-width: 108px; }
+  .switch:hover { border-color: var(--c-border-strong); }
+  .switch:active { background: var(--c-hover); }
+  .switch-track { display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: var(--c-secondary-active); position: relative; transition: background-color var(--dur-fast) var(--ease-out); }
+  .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--c-surface); transition: transform var(--dur-fast) var(--ease-out); }
+  .switch[aria-checked="true"] .switch-track { background: var(--c-primary); }
+  .switch[aria-checked="true"] .switch-track::after { transform: translateX(16px); }
+  .switch:disabled { opacity: 0.5; pointer-events: none; }
+  .tier-table td, .tier-table th { white-space: nowrap; }
+  .tier-table .input-group { width: 200px; margin-left: auto; }
+  .changes { list-style: none; margin: 0; padding: var(--s-1) var(--s-5) var(--s-4); display: grid; gap: var(--s-3); font-size: var(--fs-sm); }
+  .changes li { display: grid; gap: 2px; padding-bottom: var(--s-3); border-bottom: var(--hair-rule); }
+  .changes li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .changes .from { color: var(--c-muted); text-decoration: line-through; text-decoration-color: var(--c-border-strong); }
+  .rail-foot { padding: 0 var(--s-5) var(--s-5); display: grid; gap: var(--s-3); }
+  .rail-foot .btn { width: 100%; }
+</style>
+</head>
+<body data-page="cai-dat" data-user="Nguyễn Minh Khôi" data-role="Trade Marketing, người tạo">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Cài đặt nhãn hàng</h1>
+          <p class="page-sub">Mọi thay đổi ở đây đều cần một người duyệt khác phê duyệt trước khi áp dụng.</p>
+        </div>
+      </div>
+
+      <div class="with-rail">
+        <div class="stack">
+
+          <!-- Roles -->
+          <section class="card" aria-labelledby="s-roles">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s-roles">Vai trò và người dùng</h2>
+                <span class="hint">Mỗi người có một vai trò. Người tạo và người duyệt của cùng một yêu cầu luôn là hai người khác nhau.</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="invite"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Mời người dùng</span></button>
+            </div>
+            <div class="table-scroll">
+              <table class="table role-table">
+                <colgroup><col class="c-role"><col><col class="c-n"><col></colgroup>
+                <thead><tr><th scope="col">Vai trò</th><th scope="col">Được làm</th><th scope="col" class="num">Số người</th><th scope="col">Người dùng</th></tr></thead>
+                <tbody>
+                  <tr><td class="cell-title">Người tạo chiến dịch</td><td>Soạn chiến dịch, chạy mô phỏng, gửi duyệt, đề xuất tăng ngân sách.</td><td class="num count">4</td><td>Lê Thu Trang, Nguyễn Minh Khôi, Trần Hải Yến, Võ Thanh Tùng</td></tr>
+                  <tr><td class="cell-title">Người duyệt</td><td>Phê duyệt hoặc từ chối chiến dịch, tăng ngân sách và thay đổi cài đặt. Không duyệt yêu cầu của chính mình.</td><td class="num count">2</td><td>Phạm Quốc Bảo, Vũ Thị Mai</td></tr>
+                  <tr><td class="cell-title">Tài chính</td><td>Duyệt điều chỉnh điểm, xem đối soát, xuất báo cáo điểm và ngân sách.</td><td class="num count">1</td><td>Hoàng Minh Đức</td></tr>
+                  <tr><td class="cell-title">Hỗ trợ</td><td>Xem sổ điểm, xử lý khiếu nại, tạo yêu cầu điều chỉnh điểm.</td><td class="num count">2</td><td>Đỗ Ngọc Hân, Bùi Gia Huy</td></tr>
+                  <tr><td class="cell-title">Kiểm toán chỉ xem</td><td>Xem mọi màn hình và lịch sử thay đổi, không thao tác được.</td><td class="num count">1</td><td>Lý Quốc Thịnh</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Brand -->
+          <section class="card" aria-labelledby="s-brand">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s-brand">Thương hiệu</h2>
+                <span class="hint">Logo và màu nhấn dùng cho dữ liệu chính trên các màn hình và ứng dụng của điểm bán.</span>
+              </div>
+              <span class="approval-note"><svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>Cần phê duyệt</span>
+            </div>
+            <div class="card-body">
+              <div class="brand-grid">
+                <div class="logo-box">
+                  <span class="field-label" id="logo-label">Logo</span>
+                  <span class="logo-preview" id="logo-preview" aria-label="Logo hiện tại: chữ A">A</span>
+                  <div class="file-pick">
+                    <input type="file" id="logo-file" accept=".png,.svg" aria-labelledby="logo-label" aria-describedby="logo-hint">
+                    <label class="btn btn-secondary btn-sm" for="logo-file"><svg class="od-icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Tải logo mới</span></label>
+                  </div>
+                  <span class="hint" id="logo-hint">PNG hoặc SVG nền trong suốt, tối thiểu 256 × 256.</span>
+                </div>
+
+                <div class="stack-sm">
+                  <div class="od-field field">
+                    <label class="field-label" for="accent">Màu nhấn</label>
+                    <div class="accent-row">
+                      <span class="swatch-lg" id="accent-swatch" aria-hidden="true">Aa</span>
+                      <input class="input" id="accent" value="#B8336A" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="accent-hint accent-err">
+                      <button type="button" class="btn btn-quiet btn-sm" data-try="#B8336A">Dùng #B8336A</button>
+                      <button type="button" class="btn btn-quiet btn-sm" data-try="#F2A7C3">Thử #F2A7C3</button>
+                    </div>
+                    <span class="hint" id="accent-hint">Mã màu dạng #RRGGBB. Kiểm tra tương phản chạy ngay khi nhập.</span>
+                    <span class="error-msg" id="accent-err" hidden></span>
+                  </div>
+                  <div class="compare">
+                    <div class="compare-box" aria-live="polite">
+                      <div class="compare-head"><span class="sample-chip" id="live-chip">Chữ trắng</span><span class="cell-title" id="live-name">Màu đang nhập</span></div>
+                      <ul class="checks" id="live-checks"></ul>
+                    </div>
+                    <div class="compare-box">
+                      <div class="compare-head"><span class="sample-chip" id="bad-chip">Chữ trắng</span><span class="cell-title">Ví dụ màu quá nhạt #F2A7C3</span></div>
+                      <ul class="checks" id="bad-checks"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Features -->
+          <section class="card" aria-labelledby="s-feat">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s-feat">Tính năng</h2>
+                <span class="hint">Bật hoặc tắt các cách điểm bán dùng điểm.</span>
+              </div>
+              <span class="approval-note"><svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>Cần phê duyệt</span>
+            </div>
+            <div class="card-body">
+              <ul class="switch-list" id="switches"></ul>
+            </div>
+          </section>
+
+          <!-- Default rules -->
+          <section class="card" aria-labelledby="s-rules">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="s-rules">Quy tắc mặc định</h2>
+                <span class="hint">Áp dụng cho chiến dịch mới. Chiến dịch đang chạy giữ quy tắc đã duyệt.</span>
+              </div>
+              <span class="approval-note"><svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>Cần phê duyệt</span>
+            </div>
+            <div class="card-body stack">
+              <div class="form-grid cols-2">
+                <div class="od-field field">
+                  <label class="field-label" for="r-expiry">Hết hạn điểm</label>
+                  <span class="input-group"><input id="r-expiry" value="12" inputmode="numeric" data-track="Hết hạn điểm" data-unit="tháng" aria-describedby="r-expiry-hint"><span class="addon">tháng</span></span>
+                  <span class="hint" id="r-expiry-hint">Tính từ ngày cộng điểm. Điểm bán được nhắc trước 30 ngày.</span>
+                </div>
+                <div class="od-field field">
+                  <label class="field-label" for="r-grace">Thời gian ân hạn</label>
+                  <span class="input-group"><input id="r-grace" value="7" inputmode="numeric" data-track="Thời gian ân hạn" data-unit="ngày" aria-describedby="r-grace-hint"><span class="addon">ngày</span></span>
+                  <span class="hint" id="r-grace-hint">Hóa đơn nộp trễ trong số ngày này vẫn được tính điểm.</span>
+                </div>
+              </div>
+              <div>
+                <h3 class="field-label">Bậc hạng</h3>
+                <p class="hint">Xét theo doanh số 3 tháng gần nhất, cập nhật ngày 1 hằng tháng.</p>
+                <div class="table-scroll">
+                  <table class="table tier-table">
+                    <thead><tr><th scope="col">Hạng</th><th scope="col" class="num">Doanh số 3 tháng từ</th><th scope="col" class="num">Điểm bán hiện có</th></tr></thead>
+                    <tbody>
+                      <tr><td class="cell-title">Thành viên</td><td class="num">0 ₫</td><td class="num count">8.106</td></tr>
+                      <tr><td class="cell-title">Bạc</td><td class="num"><span class="input-group"><input value="10.000.000" inputmode="numeric" data-track="Bậc Bạc" data-unit="₫" aria-label="Doanh số tối thiểu hạng Bạc"><span class="addon">₫</span></span></td><td class="num count">2.874</td></tr>
+                      <tr><td class="cell-title">Vàng</td><td class="num"><span class="input-group"><input value="25.000.000" inputmode="numeric" data-track="Bậc Vàng" data-unit="₫" aria-label="Doanh số tối thiểu hạng Vàng"><span class="addon">₫</span></span></td><td class="num count">1.102</td></tr>
+                      <tr><td class="cell-title">Kim cương</td><td class="num"><span class="input-group"><input value="60.000.000" inputmode="numeric" data-track="Bậc Kim cương" data-unit="₫" aria-label="Doanh số tối thiểu hạng Kim cương"><span class="addon">₫</span></span></td><td class="num count">236</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Pending changes rail -->
+        <aside class="rail" aria-label="Thay đổi chờ gửi">
+          <div class="card">
+            <p class="rail-head">Thay đổi chưa gửi duyệt</p>
+            <ul class="changes" id="changes"></ul>
+            <div class="rail-foot">
+              <div class="notice is-quiet">
+                <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                <div class="notice-body"><span>Người duyệt nhận tất cả thay đổi trong một yêu cầu. Bạn không thể tự duyệt thay đổi của mình.</span></div>
+              </div>
+              <button type="button" class="btn btn-primary" id="submit" disabled><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span id="submit-label">Gửi duyệt thay đổi</span></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+  var changes = {};   /* key -> { label, from, to } */
+  var sent = false;
+
+  /* ---------- WCAG contrast ---------- */
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function r1(n) { return (Math.floor(n * 10) / 10).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function checksFor(hex) {
+    var r = ratio(hex, '#FFFFFF');
+    var a = r >= 4.5, b = r >= 3;
+    return {
+      ok: a && b,
+      html:
+        '<li class="status ' + (a ? 'pos-ink' : 'neg-ink') + '">' + icon(a ? 'circle-check' : 'circle-x') + '<span>Chữ trắng trên màu nhấn ' + r1(r) + ':1 ' + (a ? 'đạt' : 'không đạt, cần 4,5:1') + '</span></li>' +
+        '<li class="status ' + (b ? 'pos-ink' : 'neg-ink') + '">' + icon(b ? 'circle-check' : 'circle-x') + '<span>Màu nhấn trên nền trắng ' + (b ? 'đạt 3:1' : r1(r) + ':1, không đạt 3:1') + '</span></li>'
+    };
+  }
+  var ORIGINAL = '#B8336A';
+  function paint(chip, hex) { chip.style.background = hex; }
+  function renderAccent() {
+    var v = $('accent').value.trim().toUpperCase();
+    var valid = /^#[0-9A-F]{6}$/.test(v);
+    var err = $('accent-err');
+    if (!valid) {
+      err.hidden = false;
+      err.innerHTML = icon('circle-alert') + '<span>Nhập mã màu đủ 6 ký tự sau dấu #, ví dụ #B8336A.</span>';
+      $('accent').setAttribute('aria-invalid', 'true');
+      $('live-checks').innerHTML = '<li class="hint">Chưa kiểm tra được vì mã màu chưa đúng.</li>';
+      delete changes.accent;
+      renderChanges();
+      return;
+    }
+    var c = checksFor(v);
+    paint($('accent-swatch'), v);
+    paint($('live-chip'), v);
+    $('live-name').textContent = 'Màu đang nhập ' + v;
+    $('live-checks').innerHTML = c.html;
+    err.hidden = c.ok;
+    err.innerHTML = c.ok ? '' : icon('circle-alert') + '<span>Màu này quá nhạt để làm nền cho chữ trắng. Chọn màu đậm hơn, thay đổi sẽ không được gửi duyệt.</span>';
+    $('accent').setAttribute('aria-invalid', c.ok ? 'false' : 'true');
+    if (v !== ORIGINAL) changes.accent = { label: 'Màu nhấn', from: ORIGINAL, to: v, blocked: !c.ok };
+    else delete changes.accent;
+    renderChanges();
+  }
+  paint($('bad-chip'), '#F2A7C3');
+  $('bad-checks').innerHTML = checksFor('#F2A7C3').html;
+  $('accent').addEventListener('input', renderAccent);
+  document.querySelectorAll('[data-try]').forEach(function (b) {
+    b.addEventListener('click', function () { $('accent').value = b.dataset.try; renderAccent(); $('accent').focus(); });
+  });
+
+  /* ---------- Logo ---------- */
+  $('logo-file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    changes.logo = { label: 'Logo', from: 'Logo hiện tại', to: f.name };
+    renderChanges();
+  });
+
+  /* ---------- Switches ---------- */
+  var FEATURES = [
+    ['voucher', 'Đổi voucher', 'Phiếu mua hàng điện tử qua UrBox và Got It.', true],
+    ['gift', 'Quà hiện vật', 'NPP giao quà tận điểm bán, cập nhật trạng thái ở cổng NPP.', true],
+    ['other', 'Ưu đãi khác', 'Chiết khấu đơn hàng kế tiếp hoặc quà tặng kèm.', false],
+    ['order', 'Đặt hàng qua nhân viên', 'Nhân viên bán hàng đặt hàng hộ điểm bán và trừ điểm.', false]
+  ];
+  $('switches').innerHTML = FEATURES.map(function (f) {
+    return '<li><div class="switch-row"><span class="switch-text"><span class="switch-name" id="sw-' + f[0] + '-l">' + f[1] + '</span><span class="hint">' + f[2] + '</span></span>' +
+      '<button type="button" class="switch" role="switch" aria-checked="' + f[3] + '" aria-labelledby="sw-' + f[0] + '-l" data-key="' + f[0] + '" data-label="' + f[1] + '" data-orig="' + f[3] + '"><span class="switch-track" aria-hidden="true"></span><span class="sw-text">' + (f[3] ? 'Đang bật' : 'Đang tắt') + '</span></button></div></li>';
+  }).join('');
+  $('switches').addEventListener('click', function (e) {
+    var b = e.target.closest('[role=switch]'); if (!b || sent) return;
+    var on = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.querySelector('.sw-text').textContent = on ? 'Đang bật' : 'Đang tắt';
+    var orig = b.dataset.orig === 'true';
+    if (on !== orig) changes['sw-' + b.dataset.key] = { label: b.dataset.label, from: orig ? 'Bật' : 'Tắt', to: on ? 'Bật' : 'Tắt' };
+    else delete changes['sw-' + b.dataset.key];
+    renderChanges();
+  });
+
+  /* ---------- Rule inputs ---------- */
+  document.querySelectorAll('[data-track]').forEach(function (inp, i) {
+    var orig = inp.value;
+    inp.addEventListener('input', function () {
+      var n = parseInt(inp.value.replace(/[^\d]/g, ''), 10);
+      var now = isNaN(n) ? '' : fmt(n);
+      if (now && now !== orig) changes['r' + i] = { label: inp.dataset.track, from: orig + ' ' + inp.dataset.unit, to: now + ' ' + inp.dataset.unit };
+      else delete changes['r' + i];
+      renderChanges();
+    });
+    inp.addEventListener('blur', function () { var n = parseInt(inp.value.replace(/[^\d]/g, ''), 10); inp.value = isNaN(n) ? orig : fmt(n); });
+  });
+
+  $('invite').addEventListener('click', function () {
+    App.toast('Lời mời người dùng mới cũng cần người duyệt phê duyệt. Biểu mẫu mời chưa có trong bản mẫu này.', 'info');
+  });
+
+  /* ---------- Pending changes ---------- */
+  function renderChanges() {
+    var keys = Object.keys(changes);
+    $('changes').innerHTML = keys.length
+      ? keys.map(function (k) {
+          var c = changes[k];
+          return '<li><span class="cell-title">' + esc(c.label) + '</span><span><span class="from">' + esc(c.from) + '</span> → ' + esc(c.to) + '</span>' +
+            (c.blocked ? '<span class="status neg-ink">' + icon('circle-x') + '<span>Không đạt tương phản</span></span>' : sent ? '<span class="status warn-ink">' + icon('hourglass') + '<span>Chờ duyệt</span></span>' : '') + '</li>';
+        }).join('')
+      : '<li class="hint">Chưa có thay đổi. Sửa một mục bên trái, thay đổi sẽ hiện ở đây.</li>';
+    var blocked = keys.some(function (k) { return changes[k].blocked; });
+    $('submit').disabled = sent || !keys.length || blocked;
+    $('submit-label').textContent = sent ? 'Đã gửi duyệt' : keys.length ? 'Gửi duyệt ' + keys.length + ' thay đổi' : 'Gửi duyệt thay đổi';
+  }
+  $('submit').addEventListener('click', function () {
+    var btn = this;
+    App.busy(btn, true, 'Đang gửi');
+    setTimeout(function () {
+      App.busy(btn, false);
+      sent = true;
+      document.querySelectorAll('main input, main [role=switch], [data-try]').forEach(function (el) { el.disabled = true; });
+      renderChanges();
+      App.toast('Đã gửi YC-1149 gồm ' + Object.keys(changes).length + ' thay đổi. Phạm Quốc Bảo hoặc Vũ Thị Mai sẽ duyệt.');
+    }, 800);
+  });
+
+  renderAccent();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lỗi kết nối | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    /* Offline banner: full hairline border, icon plus text, no one-sided bar */
+    .offline { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border: var(--border-hairline) solid var(--color-border-strong); border-radius: var(--radius-card); background: var(--color-surface); }
+    .offline > .od-icon { --od-icon-size: 22px; margin-top: var(--space-2); color: var(--color-warning); }
+    .offline-text { display: grid; gap: 2px; padding-top: var(--space-2); }
+    .offline-text > * { display: block; }
+    .offline-msg { font-size: var(--text-caption); font-weight: var(--weight-semibold); line-height: var(--leading-body); }
+    .offline-retry-note { font-size: var(--text-caption); color: var(--color-muted); min-height: 0; }
+    .retry { flex: none; font-size: var(--text-caption); }
+    .retry .od-icon { --od-icon-size: 18px; }
+    .retry[aria-busy="true"] { pointer-events: none; }
+    .retry[aria-busy="true"] .od-icon { animation: spin 800ms linear infinite; }
+
+    .hero { display: grid; gap: var(--space-1); margin: var(--space-6) 0 var(--space-6); }
+    .greet { font-size: var(--text-body); }
+    .balance { display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; font-weight: var(--weight-semibold); line-height: 1.2; }
+    .balance-num { font-size: var(--text-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .balance-unit { font-size: var(--text-title); }
+    .campaign { display: grid; gap: var(--space-3); }
+    .campaign-name { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); }
+    .campaign-goal { font-weight: var(--weight-medium); }
+    .redeem { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+    .earn-row { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); font-size: var(--text-caption); }
+    .earn-action { display: block; font-weight: var(--weight-medium); }
+    .earn-reward { display: block; color: var(--color-muted); }
+
+    /* Wallet offline */
+    .lead { margin-top: var(--space-4); }
+    .group { margin-top: var(--space-6); }
+    .group-head { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); margin-bottom: var(--space-2); }
+    .wv-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); min-height: 72px; }
+    .wv-title { display: block; font-weight: var(--weight-semibold); }
+    .wv-sub { display: flex; }
+    .wv-body { padding: var(--space-4); border-top: var(--border-hairline) solid var(--color-border); }
+    .qr-wrap { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+    .qr { display: block; width: 176px; height: 176px; }
+    .qr path { fill: var(--color-text); }
+    .code-row { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-4); }
+    .code-row > .od-field { justify-self: stretch; }
+    .code-text { display: block; max-width: 100%; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .copied { display: flex; min-height: 21px; font-size: var(--text-caption); margin-top: var(--space-2); }
+    .used-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); min-height: 72px; }
+    .used-code { display: block; font-size: var(--text-caption); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .pending-note { margin-top: var(--space-4); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  </svg>
+  <div class="board">
+
+    <!-- ===== (a) Trang chủ, không có kết nối ===== -->
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 12a: Trang chủ, không có kết nối<small>Hiện số dư lần cuối, Đổi quà tạm khóa kèm lý do</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="chip-btn" href="02-chon-nhan-hang.html" aria-label="Đổi nhãn hàng, đang chọn Nhãn hàng A">
+                  <span class="tile tile-sm tile-a" aria-hidden="true">A</span>
+                  <span>Nhãn hàng A</span>
+                  <svg class="od-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </a>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="offline" role="status" data-offline>
+                  <svg class="od-icon" aria-hidden="true"><use href="#i-wifi-off"/></svg>
+                  <span class="offline-text od-fill">
+                    <span class="offline-msg">Dữ liệu lúc 06:00, 14/11. Không có kết nối.</span>
+                    <span class="offline-retry-note" data-retry-note hidden></span>
+                  </span>
+                  <button class="link retry" type="button" data-retry><svg class="od-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Thử lại</span></button>
+                </div>
+
+                <section class="hero" aria-labelledby="bal-off">
+                  <p class="greet" id="bal-off">Nhà thuốc An Khang, số dư lần cuối</p>
+                  <p class="balance"><span class="balance-num">5.240</span><span class="balance-unit">điểm</span></p>
+                  <p class="stamp">Số dư lúc 06:00, 14/11, có thể đã thay đổi</p>
+                </section>
+
+                <section class="card card-pad campaign" aria-labelledby="camp-off">
+                  <p class="campaign-name" id="camp-off">Thưởng doanh số tháng 11</p>
+                  <p class="campaign-goal">Còn <span class="od-nowrap num">250.000 ₫</span> doanh số để nhận thêm <span class="od-nowrap num">1.000 điểm</span></p>
+                  <div class="progress" role="progressbar" aria-label="Tiến độ doanh số tháng 11" aria-valuemin="0" aria-valuemax="100" aria-valuenow="95" aria-valuetext="Đã đạt 4.750.000 ₫ trên 5.000.000 ₫, dữ liệu lúc 06:00">
+                    <div class="progress-fill" style="width:95%"></div>
+                  </div>
+                  <p class="caption num">Đã đạt 4.750.000 ₫ / 5.000.000 ₫, dữ liệu lúc 06:00, 14/11</p>
+                </section>
+
+                <div class="redeem">
+                  <button class="btn btn-primary btn-block" type="button" disabled aria-describedby="redeem-why">Đổi quà</button>
+                  <p class="status status-muted" id="redeem-why"><svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Tạm khóa khi không có kết nối: đổi quà cần giữ điểm và xác nhận mã PIN trực tuyến. Mã quà đã có vẫn xem được trong Ví quà.</span></p>
+                </div>
+
+                <section class="section" aria-labelledby="earn-off">
+                  <h2 class="section-title" id="earn-off">Cách tích điểm</h2>
+                  <ul class="card divided">
+                    <li class="earn-row"><span class="earn-action">Mua 3 thùng SKU A</span><span class="earn-reward">Thưởng 300 điểm</span></li>
+                    <li class="earn-row"><span class="earn-action">Mỗi 10.000 ₫ trên hóa đơn nhà phân phối</span><span class="earn-reward">Thưởng 1 điểm</span></li>
+                    <li class="earn-row"><span class="earn-action">Đạt 5.000.000 ₫ doanh số trong tháng</span><span class="earn-reward">Thưởng 1.000 điểm</span></li>
+                  </ul>
+                </section>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">07:15</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2"/><path d="M5.5 10.5v-4.5m4 4.5v-7m4 7v-9" opacity=".3"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0" opacity=".3"/><path d="M2.5 1l11 10"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+    <!-- ===== (b) Ví quà, không có kết nối ===== -->
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 12b: Ví quà, không có kết nối<small>Mã đã phát hành đọc từ bộ nhớ máy, vẫn sao chép được</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content role="region" aria-label="Ví quà, không có kết nối">
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <h1 class="topbar-title">Ví quà</h1>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="offline" role="status" data-offline>
+                  <svg class="od-icon" aria-hidden="true"><use href="#i-wifi-off"/></svg>
+                  <span class="offline-text od-fill">
+                    <span class="offline-msg">Dữ liệu lúc 06:00, 14/11. Không có kết nối.</span>
+                    <span class="offline-retry-note" data-retry-note hidden></span>
+                  </span>
+                  <button class="link retry" type="button" data-retry><svg class="od-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Thử lại</span></button>
+                </div>
+
+                <p class="status status-muted lead"><svg class="od-icon" aria-hidden="true"><use href="#i-smartphone"/></svg><span>Mã đã phát hành được lưu trên máy này. Bạn vẫn xem, sao chép và đưa mã cho thu ngân khi không có mạng.</span></p>
+
+                <div data-wallet-offline></div>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">07:15</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2"/><path d="M5.5 10.5v-4.5m4 4.5v-7m4 7v-9" opacity=".3"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0" opacity=".3"/><path d="M2.5 1l11 10"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var esc = OD.escapeHtml;
+
+    /* Retry: stays offline in this state, and says so with the time of the attempt */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-offline]"), function (banner) {
+      var btn = banner.querySelector("[data-retry]");
+      var note = banner.querySelector("[data-retry-note]");
+      var label = btn.querySelector("span");
+      btn.addEventListener("click", function () {
+        btn.setAttribute("aria-busy", "true");
+        label.textContent = "Đang thử";
+        window.setTimeout(function () {
+          btn.removeAttribute("aria-busy");
+          label.textContent = "Thử lại";
+          var d = new Date();
+          var hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+          note.textContent = "Vẫn chưa kết nối được, đã thử lúc " + hh + ":" + mm + ". Kiểm tra Wi-Fi hoặc dữ liệu di động.";
+          note.hidden = false;
+        }, 1200);
+      });
+    });
+
+    /* Wallet read from local storage: seeded once, then rendered from the stored copy */
+    var KEY = "loyalty.wallet.cache";
+    var seed = {
+      savedAt: "06:00, 14/11",
+      ready: [{ id: "v1", brand: "C", name: "Voucher Co.opmart", value: "200.000 ₫", code: "UBX-7Q4K-2M9P", expires: "31/12/2026", redeemedAt: "15:32, 13/11/2026", points: 2000 }],
+      used: [{ id: "v3", brand: "B", name: "Voucher Bách hóa Xanh", value: "100.000 ₫", code: "BHX-3K8D-6TQ2", usedAt: "02/11/2026" }]
+    };
+    var data;
+    try { data = JSON.parse(OD.store.get(KEY) || "null"); } catch (e) { data = null; }
+    if (!data || !data.ready) { data = seed; OD.store.set(KEY, JSON.stringify(seed)); }
+
+    var host = document.querySelector("[data-wallet-offline]");
+    var html = '<section class="group" aria-labelledby="g-ready-off"><h2 class="group-head" id="g-ready-off">Dùng được (' + data.ready.length + ")</h2>";
+    data.ready.forEach(function (v) {
+      html += '<div class="card">' +
+        '<div class="wv-head"><span class="tile" aria-hidden="true">' + esc(v.brand) + "</span>" +
+        '<span class="od-field od-fill"><span class="wv-title">' + esc(v.name) + ' <span class="num od-nowrap">' + esc(v.value) + "</span></span>" +
+        '<span class="wv-sub status status-positive">' + OD.icon("check-circle") + "<span>Còn hiệu lực đến " + esc(v.expires) + "</span></span></span></div>" +
+        '<div class="wv-body">' +
+          '<div class="qr-wrap"><svg class="qr" viewBox="0 0 29 29" role="img" aria-label="Mã QR của voucher ' + esc(v.code) + '" shape-rendering="crispEdges" data-qr="' + esc(v.code) + '"></svg>' +
+          '<span class="caption">Đưa mã này cho nhân viên thu ngân quét</span></div>' +
+          '<div class="code-row"><span class="od-field"><span class="caption">Mã voucher</span><span class="code-text">' + esc(v.code) + "</span></span>" +
+          '<button class="btn btn-secondary" type="button" data-copy="' + esc(v.code) + '" aria-describedby="copied-' + esc(v.id) + '">' + OD.icon("copy") + "<span>Sao chép</span></button></div>" +
+          '<p class="copied status status-positive" aria-live="polite" id="copied-' + esc(v.id) + '"></p>' +
+          '<dl class="kv" style="margin-top:var(--space-2)"><div><dt>Hạn dùng</dt><dd class="num">' + esc(v.expires) + "</dd></div>" +
+          "<div><dt>Đổi lúc</dt><dd class=\"num\">" + esc(v.redeemedAt) + " (" + OD.formatNumber(v.points) + " điểm)</dd></div></dl>" +
+        "</div></div>";
+    });
+    html += "</section>";
+    html += '<p class="status status-warning pending-note">' + OD.icon("clock") + "<span>Yêu cầu đang chờ mã sẽ cập nhật khi có kết nối trở lại.</span></p>";
+    html += '<section class="group" aria-labelledby="g-used-off"><h2 class="group-head" id="g-used-off">Đã dùng (' + data.used.length + ')</h2><ul class="card divided">';
+    data.used.forEach(function (v) {
+      html += '<li class="used-row"><span class="tile" aria-hidden="true">' + esc(v.brand) + "</span>" +
+        '<span class="od-field od-fill"><span class="wv-title">' + esc(v.name) + ' <span class="num od-nowrap">' + esc(v.value) + "</span></span>" +
+        '<span class="wv-sub status status-muted">' + OD.icon("check") + "<span>Đã dùng ngày " + esc(v.usedAt) + "</span></span>" +
+        '<span class="used-code">' + esc(v.code) + "</span></span></li>";
+    });
+    html += "</ul></section>";
+    host.innerHTML = html;
+
+    /* Copy works offline: clipboard is local */
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-copy]");
+      if (!b) return;
+      var text = b.getAttribute("data-copy");
+      var out = document.getElementById(b.getAttribute("aria-describedby"));
+      function done(ok) {
+        out.innerHTML = ok
+          ? OD.icon("check") + "<span>Đã sao chép mã " + esc(text) + "</span>"
+          : "<span>Chưa sao chép được. Hãy nhấn giữ vào mã để chọn và sao chép.</span>";
+        out.className = "copied status " + (ok ? "status-positive" : "status-muted");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+
+    /* QR placeholder: deterministic grid with three finder squares (not a scannable code) */
+    Array.prototype.forEach.call(host.querySelectorAll("[data-qr]"), function (svg) {
+      var s = 0;
+      String(svg.getAttribute("data-qr")).split("").forEach(function (c) { s = (s * 31 + c.charCodeAt(0)) >>> 0; });
+      function rnd() { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }
+      var N = 25, Q = 2, d = "";
+      function inFinder(x, y) { return (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8); }
+      function finderDark(x, y) {
+        var fx = x >= N - 8 ? x - (N - 7) : x, fy = y >= N - 8 ? y - (N - 7) : y;
+        if (fx < 0 || fy < 0 || fx > 6 || fy > 6) return false;
+        if (fx === 0 || fy === 0 || fx === 6 || fy === 6) return true;
+        return fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4;
+      }
+      for (var y = 0; y < N; y++) {
+        for (var x = 0; x < N; x++) {
+          var dark = inFinder(x, y) ? finderDark(x, y) : (y === 6 || x === 6) ? (x + y) % 2 === 0 : rnd() > 0.52;
+          if (dark) d += "M" + (x + Q) + " " + (y + Q) + "h1v1h-1z";
+        }
+      }
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      svg.appendChild(path);
+    });
+  })();
+  </script>
+</body>
+</html>

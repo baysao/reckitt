@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đăng nhập | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .login-brand { font-weight: var(--weight-semibold); }
+    .login-intro { display: grid; gap: var(--space-2); margin: var(--space-6) 0 var(--space-8); }
+    .login-title { font-size: var(--text-heading); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .login-lead { color: var(--color-muted); }
+    .login-step { display: grid; gap: var(--space-6); }
+    .sent-to { display: grid; gap: var(--space-1); }
+    .sent-to-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+    .code-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+    .code-box {
+      width: 100%;
+      min-height: 56px;
+      text-align: center;
+      font-size: var(--text-title);
+      font-weight: var(--weight-semibold);
+      padding: 0;
+    }
+    .resend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--size-target); font-size: var(--text-caption); color: var(--color-muted); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <div class="board">
+
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 1: Đăng nhập<small>Bước 1: nhập số điện thoại</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-login data-start="phone">
+              <header class="topbar">
+                <span class="login-brand">Tích điểm cửa hàng</span>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="login-intro">
+                  <h1 class="login-title" data-title>Đăng nhập</h1>
+                  <p class="login-lead">Dùng số điện thoại cửa hàng đã đăng ký với nhà phân phối. Chúng tôi sẽ gửi mã xác nhận qua tin nhắn.</p>
+                </div>
+
+                <section class="login-step" data-step="phone" aria-label="Nhập số điện thoại">
+                  <div class="field">
+                    <label class="field-label" for="phone-1">Số điện thoại cửa hàng</label>
+                    <input class="input" id="phone-1" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="0901 234 567" aria-describedby="phone-1-help" data-phone-input />
+                    <p class="field-help" id="phone-1-help">Gồm 10 chữ số, bắt đầu bằng số 0.</p>
+                    <p class="field-error" id="phone-1-error" data-phone-error hidden></p>
+                  </div>
+                  <button class="btn btn-primary btn-block" type="button" data-send>Gửi mã</button>
+                </section>
+
+                <section class="login-step" data-step="code" aria-labelledby="code-1-title" hidden>
+                  <div class="sent-to">
+                    <h2 class="section-title" id="code-1-title" style="margin:0">Nhập mã xác nhận</h2>
+                    <div class="sent-to-line">
+                      <span class="caption">Mã 6 số đã gửi tới <strong class="num" data-sent-number>0901 234 567</strong></span>
+                      <button class="link" type="button" data-change-number>Đổi số</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="field-label" id="code-1-label">Mã xác nhận</span>
+                    <div class="code-grid" role="group" aria-labelledby="code-1-label" data-code-grid></div>
+                    <p class="field-error" id="code-1-error" data-code-error hidden></p>
+                    <div class="resend" aria-live="polite" data-resend></div>
+                  </div>
+                  <button class="btn btn-primary btn-block" type="button" data-verify disabled>Xác nhận</button>
+                </section>
+              </div>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">05:58</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 1: Đăng nhập<small>Bước 2: nhập mã 6 số (phần thứ hai của màn hình)</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content role="region" aria-label="Trạng thái nhập mã xác nhận">
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-login data-start="code">
+              <header class="topbar">
+                <span class="login-brand">Tích điểm cửa hàng</span>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="login-intro">
+                  <h2 class="login-title" data-title>Đăng nhập</h2>
+                  <p class="login-lead">Dùng số điện thoại cửa hàng đã đăng ký với nhà phân phối. Chúng tôi sẽ gửi mã xác nhận qua tin nhắn.</p>
+                </div>
+
+                <section class="login-step" data-step="phone" aria-label="Nhập số điện thoại" hidden>
+                  <div class="field">
+                    <label class="field-label" for="phone-2">Số điện thoại cửa hàng</label>
+                    <input class="input" id="phone-2" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="0901 234 567" value="0901 234 567" aria-describedby="phone-2-help" data-phone-input />
+                    <p class="field-help" id="phone-2-help">Gồm 10 chữ số, bắt đầu bằng số 0.</p>
+                    <p class="field-error" id="phone-2-error" data-phone-error hidden></p>
+                  </div>
+                  <button class="btn btn-primary btn-block" type="button" data-send>Gửi mã</button>
+                </section>
+
+                <section class="login-step" data-step="code" aria-labelledby="code-2-title">
+                  <div class="sent-to">
+                    <h3 class="section-title" id="code-2-title" style="margin:0">Nhập mã xác nhận</h3>
+                    <div class="sent-to-line">
+                      <span class="caption">Mã 6 số đã gửi tới <strong class="num" data-sent-number>0901 234 567</strong></span>
+                      <button class="link" type="button" data-change-number>Đổi số</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="field-label" id="code-2-label">Mã xác nhận</span>
+                    <div class="code-grid" role="group" aria-labelledby="code-2-label" data-code-grid data-prefill="4827"></div>
+                    <p class="field-error" id="code-2-error" data-code-error hidden></p>
+                    <div class="resend" aria-live="polite" data-resend></div>
+                  </div>
+                  <button class="btn btn-primary btn-block" type="button" data-verify disabled>Xác nhận</button>
+                </section>
+              </div>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">05:59</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var NEXT = "02-chon-nhan-hang.html";
+
+    function digits(s) { return String(s || "").replace(/\D/g, ""); }
+    function pretty(d) { return d.length === 10 ? d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7) : d; }
+
+    function initLogin(root) {
+      var stepPhone = root.querySelector('[data-step="phone"]');
+      var stepCode = root.querySelector('[data-step="code"]');
+      var input = root.querySelector("[data-phone-input]");
+      var phoneError = root.querySelector("[data-phone-error]");
+      var sendBtn = root.querySelector("[data-send]");
+      var sentNumber = root.querySelector("[data-sent-number]");
+      var grid = root.querySelector("[data-code-grid]");
+      var codeError = root.querySelector("[data-code-error]");
+      var resend = root.querySelector("[data-resend]");
+      var verifyBtn = root.querySelector("[data-verify]");
+      var changeBtn = root.querySelector("[data-change-number]");
+      var timer = null;
+      var codeLabelId = grid.getAttribute("aria-labelledby");
+
+      /* ----- phone step ----- */
+      function phoneMessage(value) {
+        var d = digits(value);
+        if (!d.length) return "Nhập số điện thoại cửa hàng để nhận mã.";
+        if (d.charAt(0) !== "0") return "Số điện thoại cần bắt đầu bằng số 0, ví dụ 0901 234 567.";
+        if (d.length !== 10) return "Số điện thoại cần đủ 10 chữ số. Bạn đã nhập " + d.length + " chữ số.";
+        return "";
+      }
+      function showPhoneError(msg) {
+        if (msg) {
+          phoneError.innerHTML = OD.icon("alert") + "<span>" + OD.escapeHtml(msg) + "</span>";
+          phoneError.hidden = false;
+          input.setAttribute("aria-invalid", "true");
+          input.setAttribute("aria-describedby", phoneError.id + " " + input.id + "-help");
+        } else {
+          phoneError.hidden = true;
+          phoneError.textContent = "";
+          input.removeAttribute("aria-invalid");
+          input.setAttribute("aria-describedby", input.id + "-help");
+        }
+      }
+      input.addEventListener("blur", function () {
+        if (!input.value) return;
+        var msg = phoneMessage(input.value);
+        showPhoneError(msg);
+        if (!msg) input.value = pretty(digits(input.value));
+      });
+      input.addEventListener("input", function () {
+        if (input.getAttribute("aria-invalid") === "true" && !phoneMessage(input.value)) showPhoneError("");
+      });
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+      sendBtn.addEventListener("click", send);
+
+      function send() {
+        var msg = phoneMessage(input.value);
+        showPhoneError(msg);
+        if (msg) { input.focus(); return; }
+        var d = digits(input.value);
+        input.value = pretty(d);
+        sendBtn.setAttribute("aria-busy", "true");
+        sendBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang gửi mã</span>';
+        window.setTimeout(function () {
+          sendBtn.removeAttribute("aria-busy");
+          sendBtn.textContent = "Gửi mã";
+          sentNumber.textContent = pretty(d);
+          goCode(true);
+        }, 700);
+      }
+
+      /* ----- code step ----- */
+      var boxes = [];
+      for (var i = 0; i < 6; i++) {
+        var b = document.createElement("input");
+        b.className = "input code-box num";
+        b.type = "text";
+        b.inputMode = "numeric";
+        b.maxLength = 1;
+        b.setAttribute("pattern", "[0-9]*");
+        b.setAttribute("aria-label", "Chữ số thứ " + (i + 1) + " trên 6");
+        if (i === 0) b.setAttribute("autocomplete", "one-time-code");
+        b.dataset.index = String(i);
+        grid.appendChild(b);
+        boxes.push(b);
+      }
+      var prefill = grid.getAttribute("data-prefill") || "";
+      prefill.split("").forEach(function (c, idx) { if (boxes[idx]) boxes[idx].value = c; });
+
+      function code() { return boxes.map(function (b) { return b.value; }).join(""); }
+      function refresh() {
+        var full = /^\d{6}$/.test(code());
+        verifyBtn.disabled = !full;
+      }
+      function clearCodeError() {
+        codeError.hidden = true;
+        codeError.textContent = "";
+        boxes.forEach(function (b) { b.removeAttribute("aria-invalid"); });
+        grid.setAttribute("aria-labelledby", codeLabelId);
+      }
+      function fillFrom(start, text) {
+        var d = digits(text).slice(0, 6 - start).split("");
+        d.forEach(function (c, k) { boxes[start + k].value = c; });
+        var next = Math.min(start + d.length, 5);
+        boxes[next].focus();
+        refresh();
+      }
+      grid.addEventListener("input", function (e) {
+        var b = e.target.closest(".code-box");
+        if (!b) return;
+        var idx = Number(b.dataset.index);
+        var v = digits(b.value);
+        if (v.length > 1) { b.value = ""; fillFrom(idx, v); return; }
+        b.value = v;
+        if (codeError.hidden === false) clearCodeError();
+        if (v && idx < 5) boxes[idx + 1].focus();
+        refresh();
+        if (/^\d{6}$/.test(code())) verifyBtn.focus();
+      });
+      grid.addEventListener("keydown", function (e) {
+        var b = e.target.closest(".code-box");
+        if (!b) return;
+        var idx = Number(b.dataset.index);
+        if (e.key === "Backspace" && !b.value && idx > 0) { e.preventDefault(); boxes[idx - 1].value = ""; boxes[idx - 1].focus(); refresh(); }
+        else if (e.key === "ArrowLeft" && idx > 0) { e.preventDefault(); boxes[idx - 1].focus(); }
+        else if (e.key === "ArrowRight" && idx < 5) { e.preventDefault(); boxes[idx + 1].focus(); }
+        else if (e.key === "Enter") { e.preventDefault(); verify(); }
+      });
+      grid.addEventListener("paste", function (e) {
+        var b = e.target.closest(".code-box");
+        if (!b) return;
+        e.preventDefault();
+        var text = (e.clipboardData || window.clipboardData).getData("text");
+        fillFrom(Number(b.dataset.index), text);
+      });
+      grid.addEventListener("focusin", function (e) { if (e.target.select) e.target.select(); });
+
+      function startTimer() {
+        var left = 45;
+        window.clearInterval(timer);
+        function paint() {
+          if (left > 0) {
+            resend.innerHTML = OD.icon("clock") + '<span>Gửi lại mã sau <span class="num">00:' + (left < 10 ? "0" : "") + left + "</span></span>";
+          } else {
+            window.clearInterval(timer);
+            resend.innerHTML = '<span>Chưa nhận được mã?</span>';
+            var again = document.createElement("button");
+            again.type = "button";
+            again.className = "link";
+            again.textContent = "Gửi lại mã";
+            again.addEventListener("click", function () {
+              boxes.forEach(function (bx) { bx.value = ""; });
+              clearCodeError();
+              refresh();
+              startTimer();
+              boxes[0].focus();
+            });
+            resend.appendChild(again);
+          }
+        }
+        paint();
+        timer = window.setInterval(function () { left -= 1; paint(); }, 1000);
+      }
+
+      function verify() {
+        if (!/^\d{6}$/.test(code())) return;
+        verifyBtn.setAttribute("aria-busy", "true");
+        verifyBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang kiểm tra</span>';
+        window.setTimeout(function () {
+          verifyBtn.removeAttribute("aria-busy");
+          verifyBtn.textContent = "Xác nhận";
+          if (code() === "000000") {
+            codeError.innerHTML = OD.icon("alert") + "<span>Mã chưa đúng. Kiểm tra tin nhắn mới nhất hoặc bấm Gửi lại mã khi hết thời gian chờ.</span>";
+            codeError.hidden = false;
+            boxes.forEach(function (bx) { bx.setAttribute("aria-invalid", "true"); });
+            grid.setAttribute("aria-labelledby", codeLabelId + " " + codeError.id);
+            boxes[0].focus();
+            return;
+          }
+          window.location.href = NEXT;
+        }, 700);
+      }
+      verifyBtn.addEventListener("click", verify);
+
+      function goCode(focus) {
+        stepPhone.hidden = true;
+        stepCode.hidden = false;
+        startTimer();
+        refresh();
+        if (focus) {
+          var firstEmpty = boxes.filter(function (b) { return !b.value; })[0] || boxes[5];
+          firstEmpty.focus();
+        }
+      }
+      changeBtn.addEventListener("click", function () {
+        window.clearInterval(timer);
+        boxes.forEach(function (b) { b.value = ""; });
+        clearCodeError();
+        stepCode.hidden = true;
+        stepPhone.hidden = false;
+        input.focus();
+      });
+
+      if (root.getAttribute("data-start") === "code") goCode(false);
+      refresh();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-login]"), function (root) {
+      try { initLogin(root); } catch (err) { if (window.console) console.error(err); }
+    });
+  })();
+  </script>
+</body>
+</html>

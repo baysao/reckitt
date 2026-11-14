@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ thống Loyalty · Nhãn hàng A · Danh sách màn hình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .index { max-width: 760px; margin: 0 auto; padding: var(--s-12) var(--s-4) var(--s-16); }
+  .index-head { display: grid; gap: var(--s-2); margin-bottom: var(--s-8); }
+  .index-head h1 { font-size: var(--fs-lead); font-weight: var(--w-medium); }
+  .screens { list-style: none; margin: 0; padding: 0; }
+  .screen { display: grid; grid-template-columns: var(--s-8) minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-4) var(--s-5); border-bottom: var(--hair-rule); }
+  .screens li:last-child .screen { border-bottom: 0; }
+  .screen-n { font-size: var(--fs-sm); color: var(--c-muted); padding-top: 2px; }
+  .screen-text { display: grid; gap: 2px; }
+  .screen-name { font-weight: var(--w-medium); color: var(--c-text); text-decoration: none; }
+  .screen-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .screen-desc { font-size: var(--fs-sm); color: var(--c-muted); }
+  .variant { font-size: var(--fs-sm); }
+</style>
+</head>
+<body>
+<main class="index" id="main">
+  <div class="index-head">
+    <h1>Hệ thống Loyalty</h1>
+    <p class="page-sub">Trang quản trị cho Nhãn hàng A. 11 màn hình máy tính 1440 × 900 và bản điện thoại, dùng chung một giao diện.</p>
+  </div>
+  <div class="card">
+    <ul class="screens">
+      <li><div class="screen"><span class="screen-n">01</span><span class="screen-text"><a class="screen-name" href="01-tong-quan.html">Tổng quan</a><span class="screen-desc">Điểm đang lưu hành, chỉ số tháng, biểu đồ 30 ngày và việc cần xử lý.</span></span><a class="variant link" href="01-tong-quan.html#ngay-dau">Ngày đầu, chưa có lô</a></div></li>
+      <li><div class="screen"><span class="screen-n">02</span><span class="screen-text"><a class="screen-name" href="02-chien-dich.html">Chiến dịch</a><span class="screen-desc">Danh sách chiến dịch, trạng thái, ngân sách đã dùng và bộ lọc.</span></span><a class="variant link" href="02-chien-dich.html#trong">Nhãn hàng mới, chưa có chiến dịch</a></div></li>
+      <li><div class="screen"><span class="screen-n">03</span><span class="screen-text"><a class="screen-name" href="03-soan-chien-dich.html">Soạn chiến dịch</a><span class="screen-desc">Quy tắc thưởng, phạm vi, ngân sách, mô phỏng và gửi duyệt.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">04</span><span class="screen-text"><a class="screen-name" href="04-phe-duyet.html">Phê duyệt</a><span class="screen-desc">Hàng đợi yêu cầu, thay đổi, kết quả mô phỏng, phê duyệt hoặc từ chối.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">05</span><span class="screen-text"><a class="screen-name" href="05-hoa-don-npp.html">Hóa đơn NPP</a><span class="screen-desc">File hằng đêm theo NPP, tiến trình xử lý, dòng chưa ánh xạ và xung đột.</span></span><a class="variant link" href="05-hoa-don-npp.html#chua-anh-xa">Mở hàng chưa ánh xạ</a></div></li>
+      <li><div class="screen"><span class="screen-n">06</span><span class="screen-text"><a class="screen-name" href="06-so-diem.html">Sổ điểm điểm bán</a><span class="screen-desc">Bút toán của Nhà thuốc Hồng Phúc, cách tính từng dòng, điều chỉnh điểm.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">07</span><span class="screen-text"><a class="screen-name" href="07-doi-soat.html">Đối soát</a><span class="screen-desc">4 kiểm tra hằng ngày, một kiểm tra không đạt kèm chi tiết chênh lệch.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">08</span><span class="screen-text"><a class="screen-name" href="08-doi-qua.html">Đổi quà</a><span class="screen-desc">Phiếu UrBox và Got It, hàng đang xử lý quá 15 phút, sao kê đối tác hôm nay.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">09</span><span class="screen-text"><a class="screen-name" href="09-ho-tro.html">Hỗ trợ</a><span class="screen-desc">Khiếu nại của điểm bán, bút toán bị khiếu nại, yêu cầu điều chỉnh gửi Tài chính.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">10</span><span class="screen-text"><a class="screen-name" href="10-cai-dat.html">Cài đặt</a><span class="screen-desc">Vai trò, thương hiệu với kiểm tra tương phản, tính năng, quy tắc mặc định.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">11</span><span class="screen-text"><a class="screen-name" href="11-cong-npp.html">Cổng nhà phân phối</a><span class="screen-desc">NPP Minh Phát nộp file, xem báo cáo lỗi, ánh xạ mã khách, giao quà.</span></span><span></span></div></li>
+      <li><div class="screen"><span class="screen-n">12</span><span class="screen-text"><a class="screen-name" href="12-di-dong.html">Di động</a><span class="screen-desc">Tổng quan và Phê duyệt trên điện thoại rộng 390px, đặt cạnh nhau.</span></span><span></span></div></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

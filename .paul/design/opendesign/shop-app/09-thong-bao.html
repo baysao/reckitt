@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thông báo | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .topbar-stack { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); }
+    .head-text { display: grid; gap: 0; }
+    .head-text .stamp { line-height: var(--leading-tight); }
+    .day { margin-top: var(--space-6); }
+    .day:first-child { margin-top: var(--space-2); }
+    .day-head { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); margin-bottom: var(--space-2); }
+    .nt { overflow: hidden; }
+    .nt-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      min-height: 72px;
+      padding: var(--space-3) var(--space-4);
+      color: var(--color-text);
+      text-decoration: none;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+    .nt-row:active { background: var(--color-raised); }
+    @media (hover: hover) { .nt-row:hover { background: var(--color-raised); } }
+    .nt-row:focus-visible { outline: var(--focus-width) solid var(--color-text); outline-offset: -3px; }
+    .nt-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-raised); flex: none; }
+    .nt-icon .od-icon { --od-icon-size: 20px; }
+    .nt-kind { display: block; font-size: var(--text-caption); font-weight: var(--weight-medium); }
+    .nt-title { display: block; font-weight: var(--weight-medium); }
+    .nt-text { font-size: var(--text-caption); color: var(--color-muted); }
+    .nt-time { display: block; font-size: var(--text-caption); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .nt-side { display: grid; justify-items: end; gap: var(--space-2); flex: none; }
+    .nt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-text); visibility: hidden; }
+    .nt-row.is-unread .nt-title { font-weight: var(--weight-semibold); }
+    .nt-row.is-unread .nt-dot { visibility: visible; }
+    .kind-pos { color: var(--color-positive); }
+    .kind-neg { color: var(--color-negative); }
+    .kind-warn { color: var(--color-warning); }
+    .kind-muted { color: var(--color-muted); }
+    .empty { display: grid; align-content: center; justify-items: center; gap: var(--space-3); min-height: 100%; padding: var(--space-8) var(--space-6); text-align: center; }
+    .empty-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--color-raised); color: var(--color-muted); margin-bottom: var(--space-2); }
+    .empty-title { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .empty-text { color: var(--color-muted); max-width: 32ch; }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+  </svg>
+  <div class="board">
+
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 9: Thông báo<small>Chấm tròn và tiêu đề đậm là thông báo chưa đọc</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar topbar-stack">
+                <a class="icon-btn" href="03-trang-chu.html" aria-label="Quay lại Trang chủ"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <div class="head-text">
+                  <h1 class="topbar-title">Thông báo</h1>
+                  <p class="stamp" aria-live="polite" data-unread-count>4 thông báo chưa đọc</p>
+                </div>
+                <button class="link" type="button" data-read-all>Đọc hết</button>
+              </header>
+              <div class="od-scroll scroll" data-feed></div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:20</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+    <figure class="board-item">
+      <figcaption class="board-label">Trạng thái: Chưa có thông báo<small>Cửa hàng mới, chưa có lần cập nhật điểm</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content role="region" aria-label="Thông báo trống">
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar topbar-stack">
+                <a class="icon-btn" href="03-trang-chu.html" aria-label="Quay lại Trang chủ"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <div class="head-text">
+                  <h2 class="topbar-title">Thông báo</h2>
+                </div>
+                <span class="od-spacer icon-btn" aria-hidden="true"></span>
+              </header>
+              <div class="od-scroll">
+                <div class="empty">
+                  <span class="empty-mark"><svg class="od-icon icon-xl" aria-hidden="true"><use href="#i-bell"/></svg></span>
+                  <h3 class="empty-title">Chưa có thông báo</h3>
+                  <p class="empty-text">Khi điểm được cộng, bị trừ hoặc voucher có mã, bạn sẽ thấy ở đây. Điểm được cập nhật mỗi sáng trước 06:00.</p>
+                  <a class="link" href="03-trang-chu.html">Về Trang chủ</a>
+                </div>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">14:20</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var KIND = {
+      earned:   { icon: "coins",        cls: "kind-pos",   label: "Cộng điểm" },
+      deducted: { icon: "minus-circle", cls: "kind-neg",   label: "Trừ điểm" },
+      expiring: { icon: "alert",        cls: "kind-warn",  label: "Sắp hết hạn" },
+      issued:   { icon: "ticket",       cls: "kind-pos",   label: "Đã có mã voucher" },
+      pending:  { icon: "hourglass",    cls: "kind-warn",  label: "Đang chờ mã" },
+      campaign: { icon: "flag",         cls: "kind-muted", label: "Chương trình" }
+    };
+    var DAYS = [
+      { label: "Hôm nay", items: [
+        { id: "n1", kind: "earned", unread: true, time: "06:00", href: "04-lich-su.html",
+          title: "+380 điểm từ 2 hóa đơn", text: "Điểm từ 2 hóa đơn nhà phân phối ngày 13/11/2026 đã được cộng. Số dư hiện tại 5.240 điểm." },
+        { id: "n2", kind: "deducted", unread: true, time: "06:00", href: "08-khieu-nai.html",
+          title: "-120 điểm do trả hàng", text: "Hóa đơn 0004380 có hàng trả lại trị giá 1.200.000 ₫. Chạm để gửi khiếu nại nếu chưa đúng." },
+        { id: "n3", kind: "expiring", unread: true, time: "06:00", href: "05-doi-qua.html",
+          title: "320 điểm sắp hết hạn", text: "Hạn dùng 30/11/2026. Đổi quà trước ngày này để không mất điểm." },
+        { id: "n4", kind: "pending", unread: true, time: "09:12", href: "06-doi-qua-dang-xu-ly.html",
+          title: "Voucher Co.opmart đang chờ mã", text: "Yêu cầu DQ-261114-0381 đang được xử lý. 2.000 điểm đang giữ." }
+      ]},
+      { label: "13/11/2026", items: [
+        { id: "n5", kind: "issued", unread: false, time: "15:34", href: "07-vi-qua.html",
+          title: "Đã có mã voucher Co.opmart 200.000 ₫", text: "Mã đã có trong Ví quà, dùng được đến 31/12/2026." }
+      ]},
+      { label: "12/11/2026", items: [
+        { id: "n6", kind: "campaign", unread: false, time: "08:00", href: "03-trang-chu.html",
+          title: "Chương trình kết thúc sau 3 ngày", text: "Mua 3 thùng SKU A, thưởng 300 điểm, kết thúc ngày 15/11/2026." }
+      ]}
+    ];
+
+    var readSet = {};
+    try { (OD.store.get("loyalty.read") || "").split(",").forEach(function (id) { if (id) readSet[id] = true; }); } catch (e) {}
+    function saveRead() { OD.store.set("loyalty.read", Object.keys(readSet).join(",")); }
+
+    var feed = document.querySelector("[data-feed]");
+    var count = document.querySelector("[data-unread-count]");
+    var readAll = document.querySelector("[data-read-all]");
+    var esc = OD.escapeHtml;
+
+    feed.innerHTML = DAYS.map(function (day, d) {
+      return '<section class="day" aria-labelledby="nd-' + d + '"><h2 class="day-head" id="nd-' + d + '">' + esc(day.label) + "</h2>" +
+        '<ul class="card nt divided">' + day.items.map(function (it) {
+          var k = KIND[it.kind];
+          var unread = it.unread && !readSet[it.id];
+          return '<li><a class="nt-row' + (unread ? " is-unread" : "") + '" href="' + it.href + '" data-id="' + it.id + '">' +
+            '<span class="nt-icon ' + k.cls + '">' + OD.icon(k.icon) + "</span>" +
+            '<span class="od-field od-fill">' +
+              '<span class="nt-kind ' + k.cls + '">' + esc(k.label) + "</span>" +
+              '<span class="nt-title">' + esc(it.title) + "</span>" +
+              '<span class="nt-text od-clamp-2">' + esc(it.text) + "</span>" +
+            "</span>" +
+            '<span class="nt-side"><span class="nt-time">' + esc(it.time) + '</span><span class="nt-dot" aria-hidden="true"></span>' +
+            '<span class="sr-only" data-sr-state>' + (unread ? "Chưa đọc" : "Đã đọc") + "</span></span>" +
+            "</a></li>";
+        }).join("") + "</ul></section>";
+    }).join("");
+
+    function markRead(row) {
+      row.classList.remove("is-unread");
+      var sr = row.querySelector("[data-sr-state]");
+      if (sr) sr.textContent = "Đã đọc";
+      readSet[row.getAttribute("data-id")] = true;
+    }
+    function paintCount() {
+      var n = feed.querySelectorAll(".nt-row.is-unread").length;
+      count.textContent = n ? n + " thông báo chưa đọc" : "Đã đọc hết";
+      readAll.hidden = n === 0;
+    }
+    feed.addEventListener("click", function (e) {
+      var row = e.target.closest(".nt-row");
+      if (!row) return;
+      markRead(row);
+      saveRead();
+      paintCount();
+    });
+    readAll.addEventListener("click", function () {
+      Array.prototype.forEach.call(feed.querySelectorAll(".nt-row.is-unread"), markRead);
+      saveRead();
+      paintCount();
+      var firstRow = feed.querySelector(".nt-row");
+      if (firstRow) firstRow.focus();
+    });
+    paintCount();
+  })();
+  </script>
+</body>
+</html>

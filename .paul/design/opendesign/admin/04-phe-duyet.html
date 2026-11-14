@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phê duyệt · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .approve-layout { display: grid; gap: var(--s-6); align-items: start; }
+  @media (min-width: 1200px) {
+    .approve-layout { grid-template-columns: 300px minmax(0, 1fr) 272px; }
+    .approve-layout .rail { position: sticky; top: calc(var(--topbar-h) + var(--s-6)); }
+  }
+  .queue { list-style: none; margin: 0; padding: var(--s-2); display: grid; gap: 2px; }
+  .q-item {
+    display: grid; gap: 2px; width: 100%; text-align: left;
+    padding: var(--s-3); border: 1px solid transparent; border-radius: var(--r-ctl);
+    background: transparent; cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .q-item:hover { background: var(--c-hover); }
+  .q-item:active { background: var(--c-selected); }
+  .q-item[aria-current="true"] { background: var(--c-selected); border-color: var(--c-border-strong); }
+  .q-type { font-size: var(--fs-xs); color: var(--c-muted); }
+  .q-title { font-size: var(--fs-sm); font-weight: var(--w-medium); }
+  .q-sub { font-size: var(--fs-xs); color: var(--c-text-2); }
+  .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-1); font-size: var(--fs-xs); color: var(--c-muted); }
+  .queue-empty { padding: var(--s-8) var(--s-4); text-align: center; font-size: var(--fs-sm); color: var(--c-muted); }
+  .detail-head { display: grid; gap: var(--s-1); }
+  .reason { padding: var(--s-3) var(--s-4); background: var(--c-ground); border-radius: var(--r-card); font-size: var(--fs-sm); }
+  .reason-by { display: block; margin-top: var(--s-1); font-size: var(--fs-xs); color: var(--c-muted); }
+  /* Tiles size to their own container: 3 across only when each tile has room for its value */
+  .sim-wrap { container-type: inline-size; }
+  .sim-row { display: grid; gap: var(--s-3); }
+  @container (min-width: 420px) { .sim-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sim-cell { padding: var(--s-3) var(--s-4); border: var(--hair); border-radius: var(--r-card); --od-gap: var(--s-1); min-width: 0; }
+  .sim-cell .stat-value { font-size: var(--fs-body); white-space: normal; }
+  .sim-cell .stat-value .count { white-space: nowrap; }
+  .sim-cell .stat-unit { display: block; }
+  .decision { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-2); }
+  .decided { display: grid; gap: var(--s-1); }
+  .sim-note { margin-top: var(--s-2); }
+  .sub-h { font-size: var(--fs-sm); font-weight: var(--w-medium); margin-bottom: var(--s-2); }
+</style>
+</head>
+<body data-page="phe-duyet" data-user="Phạm Quốc Bảo" data-role="Trade Marketing, người kiểm duyệt">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Phê duyệt</h1>
+          <p class="page-sub" id="head-sub"></p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Loại yêu cầu" id="qtabs">
+          <button type="button" class="tab" role="tab" id="tab-all" aria-selected="true" data-kind="all">Tất cả <span class="count" data-c="all"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-camp" aria-selected="false" data-kind="camp">Chiến dịch <span class="count" data-c="camp"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-budget" aria-selected="false" data-kind="budget">Tăng ngân sách <span class="count" data-c="budget"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-adj" aria-selected="false" data-kind="adj">Điều chỉnh thủ công <span class="count" data-c="adj"></span></button>
+        </div>
+      </div>
+
+      <div class="approve-layout">
+        <section class="card" aria-label="Hàng đợi phê duyệt">
+          <ul class="queue" id="queue"></ul>
+          <p class="queue-empty" id="queue-empty" hidden>Không còn yêu cầu nào chờ duyệt trong nhóm này.</p>
+        </section>
+
+        <section class="card" aria-labelledby="d-title" id="detail">
+          <div class="card-head">
+            <div class="detail-head">
+              <span class="q-type" id="d-type"></span>
+              <h2 id="d-title"></h2>
+              <span class="hint" id="d-by"></span>
+            </div>
+          </div>
+          <div class="card-body stack">
+            <div>
+              <h3 class="sub-h">Lý do của người tạo</h3>
+              <p class="reason" id="d-reason"></p>
+            </div>
+            <div>
+              <h3 class="sub-h">Thay đổi</h3>
+              <div class="table-wrap">
+                <table class="diff">
+                  <thead><tr><th scope="col">Mục</th><th scope="col" class="num">Hiện tại</th><th scope="col" class="num">Đề xuất</th></tr></thead>
+                  <tbody id="d-diff"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sim-wrap">
+              <h3 class="sub-h">Kết quả mô phỏng</h3>
+              <div class="sim-row" id="d-sim"></div>
+              <p class="hint sim-note" id="d-sim-note"></p>
+            </div>
+            <div class="notice is-quiet" id="d-rule">
+              <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <div class="notice-body">
+                <span class="notice-title">Người tạo không thể tự phê duyệt</span>
+                <span id="d-rule-text">Yêu cầu do một người tạo phải được một người kiểm duyệt khác phê duyệt hoặc từ chối.</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-foot">
+            <div class="decision" id="d-actions">
+              <button type="button" class="btn btn-secondary" id="reject">Từ chối</button>
+              <button type="button" class="btn btn-primary" id="approve"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Phê duyệt</span></button>
+            </div>
+            <div class="decided" id="d-decided" hidden></div>
+          </div>
+        </section>
+
+        <aside class="rail" aria-label="Thuộc tính yêu cầu">
+          <div class="card"><div class="props" id="d-props"></div></div>
+        </aside>
+      </div>
+
+      <dialog class="modal" id="reject-dialog" aria-labelledby="rj-title">
+        <div class="modal-head">
+          <div class="detail-head">
+            <h2 id="rj-title">Từ chối yêu cầu</h2>
+            <span class="hint" id="rj-sub"></span>
+          </div>
+          <button type="button" class="btn btn-quiet btn-icon" id="rj-close" aria-label="Đóng"><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <div class="od-field field">
+            <label class="field-label" for="rj-reason">Lý do từ chối<span class="req" aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="rj-reason" required aria-describedby="rj-hint rj-err"></textarea>
+            <span class="hint" id="rj-hint">Người tạo sẽ nhận lý do này. Ghi rõ cần sửa gì để gửi lại.</span>
+            <span class="error-msg" id="rj-err" hidden></span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="rj-cancel">Hủy</button>
+          <button type="button" class="btn btn-primary" id="rj-confirm">Xác nhận từ chối</button>
+        </div>
+      </dialog>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+  var ME = 'Phạm Quốc Bảo';
+  var KIND = { camp: 'Chiến dịch mới', budget: 'Tăng ngân sách', adj: 'Điều chỉnh thủ công' };
+
+  var ITEMS = [
+    { id: 'YC-1142', kind: 'budget', title: 'Thưởng doanh số Nhà thuốc Q4/2026', sub: '1.000.000 → 1.300.000 điểm', maker: 'Lê Thu Trang', at: '08:47, 14/11/2026',
+      reason: 'Chiến dịch đã dùng 812.000 / 1.000.000 điểm sau 6 tuần. Theo tốc độ hiện tại sẽ hết ngân sách khoảng 05/12, trước mùa nhập hàng Tết của nhà thuốc.',
+      diff: [['Ngân sách tối đa', '1.000.000 điểm', '1.300.000 điểm'], ['Ngưỡng cảnh báo 80%', '800.000 điểm', '1.040.000 điểm'], ['Ngày kết thúc', '31/12/2026', '31/12/2026, không đổi']],
+      sim: [['Dự kiến phát hành đến 31/12', '1.236.000', 'điểm'], ['Điểm bán đạt thưởng', '3.212', 'điểm bán'], ['Dùng ngân sách mới', '95,1%', '']],
+      simNote: 'Mô phỏng trên hóa đơn từ 01/10 đến 13/11/2026, chạy lúc 08:45, 14/11/2026.',
+      link: ['Chiến dịch', 'Thưởng doanh số Nhà thuốc Q4/2026'] },
+    { id: 'YC-1139', kind: 'budget', title: 'Combo Vitamin C + Kẽm', sub: '600.000 → 700.000 điểm', maker: 'Trần Hải Yến', at: '16:20, 13/11/2026',
+      reason: 'Số hóa đơn đủ combo cao hơn dự kiến ở Miền Bắc. Đề nghị thêm 100.000 điểm để chạy hết tháng 11.',
+      diff: [['Ngân sách tối đa', '600.000 điểm', '700.000 điểm'], ['Ngưỡng cảnh báo 80%', '480.000 điểm', '560.000 điểm']],
+      sim: [['Dự kiến phát hành đến 30/11', '462.800', 'điểm'], ['Điểm bán đạt thưởng', '1.184', 'điểm bán'], ['Dùng ngân sách mới', '66,1%', '']],
+      simNote: 'Mô phỏng trên hóa đơn từ 01/11 đến 13/11/2026.',
+      link: ['Chiến dịch', 'Combo Vitamin C + Kẽm'] },
+    { id: 'YC-1136', kind: 'camp', title: 'Tạp hóa Xuân Sum Vầy 2027', sub: 'Chiến dịch mới, 1.500.000 điểm', maker: 'Nguyễn Minh Khôi', at: '10:05, 13/11/2026',
+      reason: 'Chiến dịch Tết cho kênh tạp hóa, thưởng theo bậc doanh số. Cùng kỳ năm trước kênh này tăng 18% doanh số trong 2 tháng Tết.',
+      diff: [['Trạng thái', 'Chưa có', 'Chờ chạy từ 15/12/2026'], ['Bậc 1', 'Chưa có', 'Từ 300.000 ₫ thưởng 20 điểm'], ['Bậc 2', 'Chưa có', 'Từ 800.000 ₫ thưởng 60 điểm'], ['Ngân sách tối đa', 'Chưa có', '1.500.000 điểm']],
+      sim: [['Dự kiến phát hành mỗi tháng', '624.300', 'điểm'], ['Điểm bán đạt thưởng', '6.920', 'điểm bán'], ['Dùng ngân sách (2 tháng)', '83,2%', '']],
+      simNote: 'Mô phỏng trên 28.446 hóa đơn kênh Tạp hóa tháng 10/2026.',
+      link: ['Chiến dịch', 'Tạp hóa Xuân Sum Vầy 2027'] },
+    { id: 'YC-1145', kind: 'adj', title: 'Nhà thuốc Hồng Phúc', sub: '+300 điểm', maker: 'Đỗ Ngọc Hân', at: '08:10, 14/11/2026',
+      reason: 'Bù điểm cho hóa đơn PH-1030-01882 bị loại vì NPP Phú Hưng gửi sai mã SKU. NPP đã xác nhận bằng email ngày 12/11.',
+      diff: [['Số dư', '5.240 điểm', '5.540 điểm'], ['Bút toán', 'Chưa có', '+300 điểm, loại Điều chỉnh']],
+      sim: [['Ảnh hưởng ngân sách', '300', 'điểm'], ['Chiến dịch tính vào', 'Q4/2026', ''], ['Ngân sách còn lại', '187.700', 'điểm']],
+      simNote: 'Điều chỉnh tính vào ngân sách Thưởng doanh số Nhà thuốc Q4/2026.',
+      link: ['Điểm bán', 'Nhà thuốc Hồng Phúc'] },
+    { id: 'YC-1144', kind: 'adj', title: 'Tạp hóa Cô Ba Lan', sub: '−1.200 điểm', maker: 'Đỗ Ngọc Hân', at: '07:52, 14/11/2026',
+      reason: 'Thu hồi điểm của hóa đơn MC-1105-00912 do điểm bán trả lại toàn bộ hàng. Phiếu trả hàng của NPP Minh Châu số TH-0418.',
+      diff: [['Số dư', '3.860 điểm', '2.660 điểm'], ['Bút toán', 'Chưa có', '−1.200 điểm, loại Điều chỉnh']],
+      sim: [['Hoàn vào ngân sách', '1.200', 'điểm'], ['Số dư sau điều chỉnh', '2.660', 'điểm'], ['Điểm tạm giữ', '0', 'điểm']],
+      simNote: 'Số dư sau điều chỉnh vẫn dương, không cần khóa đổi quà.',
+      link: ['Điểm bán', 'Tạp hóa Cô Ba Lan'] },
+    { id: 'YC-1146', kind: 'adj', title: 'Nhà thuốc Tâm Đức', sub: '+150 điểm', maker: 'Phạm Quốc Bảo', at: '09:05, 14/11/2026',
+      reason: 'Bù điểm hóa đơn TT-1108-00377 đến trễ do NPP Thành Tâm gửi lại file ngày 10/11.',
+      diff: [['Số dư', '1.920 điểm', '2.070 điểm'], ['Bút toán', 'Chưa có', '+150 điểm, loại Điều chỉnh']],
+      sim: [['Ảnh hưởng ngân sách', '150', 'điểm'], ['Chiến dịch tính vào', 'Q4/2026', ''], ['Ngân sách còn lại', '187.850', 'điểm']],
+      simNote: 'Điều chỉnh tính vào ngân sách Thưởng doanh số Nhà thuốc Q4/2026.',
+      link: ['Điểm bán', 'Nhà thuốc Tâm Đức'] }
+  ];
+  ITEMS.forEach(function (i) { i.state = 'pending'; });
+
+  var kind = 'all', currentId = 'YC-1142';
+
+  var STATE_PILL = {
+    pending: '<span class="pill pill-warn">' + icon('hourglass') + '<span>Chờ duyệt</span></span>',
+    approved: '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã phê duyệt</span></span>',
+    rejected: '<span class="pill pill-neg">' + icon('circle-x') + '<span>Đã từ chối</span></span>'
+  };
+
+  function counts() {
+    var c = { all: 0, camp: 0, budget: 0, adj: 0 };
+    ITEMS.forEach(function (i) { if (i.state === 'pending') { c.all++; c[i.kind]++; } });
+    document.querySelectorAll('[data-c]').forEach(function (el) { el.textContent = c[el.dataset.c]; });
+    $('head-sub').textContent = c.all + ' yêu cầu chờ duyệt. Bạn đang duyệt với vai trò người kiểm duyệt.';
+    var badge = document.querySelector('.nav-item[aria-current="page"] .nav-badge');
+    if (badge) { badge.textContent = c.all; badge.setAttribute('aria-label', c.all + ' mục chờ'); badge.hidden = !c.all; }
+  }
+
+  function renderQueue() {
+    var list = ITEMS.filter(function (i) { return kind === 'all' || i.kind === kind; });
+    $('queue').innerHTML = list.map(function (i) {
+      return '<li><button type="button" class="q-item" data-id="' + i.id + '"' + (i.id === currentId ? ' aria-current="true"' : '') + '>' +
+        '<span class="q-type">' + KIND[i.kind] + '</span>' +
+        '<span class="q-title">' + esc(i.title) + '</span>' +
+        '<span class="q-sub">' + esc(i.sub) + '</span>' +
+        '<span class="q-meta"><span>' + esc(i.maker) + (i.maker === ME ? ' (bạn)' : '') + '</span>' + STATE_PILL[i.state] + '</span>' +
+      '</button></li>';
+    }).join('');
+    $('queue-empty').hidden = list.some(function (i) { return i.state === 'pending'; });
+  }
+
+  function renderDetail() {
+    var i = ITEMS.find(function (x) { return x.id === currentId; });
+    var mine = i.maker === ME;
+    $('d-type').textContent = KIND[i.kind] + ' · ' + i.id;
+    $('d-title').textContent = i.title;
+    $('d-by').textContent = 'Gửi bởi ' + i.maker + (mine ? ' (bạn)' : '') + ' lúc ' + i.at;
+    $('d-reason').innerHTML = esc(i.reason) + '<span class="reason-by">' + esc(i.maker) + '</span>';
+    $('d-diff').innerHTML = i.diff.map(function (d) {
+      return '<tr><td>' + esc(d[0]) + '</td><td class="num"><span class="' + (d[1] === 'Chưa có' ? 'muted' : 'old') + '">' + esc(d[1]) + '</span></td><td class="num"><span class="new">' + esc(d[2]) + '</span></td></tr>';
+    }).join('');
+    $('d-sim').innerHTML = i.sim.map(function (s) {
+      return '<div class="sim-cell od-stat"><span class="stat-desc">' + esc(s[0]) + '</span><span class="stat-value"><span class="count">' + esc(s[1]) + '</span>' + (s[2] ? ' <span class="stat-unit">' + esc(s[2]) + '</span>' : '') + '</span></div>';
+    }).join('');
+    $('d-sim-note').textContent = i.simNote;
+    $('d-rule').classList.toggle('is-warn', mine);
+    $('d-rule-text').textContent = mine
+      ? 'Bạn là người tạo yêu cầu này nên không thể phê duyệt hay từ chối. Yêu cầu sẽ chờ một người kiểm duyệt khác.'
+      : 'Yêu cầu do ' + i.maker + ' tạo phải được một người kiểm duyệt khác phê duyệt hoặc từ chối. Bạn không phải người tạo nên có thể quyết định.';
+    var pending = i.state === 'pending';
+    $('d-actions').hidden = !pending;
+    $('approve').disabled = mine;
+    $('reject').disabled = mine;
+    $('d-decided').hidden = pending;
+    if (!pending) {
+      $('d-decided').innerHTML = STATE_PILL[i.state] +
+        '<span class="hint">' + (i.state === 'approved' ? 'Phê duyệt' : 'Từ chối') + ' bởi ' + ME + ' lúc ' + i.decidedAt + '</span>' +
+        (i.rejectReason ? '<p class="reason">' + esc(i.rejectReason) + '</p>' : '');
+    }
+    $('d-props').innerHTML = [
+      ['Trạng thái', STATE_PILL[i.state]],
+      ['Loại', KIND[i.kind]],
+      ['Mã yêu cầu', i.id],
+      ['Người tạo', esc(i.maker) + (mine ? '<span class="cell-sub">Là bạn</span>' : '')],
+      ['Gửi lúc', i.at],
+      ['Hạn duyệt', 'Trong 24 giờ kể từ khi gửi'],
+      [i.link[0], '<a class="link" href="' + (i.kind === 'adj' ? '06-so-diem.html' : '02-chien-dich.html') + '">' + esc(i.link[1]) + '</a>']
+    ].map(function (p) { return '<div class="prop"><span class="prop-label">' + p[0] + '</span><span class="prop-value">' + p[1] + '</span></div>'; }).join('');
+  }
+
+  function render() { counts(); renderQueue(); renderDetail(); }
+
+  $('queue').addEventListener('click', function (e) {
+    var b = e.target.closest('.q-item'); if (!b) return;
+    currentId = b.dataset.id;
+    render();
+    var again = document.querySelector('.q-item[data-id="' + currentId + '"]');
+    if (again) again.focus();
+  });
+
+  App.initTabs($('qtabs'));
+  $('qtabs').addEventListener('tab-change', function (e) {
+    kind = $(e.detail.id).dataset.kind;
+    var list = ITEMS.filter(function (i) { return kind === 'all' || i.kind === kind; });
+    if (list.length && !list.some(function (i) { return i.id === currentId; })) currentId = list[0].id;
+    render();
+  });
+
+  function nowTime() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ', 14/11/2026'; }
+  function nextPending() {
+    var n = ITEMS.find(function (x) { return x.state === 'pending' && x.maker !== ME && (kind === 'all' || x.kind === kind); });
+    return n ? n.id : null;
+  }
+
+  $('approve').addEventListener('click', function () {
+    var btn = this, i = ITEMS.find(function (x) { return x.id === currentId; });
+    App.busy(btn, true, 'Đang phê duyệt');
+    setTimeout(function () {
+      App.busy(btn, false);
+      i.state = 'approved'; i.decidedAt = nowTime();
+      render();
+      App.toast('Đã phê duyệt ' + i.id + ': ' + i.title + '.');
+      var focusEl = document.querySelector('.q-item[data-id="' + i.id + '"]');
+      if (focusEl) focusEl.focus();
+    }, 700);
+  });
+
+  /* Reject dialog: reason required */
+  var dlg = $('reject-dialog');
+  function closeDlg() { dlg.close(); }
+  dlg.addEventListener('close', function () { var r = $('reject'); if (!r.closest('[hidden]') && !r.disabled) r.focus(); else { var q = document.querySelector('.q-item[aria-current="true"]'); if (q) q.focus(); } });
+  $('reject').addEventListener('click', function () {
+    var i = ITEMS.find(function (x) { return x.id === currentId; });
+    $('rj-sub').textContent = i.id + ': ' + i.title;
+    $('rj-reason').value = '';
+    $('rj-reason').setAttribute('aria-invalid', 'false');
+    $('rj-err').hidden = true;
+    dlg.showModal();
+    $('rj-reason').focus();
+  });
+  $('rj-close').addEventListener('click', closeDlg);
+  $('rj-cancel').addEventListener('click', closeDlg);
+  function checkReason() {
+    var v = $('rj-reason').value.trim();
+    var msg = !v ? 'Nhập lý do từ chối để người tạo biết cần sửa gì.' : (v.length < 10 ? 'Lý do quá ngắn. Ghi rõ điều cần sửa, ít nhất 10 ký tự.' : '');
+    $('rj-err').hidden = !msg;
+    $('rj-err').innerHTML = msg ? icon('circle-alert') + '<span>' + msg + '</span>' : '';
+    $('rj-reason').setAttribute('aria-invalid', msg ? 'true' : 'false');
+    return !msg;
+  }
+  $('rj-reason').addEventListener('blur', function () { if (!$('rj-err').hidden) checkReason(); });
+  $('rj-confirm').addEventListener('click', function () {
+    if (!checkReason()) { $('rj-reason').focus(); return; }
+    var i = ITEMS.find(function (x) { return x.id === currentId; });
+    i.state = 'rejected'; i.decidedAt = nowTime(); i.rejectReason = $('rj-reason').value.trim();
+    closeDlg();
+    render();
+    App.toast('Đã từ chối ' + i.id + '. Lý do đã gửi cho ' + i.maker + '.');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

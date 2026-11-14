@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đơn quà hiện vật | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .order-head { display: grid; gap: var(--space-1); padding-top: var(--space-4); }
+    .order-gift { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .order-meta { font-size: var(--text-caption); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .now { display: grid; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-4); }
+    .now-label { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); }
+    .now-line { display: flex; align-items: flex-start; gap: var(--space-3); }
+    .now-line .od-icon { --od-icon-size: 24px; margin-top: 2px; }
+    .now-text { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .now-step { font-size: var(--text-caption); color: var(--color-muted); }
+
+    /* Timeline: each step is icon plus text; the rail is a neutral hairline */
+    .timeline { margin-top: var(--space-8); }
+    .tl { display: grid; }
+    .tl-item { position: relative; display: flex; gap: var(--space-3); padding-bottom: var(--space-5); }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-item::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; border-radius: var(--radius-bar); background: var(--color-border); }
+    .tl-item:last-child::before { display: none; }
+    .tl-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; background: var(--color-surface); }
+    .tl-dot .od-icon { --od-icon-size: 22px; }
+    .tl-done .tl-dot { color: var(--color-positive); }
+    .tl-current .tl-dot { color: var(--color-tint-ink); background: var(--color-tint); }
+    .tl-current .tl-dot .od-icon { --od-icon-size: 18px; }
+    .tl-todo .tl-dot { color: var(--color-muted); }
+    .tl-body { display: grid; gap: 2px; padding-top: 2px; }
+    .tl-body > * { display: block; }
+    .tl-name { font-weight: var(--weight-medium); }
+    .tl-current .tl-name { font-weight: var(--weight-semibold); }
+    .tl-todo .tl-name { color: var(--color-muted); }
+    .tl-state { font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+    .tl-done .tl-state { color: var(--color-positive); }
+    .tl-current .tl-state { color: var(--color-tint-ink); }
+    .tl-todo .tl-state { color: var(--color-muted); font-weight: var(--weight-medium); }
+    .tl-time { font-size: var(--text-caption); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+    .card-kv { padding: 0 var(--space-4); }
+    .card-kv .kv > div:first-child { border-top: 0; }
+    .cancel { display: grid; gap: var(--space-1); justify-items: start; }
+    .link-danger { color: var(--color-negative); }
+    .link-danger .od-icon { --od-icon-size: 20px; }
+
+    /* Destructive confirm: action.destructive in the sheet, same role product-wide */
+    .btn-danger { background: var(--color-negative); color: var(--color-on-accent); border-radius: var(--radius-pill); }
+    .btn-danger:active { background: color-mix(in srgb, var(--color-negative) 78%, var(--color-text)); color: var(--color-on-accent); }
+    .btn-danger:focus-visible { background: color-mix(in srgb, var(--color-negative) 88%, var(--color-text)); color: var(--color-on-accent); }
+    @media (hover: hover) { .btn-danger:hover { background: color-mix(in srgb, var(--color-negative) 88%, var(--color-text)); color: var(--color-on-accent); } }
+    .sheet-text { color: var(--color-text); }
+    .sheet-actions { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
+    .cancelled { margin-top: var(--space-6); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  </svg>
+  <div class="board">
+
+    <!-- ===== Main: Đang giao ===== -->
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 13: Đơn quà hiện vật<small>Bản phát hành sau. Đang giao, đã qua bước đóng gói nên không hủy được</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="07-vi-qua.html" aria-label="Quay lại Ví quà"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <span class="topbar-title od-fill">Đơn quà</span>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="order-head">
+                  <h1 class="order-gift">Bình giữ nhiệt Lock&amp;Lock 500 ml</h1>
+                  <p class="order-meta">Mã đơn DH-261112-0042, <span class="od-nowrap">1.500 điểm</span></p>
+                </div>
+
+                <section class="card now" aria-labelledby="now-1">
+                  <h2 class="now-label" id="now-1">Trạng thái hiện tại</h2>
+                  <p class="now-line"><svg class="od-icon" aria-hidden="true" style="color:var(--color-tint-ink)"><use href="#i-truck"/></svg><span class="now-text">Đang giao, kèm chuyến hàng ngày 16/11</span></p>
+                  <div class="progress" role="progressbar" aria-label="Tiến độ đơn quà" aria-valuemin="0" aria-valuemax="6" aria-valuenow="5" aria-valuetext="Bước 5 trên 6, đang giao">
+                    <div class="progress-fill" style="width:83.33%"></div>
+                  </div>
+                  <p class="now-step">Bước 5 trên 6</p>
+                </section>
+
+                <section class="timeline" aria-labelledby="tl-1">
+                  <h2 class="section-title" id="tl-1">Hành trình đơn</h2>
+                  <ol class="tl">
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã tạo</span><span class="tl-state">Xong</span><span class="tl-time">09:20, 12/11/2026</span></span></li>
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã gửi NPP</span><span class="tl-state">Xong</span><span class="tl-time">09:21, 12/11/2026, NPP Minh Phát</span></span></li>
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">NPP xác nhận</span><span class="tl-state">Xong</span><span class="tl-time">14:05, 12/11/2026</span></span></li>
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã đóng gói</span><span class="tl-state">Xong</span><span class="tl-time">08:30, 14/11/2026</span></span></li>
+                    <li class="tl-item tl-current" aria-current="step"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="tl-body"><span class="tl-name">Đang giao</span><span class="tl-state">Đang diễn ra</span><span class="tl-time">Kèm chuyến hàng ngày 16/11/2026</span></span></li>
+                    <li class="tl-item tl-todo"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã nhận</span><span class="tl-state">Chưa tới</span><span class="tl-time">Dự kiến 16/11/2026</span></span></li>
+                  </ol>
+                </section>
+
+                <section class="section" aria-labelledby="ship-1">
+                  <h2 class="section-title" id="ship-1">Giao tới</h2>
+                  <div class="card card-kv">
+                    <dl class="kv">
+                      <div><dt>Cửa hàng</dt><dd>Nhà thuốc An Khang</dd></div>
+                      <div><dt>Địa chỉ</dt><dd>128 Nguyễn Oanh, Phường 17, Gò Vấp, TP. Hồ Chí Minh</dd></div>
+                    </dl>
+                  </div>
+                </section>
+
+                <div class="section cancel">
+                  <p class="status status-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Không thể hủy nữa: đơn đã đóng gói lúc 08:30, 14/11. Có thể hủy trước khi đóng gói.</span></p>
+                </div>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">10:05</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+    <!-- ===== State: còn hủy được ===== -->
+    <figure class="board-item">
+      <figcaption class="board-label">Trạng thái: Còn hủy được<small>NPP đã xác nhận, chưa đóng gói. Liên kết Hủy đơn chỉ hiện ở giai đoạn này</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content role="region" aria-label="Đơn quà, còn hủy được">
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="07-vi-qua.html" aria-label="Quay lại Ví quà"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <span class="topbar-title od-fill">Đơn quà</span>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="order-head">
+                  <h2 class="order-gift">Bình giữ nhiệt Lock&amp;Lock 500 ml</h2>
+                  <p class="order-meta">Mã đơn DH-261113-0057, <span class="od-nowrap">1.500 điểm</span></p>
+                </div>
+
+                <section class="card now" aria-labelledby="now-2" data-now>
+                  <h3 class="now-label" id="now-2">Trạng thái hiện tại</h3>
+                  <p class="now-line" tabindex="-1" data-now-line><svg class="od-icon" aria-hidden="true" style="color:var(--color-tint-ink)" data-now-icon><use href="#i-check-circle"/></svg><span class="now-text" data-now-text>NPP đã xác nhận, chờ đóng gói</span></p>
+                  <div class="progress" role="progressbar" aria-label="Tiến độ đơn quà" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3" aria-valuetext="Bước 3 trên 6, NPP đã xác nhận" data-progress>
+                    <div class="progress-fill" style="width:50%"></div>
+                  </div>
+                  <p class="now-step" data-now-step>Bước 3 trên 6</p>
+                </section>
+
+                <section class="timeline" aria-labelledby="tl-2">
+                  <h3 class="section-title" id="tl-2">Hành trình đơn</h3>
+                  <ol class="tl" data-tl>
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã tạo</span><span class="tl-state">Xong</span><span class="tl-time">10:02, 13/11/2026</span></span></li>
+                    <li class="tl-item tl-done"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã gửi NPP</span><span class="tl-state">Xong</span><span class="tl-time">10:03, 13/11/2026, NPP Minh Phát</span></span></li>
+                    <li class="tl-item tl-current" aria-current="step"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="tl-body"><span class="tl-name">NPP xác nhận</span><span class="tl-state">Đang diễn ra</span><span class="tl-time">Xác nhận lúc 16:40, 13/11/2026</span></span></li>
+                    <li class="tl-item tl-todo"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã đóng gói</span><span class="tl-state">Chưa tới</span><span class="tl-time">Dự kiến 15/11/2026</span></span></li>
+                    <li class="tl-item tl-todo"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đang giao</span><span class="tl-state">Chưa tới</span><span class="tl-time">Kèm chuyến hàng ngày 16/11/2026</span></span></li>
+                    <li class="tl-item tl-todo"><span class="tl-dot"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg></span><span class="tl-body"><span class="tl-name">Đã nhận</span><span class="tl-state">Chưa tới</span><span class="tl-time">Dự kiến 16/11/2026</span></span></li>
+                  </ol>
+                </section>
+
+                <div class="section cancel" data-cancel>
+                  <button class="link link-danger" type="button" aria-haspopup="dialog" aria-describedby="cancel-rule" data-cancel-open><svg class="od-icon" aria-hidden="true"><use href="#i-x-circle"/></svg><span>Hủy đơn</span></button>
+                  <p class="caption" id="cancel-rule">Có thể hủy trước khi đóng gói. <span class="od-nowrap">1.500 điểm</span> sẽ được trả lại vào số dư.</p>
+                </div>
+                <p class="status status-positive cancelled" role="status" data-cancelled hidden></p>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+
+          <div class="sheet-layer" data-cancel-sheet hidden>
+            <div class="scrim" data-sheet-close></div>
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-desc" tabindex="-1">
+              <div class="sheet-handle" aria-hidden="true"></div>
+              <div class="sheet-head">
+                <h2 class="sheet-title" id="cancel-title">Hủy đơn quà?</h2>
+                <button class="icon-btn" type="button" aria-label="Đóng" data-sheet-close><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+              </div>
+              <p class="sheet-text" id="cancel-desc">Đơn DH-261113-0057 sẽ dừng lại và <span class="num od-nowrap">1.500 điểm</span> được trả lại vào số dư ngay. Bạn không thể khôi phục đơn sau khi hủy.</p>
+              <div class="sheet-actions">
+                <button class="btn btn-danger btn-block" type="button" data-cancel-confirm>Hủy đơn</button>
+                <button class="btn btn-secondary btn-block" type="button" data-sheet-close>Giữ đơn</button>
+              </div>
+            </div>
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">10:05</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var layer = document.querySelector("[data-cancel-sheet]");
+    var openBtn = document.querySelector("[data-cancel-open]");
+    var confirmBtn = document.querySelector("[data-cancel-confirm]");
+    var cancelBox = document.querySelector("[data-cancel]");
+    var done = document.querySelector("[data-cancelled]");
+    var nowLine = document.querySelector("[data-now-line]");
+
+    openBtn.addEventListener("click", function () {
+      OD.openSheet(layer, openBtn, { initialFocus: layer.querySelector(".sheet"), fallback: nowLine });
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      confirmBtn.setAttribute("aria-busy", "true");
+      confirmBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang hủy</span>';
+      window.setTimeout(function () {
+        var d = new Date();
+        var t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+
+        /* Commit the cancelled state to every mounted view of this order */
+        document.querySelector("[data-now-text]").textContent = "Đã hủy lúc " + t + ", 14/11";
+        document.querySelector("[data-now-icon]").innerHTML = '<use href="#i-x-circle"/>';
+        document.querySelector("[data-now-step]").textContent = "Đơn đã dừng ở bước 3 trên 6";
+        document.querySelector("[data-progress]").setAttribute("aria-valuetext", "Đã hủy ở bước 3 trên 6");
+        var cur = document.querySelector("[data-tl] .tl-current");
+        cur.classList.remove("tl-current");
+        cur.classList.add("tl-todo");
+        cur.removeAttribute("aria-current");
+        cur.querySelector(".tl-dot").innerHTML = OD.icon("x-circle");
+        cur.querySelector(".tl-state").textContent = "Đã hủy";
+        cur.querySelector(".tl-time").textContent = "Hủy lúc " + t + ", 14/11/2026";
+        Array.prototype.forEach.call(document.querySelectorAll("[data-tl] .tl-todo .tl-state"), function (s) {
+          if (s.textContent === "Chưa tới") s.textContent = "Không thực hiện";
+        });
+
+        cancelBox.hidden = true;
+        done.innerHTML = OD.icon("coins") + '<span><span class="num od-nowrap">+1.500 điểm</span> đã trả lại vào số dư lúc ' + t + ", 14/11/2026</span>";
+        done.hidden = false;
+
+        confirmBtn.removeAttribute("aria-busy");
+        confirmBtn.textContent = "Hủy đơn";
+        layer._trigger = null;
+        OD.closeSheet(layer);
+      }, 900);
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đối soát · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .verdict { display: grid; gap: var(--s-1); margin-bottom: var(--s-6); }
+  .verdict-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); font-size: var(--fs-xl); font-weight: var(--w-medium); }
+  .verdict-line .od-icon { --od-icon-size: var(--icon-lg); }
+  .checks { list-style: none; margin: 0; padding: 0; }
+  .check-row { display: grid; gap: var(--s-3) var(--s-4); padding: var(--s-5); border-bottom: var(--hair-rule); }
+  .checks > li:last-child .check-row { border-bottom: 0; }
+  @media (min-width: 900px) { .check-row { grid-template-columns: var(--s-6) minmax(0, 1fr) 200px; align-items: start; } }
+  .check-row > .od-icon { --od-icon-size: var(--icon-lg); margin-top: 2px; }
+  .check-main { display: grid; gap: var(--s-1); min-width: 0; }
+  .check-name { font-size: var(--fs-body); font-weight: var(--w-medium); }
+  .check-desc { font-size: var(--fs-sm); color: var(--c-text-2); }
+  .check-result { display: grid; gap: var(--s-1); justify-items: start; }
+  @media (min-width: 900px) { .check-result { justify-items: end; text-align: right; } }
+  .mismatch { grid-column: 1 / -1; display: grid; gap: var(--s-4); padding: var(--s-4); border: var(--hair); border-radius: var(--r-card); background: var(--c-ground); }
+  @media (min-width: 900px) { .mismatch { grid-column: 2 / -1; } }
+  .mm-figs { display: grid; gap: var(--s-3); }
+  @media (min-width: 640px) { .mm-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mm-fig { padding: var(--s-3) var(--s-4); background: var(--c-surface); border: var(--hair); border-radius: var(--r-card); --od-gap: var(--s-1); }
+  .mm-fig .stat-value { font-size: var(--fs-lg); }
+  .mismatch .card { overflow: hidden; }
+  .mm-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .history { list-style: none; margin: 0; padding: var(--s-1) var(--s-5) var(--s-3); }
+  .history li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: var(--hair-rule); font-size: var(--fs-sm); }
+  .history li:last-child { border-bottom: 0; }
+</style>
+</head>
+<body data-page="doi-soat" data-user="Hoàng Minh Đức" data-role="Tài chính" data-period="Hôm nay, 14/11/2026">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Đối soát ngày 14/11/2026</h1>
+          <p class="page-sub" id="run-sub">Chạy lúc 06:30 sau lô xử lý 06:00</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="rerun"><svg class="od-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Chạy lại đối soát</span></button>
+        </div>
+      </div>
+
+      <div class="verdict" aria-live="polite">
+        <p class="verdict-line" id="verdict"></p>
+        <p class="page-sub" id="verdict-sub"></p>
+      </div>
+
+      <div class="with-rail">
+        <section class="card" aria-labelledby="checks-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="checks-title">Kiểm tra</h2>
+              <span class="hint">Mỗi ngày hệ thống so sổ điểm với 3 nguồn độc lập và với chính nó.</span>
+            </div>
+          </div>
+          <ul class="checks">
+            <li><div class="check-row">
+              <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+              <div class="check-main">
+                <span class="check-name">Sổ điểm so với hóa đơn</span>
+                <span class="check-desc">4.682 dòng hóa đơn hợp lệ của lô 06:00 khớp 4.682 bút toán cộng điểm, tổng 98.600 điểm.</span>
+              </div>
+              <div class="check-result"><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đạt</span></span><span class="xs muted">Chênh lệch 0 điểm</span></div>
+            </div></li>
+
+            <li><div class="check-row">
+              <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+              <div class="check-main">
+                <span class="check-name">Số dư</span>
+                <span class="check-desc">Tổng số dư của 12.318 điểm bán bằng tổng mọi bút toán trong sổ: 18.420.300 điểm.</span>
+              </div>
+              <div class="check-result"><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đạt</span></span><span class="xs muted">Chênh lệch 0 điểm</span></div>
+            </div></li>
+
+            <li><div class="check-row" id="budget-row">
+              <svg class="od-icon neg-ink" aria-hidden="true" id="budget-icon"><use href="#i-circle-x"/></svg>
+              <div class="check-main">
+                <span class="check-name">Ngân sách</span>
+                <span class="check-desc" id="budget-desc">Combo Vitamin C + Kẽm: sổ điểm ghi 214.600 điểm đã phát hành, bộ đếm ngân sách chỉ ghi 213.400 điểm.</span>
+              </div>
+              <div class="check-result" id="budget-result"><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Không đạt</span></span><span class="xs muted">Chênh lệch <span class="count">1.200</span> điểm</span></div>
+
+              <div class="mismatch" id="mismatch">
+                <div class="mm-figs">
+                  <div class="mm-fig od-stat"><span class="stat-desc">Sổ điểm</span><span class="stat-value"><span class="money">214.600</span> <span class="stat-unit">điểm</span></span></div>
+                  <div class="mm-fig od-stat"><span class="stat-desc">Bộ đếm ngân sách</span><span class="stat-value"><span class="money">213.400</span> <span class="stat-unit">điểm</span></span></div>
+                  <div class="mm-fig od-stat"><span class="stat-desc">Chênh lệch</span><span class="stat-value neg-ink"><span class="money">1.200</span> <span class="stat-unit">điểm</span></span></div>
+                </div>
+                <p class="sm">Nguyên nhân: 15 bút toán combo của lô 06:00 ngày 13/11 được ghi vào sổ nhưng chưa trừ vào bộ đếm ngân sách. Ngân sách còn lại thực tế là 385.400 điểm, không phải 386.600 điểm. Sổ điểm là nguồn đúng.</p>
+                <div class="card">
+                  <div class="table-wrap">
+                    <table class="table">
+                      <thead><tr><th scope="col">Bút toán</th><th scope="col">Điểm bán</th><th scope="col" class="num">Điểm</th><th scope="col">Bộ đếm</th></tr></thead>
+                      <tbody>
+                        <tr><td>BT-20261113-117650</td><td><a class="link" href="06-so-diem.html">Nhà thuốc Hồng Phúc</a></td><td class="num money">+80</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Chưa ghi</span></span></td></tr>
+                        <tr><td>BT-20261113-117652</td><td>Nhà thuốc Thanh Bình 2</td><td class="num money">+160</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Chưa ghi</span></span></td></tr>
+                        <tr><td>BT-20261113-117659</td><td>Nhà thuốc Phúc An</td><td class="num money">+240</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Chưa ghi</span></span></td></tr>
+                        <tr><td>BT-20261113-117663</td><td>Nhà thuốc Đức Tín</td><td class="num money">+80</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Chưa ghi</span></span></td></tr>
+                        <tr><td>BT-20261113-117671</td><td>Nhà thuốc An Phước</td><td class="num money">+80</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Chưa ghi</span></span></td></tr>
+                        <tr><td colspan="2" class="muted">10 bút toán khác</td><td class="num money">+560</td><td></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="mm-actions">
+                  <a class="link-row link" href="06-so-diem.html"><span>Xem 15 bút toán trong Sổ điểm</span><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                  <button type="button" class="btn btn-secondary" id="sync"><svg class="od-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Đồng bộ bộ đếm từ sổ điểm</span></button>
+                </div>
+              </div>
+            </div></li>
+
+            <li><div class="check-row">
+              <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+              <div class="check-main">
+                <span class="check-name">Đối tác voucher</span>
+                <span class="check-desc">38 phiếu đổi quà trong ngày 13/11 khớp báo cáo của đối tác: 76.000 điểm, tương ứng 7.600.000 ₫.</span>
+              </div>
+              <div class="check-result"><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đạt</span></span><span class="xs muted">Chênh lệch 0 phiếu</span></div>
+            </div></li>
+          </ul>
+        </section>
+
+        <aside class="rail" aria-label="Thông tin lần chạy">
+          <div class="card">
+            <div class="props">
+              <div class="prop"><span class="prop-label">Ngày</span><span class="prop-value">14/11/2026</span></div>
+              <div class="prop"><span class="prop-label">Chạy lúc</span><span class="prop-value" id="p-run">06:30, tự động</span></div>
+              <div class="prop"><span class="prop-label">Thời lượng</span><span class="prop-value">2 phút 14 giây</span></div>
+              <div class="prop"><span class="prop-label">Dữ liệu</span><span class="prop-value">Lô 06:00, 5 / 6 file NPP<span class="cell-sub">Hoàng Long và Tân Thịnh Phát chưa vào lô</span></span></div>
+              <div class="prop"><span class="prop-label">Người nhận</span><span class="prop-value">Hoàng Minh Đức, Tài chính</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <p class="rail-head">Các ngày trước</p>
+            <ul class="history">
+              <li><span>13/11/2026</span><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>4 / 4 đạt</span></span></li>
+              <li><span>12/11/2026</span><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>4 / 4 đạt</span></span></li>
+              <li><span>11/11/2026</span><span class="status warn-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span>3 / 4, đã xử lý</span></span></li>
+              <li><span>10/11/2026</span><span class="status pos-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>4 / 4 đạt</span></span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon;
+  var $ = function (id) { return document.getElementById(id); };
+  var budgetOk = false;
+
+  function renderVerdict() {
+    var passed = budgetOk ? 4 : 3;
+    $('verdict').innerHTML = passed === 4
+      ? '<span class="status pos-ink">' + icon('circle-check') + '</span><span><span class="count">4</span> / 4 kiểm tra đạt</span>'
+      : '<span class="status neg-ink">' + icon('circle-x') + '</span><span><span class="count">3</span> / 4 kiểm tra đạt, <span class="count">1</span> không đạt</span>';
+    $('verdict-sub').textContent = passed === 4
+      ? 'Sổ điểm, số dư, ngân sách và đối tác voucher đều khớp.'
+      : 'Ngân sách của chiến dịch Combo Vitamin C + Kẽm lệch 1.200 điểm so với sổ điểm. Các kiểm tra khác khớp.';
+  }
+  function nowTime() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+  $('sync').addEventListener('click', function () {
+    var btn = this;
+    App.busy(btn, true, 'Đang đồng bộ');
+    setTimeout(function () {
+      budgetOk = true;
+      $('mismatch').hidden = true;
+      $('budget-icon').outerHTML = icon('circle-check', 'pos-ink');
+      $('budget-desc').textContent = 'Combo Vitamin C + Kẽm: bộ đếm đã đồng bộ từ sổ điểm lúc ' + nowTime() + ', cả hai ghi 214.600 điểm.';
+      $('budget-result').innerHTML = '<span class="status pos-ink">' + icon('circle-check') + '<span>Đạt sau đồng bộ</span></span><span class="xs muted">Chênh lệch 0 điểm</span>';
+      renderVerdict();
+      App.toast('Đã đồng bộ bộ đếm ngân sách. Kiểm tra Ngân sách đạt.');
+      $('rerun').focus();
+    }, 900);
+  });
+
+  $('rerun').addEventListener('click', function () {
+    var btn = this;
+    App.busy(btn, true, 'Đang đối soát');
+    setTimeout(function () {
+      App.busy(btn, false);
+      var t = nowTime();
+      $('run-sub').textContent = 'Chạy lại lúc ' + t + ' bởi Hoàng Minh Đức';
+      $('p-run').textContent = t + ', chạy tay';
+      renderVerdict();
+      App.toast(budgetOk ? 'Đối soát xong: 4 / 4 kiểm tra đạt.' : 'Đối soát xong: Ngân sách vẫn lệch 1.200 điểm.', budgetOk ? 'pos' : 'neg');
+    }, 1200);
+  });
+
+  renderVerdict();
+})();
+</script>
+</body>
+</html>

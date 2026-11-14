@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng nhà phân phối · NPP Minh Phát · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .portal { display: grid; gap: var(--s-6); }
+  .portal > section { scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
+  .upload-grid { display: grid; gap: var(--s-5); }
+  @media (min-width: 1000px) { .upload-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  .drop {
+    display: grid; justify-items: center; align-content: center; gap: var(--s-3); text-align: center;
+    min-height: 200px; padding: var(--s-6);
+    border: 1px dashed var(--c-border-strong); border-radius: var(--r-card); background: var(--c-ground);
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .drop.is-over { background: var(--c-raised); border-color: var(--c-text); border-style: solid; }
+  .drop > .od-icon { --od-icon-size: var(--icon-xl); color: var(--c-text-2); }
+  .drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drop input[type="file"]:focus-visible + label { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-sm); }
+  .rules li { display: flex; gap: var(--s-2); align-items: flex-start; }
+  .rules .od-icon { --od-icon-size: var(--icon-md); margin-top: 3px; color: var(--c-muted); }
+  .progress { display: block; height: var(--s-2); background: var(--c-track); border-radius: var(--r-bar); overflow: hidden; width: 100%; max-width: 360px; }
+  .progress > span { display: block; height: 100%; width: 0; background: var(--c-primary); border-radius: var(--r-bar); transition: width var(--dur) var(--ease-out); }
+  .upload-state { display: grid; gap: var(--s-2); justify-items: center; width: 100%; }
+  .nights { table-layout: fixed; min-width: 900px; }
+  .nights td { white-space: nowrap; }
+  .nights td.file { white-space: normal; overflow-wrap: anywhere; }
+  .nights .c-night { width: 104px; }
+  .nights .c-time { width: 88px; }
+  .nights .c-st { width: 184px; }
+  .nights .c-n { width: 96px; }
+  .nights .c-last { width: 112px; }
+  .nights tr.has-note td { border-bottom: 0; }
+  .nights tr.night-note td { white-space: normal; padding-top: 0; }
+  .night-note .status { align-items: flex-start; font-weight: var(--w-regular); }
+  .night-note .status .od-icon { margin-top: 3px; }
+  .table-scroll { overflow-x: auto; }
+  .report-stats { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--s-4); }
+  @media (min-width: 760px) { .report-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .report-stats .od-stat { padding: var(--s-3) var(--s-4); background: var(--c-ground); border-radius: var(--r-card); --od-gap: 2px; }
+  .err-table { table-layout: fixed; min-width: 760px; }
+  .err-table td { vertical-align: top; }
+  .err-table .c-line { width: 80px; }
+  .err-table .c-inv { width: 136px; }
+  .err-table .c-col { width: 120px; }
+  .map-list, .gift-list { list-style: none; margin: 0; padding: 0; }
+  .map-row, .gift-row { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-bottom: var(--hair-rule); align-items: center; }
+  .map-list li:last-child .map-row, .gift-list li:last-child .gift-row { border-bottom: 0; }
+  @media (min-width: 1000px) {
+    .map-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .gift-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 120px 200px; }
+  }
+  .two { display: grid; gap: 2px; min-width: 0; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: flex-end; }
+  .gift-row .lb, .gift-row .lb-trigger { width: 100%; }
+</style>
+</head>
+<body data-page="npp-file" data-shell="npp" data-tenant="NPP Minh Phát" data-env="Đối tác của Nhãn hàng A" data-user="Trần Văn Phát" data-role="Quản trị NPP" data-period="Hôm nay, 14/11/2026">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Cổng nhà phân phối</h1>
+          <p class="page-sub">NPP Minh Phát, Bắc Ninh · Mã NPP NPP-BN-07 · Hạn nộp file hằng đêm 02:00</p>
+        </div>
+      </div>
+
+      <div class="portal">
+
+        <!-- Upload -->
+        <section class="card" id="nop-file" aria-labelledby="up-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="up-title">Nộp file hóa đơn</h2>
+              <span class="hint">File của ngày 14/11 sẽ vào lô xử lý 06:00 ngày 15/11 nếu nộp trước 02:00.</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="template"><svg class="od-icon" aria-hidden="true"><use href="#i-download"/></svg><span>Tải file mẫu</span></button>
+          </div>
+          <div class="card-body upload-grid">
+            <div class="drop" id="drop">
+              <svg class="od-icon" aria-hidden="true"><use href="#i-upload"/></svg>
+              <div id="drop-idle" class="stack-sm">
+                <span class="cell-title">Kéo file vào đây</span>
+                <span class="hint">hoặc</span>
+                <div>
+                  <input type="file" id="file" accept=".csv,.xlsx" aria-describedby="drop-rules">
+                  <label class="btn btn-primary" for="file"><svg class="od-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span>Chọn file</span></label>
+                </div>
+              </div>
+              <div class="upload-state" id="drop-busy" hidden>
+                <span class="cell-title" id="busy-name"></span>
+                <span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Tiến độ tải lên" id="bar"><span id="bar-fill"></span></span>
+                <span class="hint" id="busy-text">Đang tải lên</span>
+              </div>
+              <div class="upload-state" id="drop-done" hidden aria-live="polite"></div>
+              <span class="error-msg" id="file-err" hidden></span>
+            </div>
+            <ul class="rules" id="drop-rules">
+              <li><svg class="od-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span>Định dạng CSV (UTF-8) hoặc XLSX theo file mẫu phiên bản 3, tối đa 50 MB.</span></li>
+              <li><svg class="od-icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Ngày hóa đơn dạng ngày/tháng/năm, ví dụ 14/11/2026.</span></li>
+              <li><svg class="od-icon" aria-hidden="true"><use href="#i-package"/></svg><span>Mỗi dòng một mã SKU. Hàng trả lại gửi bằng phiếu trả hàng, không ghi số lượng âm.</span></li>
+              <li><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Nộp sau 02:00 vẫn được nhận nhưng điểm của điểm bán sẽ cộng chậm một ngày.</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Last 7 nights -->
+        <section class="card" aria-labelledby="n-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="n-title">7 đêm gần nhất</h2>
+              <span class="hint">Mỗi file được kiểm tra rồi chỉ giữ dòng hàng của Nhãn hàng A.</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table nights">
+              <colgroup><col class="c-night"><col><col class="c-time"><col class="c-st"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-last"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Đêm</th><th scope="col">File</th><th scope="col">Nộp lúc</th><th scope="col">Trạng thái</th>
+                  <th scope="col" class="num">Hợp lệ</th><th scope="col" class="num">Chưa ánh xạ</th><th scope="col" class="num">Không hợp lệ</th><th scope="col" class="num">Nhãn khác</th>
+                </tr>
+              </thead>
+              <tbody id="nights"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Report -->
+        <section class="card" id="bao-cao" aria-labelledby="r-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="r-title">Báo cáo xử lý đêm 13/11/2026</h2>
+              <span class="hint">MINHPHAT_20261113.csv, 1.970 dòng, xử lý xong lúc 06:04, 14/11</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="dl-errors"><svg class="od-icon" aria-hidden="true"><use href="#i-download"/></svg><span>Tải danh sách lỗi</span></button>
+          </div>
+          <div class="card-body">
+            <div class="report-stats">
+              <div class="od-stat"><span class="stat-value"><span class="count">1.912</span></span><span class="stat-desc">Dòng hợp lệ, đã tính điểm</span></div>
+              <div class="od-stat"><span class="stat-value warn-ink"><span class="count">4</span></span><span class="stat-desc">Dòng chưa ánh xạ khách hàng</span></div>
+              <div class="od-stat"><span class="stat-value neg-ink"><span class="count">3</span></span><span class="stat-desc">Dòng không hợp lệ, cần sửa</span></div>
+              <div class="od-stat"><span class="stat-value"><span class="count">51</span></span><span class="stat-desc">Dòng hàng nhãn khác, đã bỏ qua</span></div>
+            </div>
+            <div class="table-scroll">
+              <table class="table err-table">
+                <colgroup><col class="c-line"><col class="c-inv"><col class="c-col"><col><col></colgroup>
+                <thead><tr><th scope="col" class="num">Dòng</th><th scope="col">Hóa đơn</th><th scope="col">Cột</th><th scope="col">Lỗi</th><th scope="col">Cách sửa</th></tr></thead>
+                <tbody>
+                  <tr><td class="num count">128</td><td>MP-1113-00412</td><td>Mã SKU</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Mã SKU "NA-VC100" không tồn tại</span></span></td><td>Có thể là NA-VC1000 (Viên sủi Vitamin C 1000mg). Sửa mã rồi nộp lại dòng này.</td></tr>
+                  <tr><td class="num count">342</td><td>MP-1113-00477</td><td>Ngày hóa đơn</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Ngày "31/11/2026" không có thật</span></span></td><td>Tháng 11 có 30 ngày. Kiểm tra lại ngày trên hóa đơn gốc.</td></tr>
+                  <tr><td class="num count">977</td><td>MP-1113-00638</td><td>Số lượng</td><td><span class="status neg-ink"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span>Số lượng âm "-5"</span></span></td><td>Hàng trả lại gửi bằng phiếu trả hàng trong file riêng, không ghi số âm trên hóa đơn bán.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mapping requests -->
+        <section class="card" id="anh-xa" aria-labelledby="m-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="m-title">Yêu cầu ánh xạ <span class="count" id="m-count">4</span></h2>
+              <span class="hint">Nhãn hàng chưa nhận ra các mã khách này. Xác nhận đúng điểm bán để điểm được cộng.</span>
+            </div>
+          </div>
+          <ul class="map-list" id="maps"></ul>
+        </section>
+
+        <!-- Gift orders -->
+        <section class="card" id="don-qua" aria-labelledby="g-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="g-title">Đơn quà hiện vật cần giao <span class="count" id="g-count"></span></h2>
+              <span class="hint">Giao trong 7 ngày kể từ khi đặt. Cập nhật trạng thái để điểm bán theo dõi được.</span>
+            </div>
+          </div>
+          <ul class="gift-list" id="gifts"></ul>
+        </section>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Upload ---------- */
+  var drop = $('drop'), file = $('file');
+  function showErr(msg) {
+    var e = $('file-err');
+    e.hidden = !msg;
+    e.innerHTML = msg ? icon('circle-alert') + '<span>' + msg + '</span>' : '';
+  }
+  function start(f) {
+    if (!f) return;
+    if (!/\.(csv|xlsx)$/i.test(f.name)) { showErr('File "' + esc(f.name) + '" không đúng định dạng. Chọn file CSV hoặc XLSX theo file mẫu.'); return; }
+    if (f.size > 50 * 1024 * 1024) { showErr('File lớn hơn 50 MB. Chia thành nhiều file rồi nộp lại.'); return; }
+    showErr('');
+    $('drop-idle').hidden = true; $('drop-done').hidden = true; $('drop-busy').hidden = false;
+    $('busy-name').textContent = f.name;
+    var p = 0;
+    var t = setInterval(function () {
+      p = Math.min(100, p + 20);
+      $('bar-fill').style.width = p + '%';
+      $('bar').setAttribute('aria-valuenow', p);
+      $('busy-text').textContent = p < 100 ? 'Đang tải lên ' + p + '%' : 'Đang kiểm tra cấu trúc file';
+      if (p >= 100) {
+        clearInterval(t);
+        setTimeout(function () {
+          $('drop-busy').hidden = true;
+          var d = $('drop-done');
+          d.hidden = false;
+          d.innerHTML = '<span class="status pos-ink">' + icon('circle-check') + '<span>Đã nhận ' + esc(f.name) + '</span></span>' +
+            '<span class="hint">Cấu trúc file đúng mẫu. Sẽ vào lô 06:00 ngày 15/11/2026.</span>' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="again">Nộp file khác</button>';
+          $('again').addEventListener('click', function () { d.hidden = true; $('drop-idle').hidden = false; file.value = ''; file.focus(); });
+          $('again').focus();
+        }, 600);
+      }
+    }, 250);
+  }
+  file.addEventListener('change', function () { start(file.files && file.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+  drop.addEventListener('drop', function (e) { start(e.dataTransfer.files && e.dataTransfer.files[0]); });
+  $('template').addEventListener('click', function () { App.toast('File mẫu phiên bản 3 chưa có trong bản mẫu này.', 'info'); });
+  $('dl-errors').addEventListener('click', function () { App.toast('Danh sách 3 dòng lỗi sẽ tải về dạng CSV. Chưa có trong bản mẫu này.', 'info'); });
+
+  /* ---------- Nights ---------- */
+  var ST = {
+    ok: '<span class="pill pill-pos">' + icon('circle-check') + '<span>Hoàn tất</span></span>',
+    warn: '<span class="pill pill-warn">' + icon('triangle-alert') + '<span>Hoàn tất, có lỗi</span></span>',
+    late: '<span class="pill pill-warn">' + icon('flag') + '<span>Nộp sau 02:00</span></span>',
+    err: '<span class="pill pill-neg">' + icon('circle-x') + '<span>Lỗi, cả file bị dừng</span></span>'
+  };
+  var NIGHTS = [
+    ['13/11', 'MINHPHAT_20261113.csv', '01:24', 'warn', [1912, 4, 3, 51]],
+    ['12/11', 'MINHPHAT_20261112.csv', '00:58', 'ok', [1874, 0, 0, 47]],
+    ['11/11', 'MINHPHAT_20261111.csv', '02:31', 'late', [1790, 2, 0, 44]],
+    ['10/11', 'MINHPHAT_20261110.csv', '01:05', 'ok', [1655, 1, 0, 39]],
+    ['09/11', 'MINHPHAT_20261109.xlsx', '01:40', 'err', null],
+    ['08/11', 'MINHPHAT_20261108.csv', '00:47', 'ok', [1402, 0, 1, 36]],
+    ['07/11', 'MINHPHAT_20261107.csv', '01:15', 'ok', [1733, 0, 0, 42]]
+  ];
+  $('nights').innerHTML = NIGHTS.map(function (n) {
+    var c = n[4];
+    var cells = c ? c.map(function (v) { return '<td class="num count">' + fmt(v) + '</td>'; }).join('')
+      : '<td colspan="4" class="num muted">Không có số liệu</td>';
+    var row = '<tr' + (c ? '' : ' class="has-note"') + '><td>' + n[0] + '/2026</td><td class="xs file">' + n[1] + '</td><td>' + n[2] + '</td><td>' + ST[n[3]] + '</td>' + cells + '</tr>';
+    if (!c) row += '<tr class="night-note"><td colspan="8"><span class="status neg-ink">' + icon('circle-x') + '<span>Thiếu cột Mã SKU nên cả file bị dừng. Đã nộp lại lúc 09:12, 09/11 và tính vào lô 10/11.</span></span></td></tr>';
+    return row;
+  }).join('');
+
+  /* ---------- Mapping ---------- */
+  var MAPS = [
+    { code: 'MP-KH-2031', raw: 'NT KIM NGAN - 45 NGUYEN GIA THIEU', sug: 'Nhà thuốc Kim Ngân', addr: '45 Nguyễn Gia Thiều, TP Bắc Ninh', state: null },
+    { code: 'MP-KH-2044', raw: 'TAP HOA HUONG LAN', sug: 'Tạp hóa Hương Lan', addr: 'Đình Bảng, Từ Sơn', state: null },
+    { code: 'MP-KH-2052', raw: 'QT MINH DUC YEN PHONG', sug: 'Quầy thuốc Minh Đức', addr: 'Thị trấn Chờ, Yên Phong', state: null },
+    { code: 'MP-KH-2060', raw: 'NT AN BINH 2', sug: 'Nhà thuốc An Bình', addr: 'Phố Mới, Quế Võ', state: null }
+  ];
+  function renderMaps() {
+    $('maps').innerHTML = MAPS.map(function (m, i) {
+      var right = m.state === 'yes'
+        ? '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã xác nhận</span></span>'
+        : m.state === 'no'
+        ? '<span class="pill pill-neu">' + icon('x') + '<span>Đã báo không phải, nhãn hàng sẽ tạo điểm bán mới</span></span>'
+        : '<div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-map="' + i + '" data-v="no">Không phải</button><button type="button" class="btn btn-secondary btn-sm" data-map="' + i + '" data-v="yes">Đúng điểm bán này</button></div>';
+      return '<li><div class="map-row">' +
+        '<div class="two"><span class="cell-title">' + m.code + '</span><span class="cell-sub">Trên hóa đơn: ' + esc(m.raw) + '</span></div>' +
+        '<div class="two"><span>Gợi ý: ' + esc(m.sug) + '</span><span class="cell-sub">' + esc(m.addr) + '</span></div>' +
+        right + '</div></li>';
+    }).join('');
+    $('m-count').textContent = MAPS.filter(function (m) { return !m.state; }).length;
+  }
+  $('maps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-map]'); if (!b) return;
+    var i = +b.dataset.map;
+    MAPS[i].state = b.dataset.v;
+    renderMaps();
+    App.toast(MAPS[i].code + (b.dataset.v === 'yes' ? ' đã xác nhận là ' + MAPS[i].sug + '.' : ' đã báo không khớp.'));
+    var next = document.querySelector('[data-map]');
+    if (next) next.focus();
+  });
+
+  /* ---------- Gift orders ---------- */
+  var GIFT_ST = 'Chờ giao|Đang giao|Đã giao|Không giao được';
+  var GIFTS = [
+    { id: 'QH-0931', shop: 'Nhà thuốc Thiện Nhân', addr: '12 Lý Thái Tổ, TP Bắc Ninh', gift: 'Bình giữ nhiệt 500ml', qty: 1, pts: 1500, at: '09:10, 12/11/2026', st: 'Chờ giao' },
+    { id: 'QH-0928', shop: 'Tạp hóa Cô Hằng', addr: 'Đồng Kỵ, Từ Sơn', gift: 'Áo mưa in logo', qty: 2, pts: 1200, at: '16:45, 11/11/2026', st: 'Đang giao' },
+    { id: 'QH-0924', shop: 'Nhà thuốc Phương Linh', addr: 'Lim, Tiên Du', gift: 'Tủ đựng thuốc mini', qty: 1, pts: 8000, at: '10:20, 10/11/2026', st: 'Đang giao' },
+    { id: 'QH-0917', shop: 'Quầy thuốc Hoàng Yến', addr: 'Hồ, Thuận Thành', gift: 'Bình giữ nhiệt 500ml', qty: 1, pts: 1500, at: '14:05, 08/11/2026', st: 'Chờ giao' }
+  ];
+  function renderGifts() {
+    $('gifts').innerHTML = GIFTS.map(function (g, i) {
+      return '<li><div class="gift-row">' +
+        '<div class="two"><span class="cell-title">' + g.id + ', ' + esc(g.shop) + '</span><span class="cell-sub">' + esc(g.addr) + '</span></div>' +
+        '<div class="two"><span>' + esc(g.gift) + ' × ' + g.qty + '</span><span class="cell-sub"><span class="money">' + fmt(g.pts) + '</span> điểm, đặt lúc ' + g.at + '</span></div>' +
+        '<div>' + (g.st === 'Đã giao' ? '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã giao</span></span>' : g.st === 'Không giao được' ? '<span class="pill pill-neg">' + icon('circle-x') + '<span>Không giao được</span></span>' : g.st === 'Đang giao' ? '<span class="pill pill-neu">' + icon('truck') + '<span>Đang giao</span></span>' : '<span class="pill pill-warn">' + icon('clock') + '<span>Chờ giao</span></span>') + '</div>' +
+        '<div class="lb" data-gift="' + i + '" data-name="Cập nhật trạng thái ' + g.id + '" data-options="' + GIFT_ST + '" data-value="' + g.st + '"></div>' +
+      '</div></li>';
+    }).join('');
+    document.querySelectorAll('#gifts .lb').forEach(App.buildListbox);
+    $('g-count').textContent = GIFTS.filter(function (g) { return g.st === 'Chờ giao' || g.st === 'Đang giao'; }).length;
+  }
+  $('gifts').addEventListener('lb-change', function (e) {
+    var lb = e.target.closest('[data-gift]'); if (!lb) return;
+    var g = GIFTS[+lb.dataset.gift];
+    g.st = e.detail.value;
+    renderGifts();
+    App.toast(g.id + ': ' + g.st + (g.st === 'Không giao được' ? '. Nhãn hàng sẽ liên hệ điểm bán và hoàn điểm nếu cần.' : '.'));
+    var again = document.querySelector('[data-gift="' + GIFTS.indexOf(g) + '"] .lb-trigger');
+    if (again) again.focus();
+  });
+
+  /* Keep the sidebar's current item in sync with the section in view */
+  document.getElementById('sidebar').addEventListener('click', function (e) {
+    var a = e.target.closest('.nav-item'); if (!a) return;
+    document.querySelectorAll('.nav-item').forEach(function (n) { n.removeAttribute('aria-current'); });
+    a.setAttribute('aria-current', 'page');
+  });
+
+  renderMaps();
+  renderGifts();
+})();
+</script>
+</body>
+</html>

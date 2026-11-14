@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ví quà | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .group { margin-top: var(--space-6); }
+    .group:first-child { margin-top: var(--space-2); }
+    .group-head { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); margin-bottom: var(--space-2); }
+    .wv { overflow: hidden; }
+    .wv-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      min-height: 72px;
+      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+    .wv-toggle:active { background: var(--color-raised); }
+    @media (hover: hover) { .wv-toggle:hover { background: var(--color-raised); } }
+    .wv-toggle:focus-visible { outline: var(--focus-width) solid var(--color-text); outline-offset: -3px; }
+    .wv-toggle[aria-expanded="true"] { background: var(--color-tint); color: var(--color-tint-ink); }
+    .wv-title { display: block; font-weight: var(--weight-semibold); }
+    .wv-sub { display: flex; }
+    .wv-chev { color: var(--color-muted); --od-icon-size: 20px; transition: transform var(--dur-base) var(--ease-out); }
+    .wv-toggle[aria-expanded="true"] .wv-chev { transform: rotate(180deg); color: currentColor; }
+    .wv-panel { padding: var(--space-4); border-top: var(--border-hairline) solid var(--color-border); animation: reveal var(--dur-base) var(--ease-out); }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .qr-wrap { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+    .qr { display: block; width: 192px; height: 192px; }
+    .qr path { fill: var(--color-text); }
+    .code-row { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-4); }
+    .code-row > .od-field { justify-self: stretch; }
+    /* Full-width line: stays on one line at 320px and up; wraps (never clips) only if text is scaled very large. */
+    .code-text { display: block; max-width: 100%; font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: anywhere; }
+    .copied { min-height: 21px; font-size: var(--text-caption); }
+    .steps { display: grid; gap: var(--space-2); counter-reset: step; margin-top: var(--space-3); }
+    .steps li { display: flex; gap: var(--space-3); font-size: var(--text-caption); line-height: var(--leading-body); counter-increment: step; }
+    .steps li::before {
+      content: counter(step);
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-raised);
+      font-weight: var(--weight-semibold);
+    }
+    .panel-title { font-size: var(--text-body); font-weight: var(--weight-semibold); margin-top: var(--space-5); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <div class="board">
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 7: Ví quà<small>Voucher Co.opmart đang mở, có mã QR và hướng dẫn dùng</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <h1 class="topbar-title">Ví quà</h1>
+              </header>
+              <div class="od-scroll scroll" data-wallet>
+
+                <section class="group" aria-labelledby="g-ready">
+                  <h2 class="group-head" id="g-ready">Dùng được (1)</h2>
+                  <div class="card wv">
+                    <button class="wv-toggle" type="button" aria-expanded="true" aria-controls="wv-1" data-toggle>
+                      <span class="tile" aria-hidden="true">C</span>
+                      <span class="od-field od-fill">
+                        <span class="wv-title">Voucher Co.opmart <span class="num od-nowrap">200.000 ₫</span></span>
+                        <span class="wv-sub status status-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Còn hiệu lực đến 31/12/2026</span></span>
+                      </span>
+                      <svg class="od-icon wv-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <div class="wv-panel" id="wv-1" role="region" aria-label="Chi tiết voucher Co.opmart 200.000 ₫">
+                      <div class="qr-wrap">
+                        <svg class="qr" viewBox="0 0 29 29" role="img" aria-label="Mã QR của voucher UBX-7Q4K-2M9P" shape-rendering="crispEdges" data-qr="UBX-7Q4K-2M9P"></svg>
+                        <span class="caption">Đưa mã này cho nhân viên thu ngân quét</span>
+                      </div>
+                      <div class="code-row">
+                        <span class="od-field">
+                          <span class="caption">Mã voucher</span>
+                          <span class="code-text" data-code>UBX-7Q4K-2M9P</span>
+                        </span>
+                        <button class="btn btn-secondary" type="button" data-copy>
+                          <svg class="od-icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Sao chép</span>
+                        </button>
+                      </div>
+                      <p class="copied status status-positive" aria-live="polite" data-copied></p>
+                      <dl class="kv" style="margin-top:var(--space-2)">
+                        <div><dt>Hạn dùng</dt><dd class="num">31/12/2026</dd></div>
+                        <div><dt>Đổi lúc</dt><dd class="num">15:32, 13/11/2026 (2.000 điểm)</dd></div>
+                      </dl>
+                      <h3 class="panel-title">Cách dùng</h3>
+                      <ol class="steps">
+                        <li>Mở voucher này khi thanh toán tại quầy thu ngân Co.opmart.</li>
+                        <li>Cho nhân viên quét mã QR, hoặc đọc mã UBX-7Q4K-2M9P.</li>
+                        <li>Mỗi mã dùng một lần cho một hóa đơn. Phần chưa dùng hết không được hoàn lại và không đổi thành tiền mặt.</li>
+                      </ol>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="group" aria-labelledby="g-wait">
+                  <h2 class="group-head" id="g-wait">Đang chờ mã (1)</h2>
+                  <div class="card wv">
+                    <button class="wv-toggle" type="button" aria-expanded="false" aria-controls="wv-2" data-toggle>
+                      <span class="tile" aria-hidden="true">C</span>
+                      <span class="od-field od-fill">
+                        <span class="wv-title">Voucher Co.opmart <span class="num od-nowrap">200.000 ₫</span></span>
+                        <span class="wv-sub status status-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Đang xử lý, 2.000 điểm đang giữ</span></span>
+                      </span>
+                      <svg class="od-icon wv-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <div class="wv-panel" id="wv-2" role="region" aria-label="Chi tiết yêu cầu đang xử lý" hidden>
+                      <p class="caption">Đang xử lý, chúng tôi sẽ thông báo khi có mã. Mã yêu cầu DQ-261114-0381, gửi lúc 09:12, 14/11/2026.</p>
+                      <a class="link" href="06-doi-qua-dang-xu-ly.html" style="padding:0">Xem chi tiết yêu cầu</a>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="group" aria-labelledby="g-used">
+                  <h2 class="group-head" id="g-used">Đã dùng (1)</h2>
+                  <div class="card wv">
+                    <button class="wv-toggle" type="button" aria-expanded="false" aria-controls="wv-3" data-toggle>
+                      <span class="tile" aria-hidden="true">B</span>
+                      <span class="od-field od-fill">
+                        <span class="wv-title">Voucher Bách hóa Xanh <span class="num od-nowrap">100.000 ₫</span></span>
+                        <span class="wv-sub status status-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Đã dùng ngày 02/11/2026</span></span>
+                      </span>
+                      <svg class="od-icon wv-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </button>
+                    <div class="wv-panel" id="wv-3" role="region" aria-label="Chi tiết voucher đã dùng" hidden>
+                      <dl class="kv">
+                        <div><dt>Mã voucher</dt><dd class="num">BHX-3K8D-6TQ2</dd></div>
+                        <div><dt>Dùng tại</dt><dd>Bách hóa Xanh, 10:48, 02/11/2026</dd></div>
+                      </dl>
+                    </div>
+                  </div>
+                </section>
+
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:20</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    /* Disclosure rows */
+    var wallet = document.querySelector("[data-wallet]");
+    wallet.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-toggle]");
+      if (!t) return;
+      var panel = document.getElementById(t.getAttribute("aria-controls"));
+      var open = t.getAttribute("aria-expanded") === "true";
+      t.setAttribute("aria-expanded", open ? "false" : "true");
+      if (panel) panel.hidden = open;
+    });
+
+    /* Copy code */
+    var copyBtn = document.querySelector("[data-copy]");
+    var copied = document.querySelector("[data-copied]");
+    copyBtn.addEventListener("click", function () {
+      var text = document.querySelector("[data-code]").textContent;
+      function done(ok) {
+        copied.innerHTML = ok
+          ? OD.icon("check") + "<span>Đã sao chép mã " + OD.escapeHtml(text) + "</span>"
+          : "<span>Chưa sao chép được. Hãy nhấn giữ vào mã để chọn và sao chép.</span>";
+        copied.className = "copied status " + (ok ? "status-positive" : "status-muted");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+
+    /* QR placeholder: a deterministic grid with three finder squares (not a scannable code) */
+    var svg = document.querySelector("[data-qr]");
+    var seed = 0;
+    String(svg.getAttribute("data-qr")).split("").forEach(function (c) { seed = (seed * 31 + c.charCodeAt(0)) >>> 0; });
+    function rnd() { seed ^= seed << 13; seed >>>= 0; seed ^= seed >> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; }
+    var N = 25, Q = 2, d = "";
+    function inFinder(x, y) {
+      return (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    }
+    function finderDark(x, y) {
+      var fx = x >= N - 8 ? x - (N - 7) : x, fy = y >= N - 8 ? y - (N - 7) : y;
+      if (fx < 0 || fy < 0 || fx > 6 || fy > 6) return false;
+      if (fx === 0 || fy === 0 || fx === 6 || fy === 6) return true;
+      return fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4;
+    }
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var dark = inFinder(x, y) ? finderDark(x, y) : (y === 6 || x === 6) ? (x + y) % 2 === 0 : rnd() > 0.52;
+        if (dark) d += "M" + (x + Q) + " " + (y + Q) + "h1v1h-1z";
+      }
+    }
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+  })();
+  </script>
+</body>
+</html>

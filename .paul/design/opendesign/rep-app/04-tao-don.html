@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>04 Tạo đơn hàng | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .npp { display: flex; align-items: center; gap: var(--space-3); }
+    .npp-body { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .npp-body > * { display: block; }
+    .product { display: grid; gap: var(--space-3); padding: var(--space-4); }
+    .product-body { display: grid; gap: 2px; min-width: 0; }
+    .product-body > * { display: block; }
+    .product-body .chip { display: inline-flex; justify-self: start; margin-top: var(--space-1); }
+    .product-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .line-total { display: grid; gap: 0; min-width: 0; }
+    .line-total > * { display: block; }
+    .totals { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+    .totals-left { display: grid; gap: 0; min-width: 0; }
+    .totals-left > * { display: block; }
+    .totals-amount { font-size: var(--text-headline); font-weight: var(--weight-semibold); line-height: var(--leading-tight); white-space: nowrap; }
+    .target-line { white-space: normal; align-items: flex-start; }
+    .target-line .od-icon { margin-top: 1px; }
+    .order-lines { display: grid; gap: var(--space-3); }
+    .order-line { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+    .order-line-body { display: grid; gap: 0; min-width: 0; flex: 1 1 0; }
+    .order-line-body > * { display: block; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .order-total { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--border-hairline) solid var(--color-border); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 4/6</p>
+    <h1 class="board-title">Tạo đơn hàng</h1>
+    <p class="board-desc">Đơn cho Nhà thuốc Phúc Khang, giao qua NPP Minh Phát. Tổng tiền cập nhật ngay khi đổi số lượng. Bên phải là trạng thái mất mạng: đơn được lưu trên máy và đánh dấu Chờ gửi.</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+
+    <!-- ===== Phone A: create order ===== -->
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định</h2>
+        <p class="board-label-note">Đổi số lượng, tổng tiền và tiến độ mục tiêu đổi theo. Bấm Gửi đơn để gửi đến NPP.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-order>
+              <header class="appbar" data-appbar data-title="Tạo đơn hàng" data-subtitle="Nhà thuốc Phúc Khang" data-back="03-chi-tiet-diem-ban.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <section class="card npp" aria-label="Nhà phân phối">
+                    <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-truck"/></svg></span>
+                    <div class="npp-body">
+                      <span class="caption">Nhà phân phối nhận đơn</span>
+                      <span class="body-strong">NPP Minh Phát</span>
+                      <span class="caption">Giao trong 24 giờ, thanh toán khi nhận hàng</span>
+                    </div>
+                  </section>
+                  <section class="section" aria-labelledby="prod-title">
+                    <div class="section-head">
+                      <h2 class="section-title" id="prod-title">Sản phẩm</h2>
+                      <p class="caption">Giá đã gồm VAT</p>
+                    </div>
+                    <ul class="list" data-products></ul>
+                  </section>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar" data-order-bar>
+                  <div class="totals">
+                    <div class="totals-left">
+                      <span class="caption">Tổng cộng</span>
+                      <span class="caption" data-count>3 sản phẩm, 40 đơn vị</span>
+                    </div>
+                    <p class="totals-amount num" data-total aria-live="polite">1.082.000&nbsp;₫</p>
+                  </div>
+                  <p class="status tone-positive target-line" data-target><svg class="od-icon" aria-hidden="true"><use href="#i-award"/></svg><span>Đơn này đủ mục tiêu: nhận thêm 1.000 điểm khi NPP giao hàng</span></p>
+                  <button type="button" class="btn btn-primary btn-block" data-send>Gửi đơn</button>
+                </div>
+                <div class="action-bar" data-order-done hidden>
+                  <p class="status tone-positive target-line" role="status"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span data-done-text>Đã gửi đơn DH-141126-0418 đến NPP Minh Phát lúc 09:41</span></p>
+                  <a class="btn btn-primary btn-block" href="01-tuyen-hom-nay.html">Về tuyến hôm nay</a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="donhang"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:40</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Phone B: offline, saved on device ===== -->
+    <section class="board-item" aria-labelledby="lbl-b">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-b">Biến thể: Ngoại tuyến</h2>
+        <p class="board-label-note">Bấm Gửi đơn khi mất mạng: đơn lưu trên máy, đánh dấu Chờ gửi, tự gửi đúng một lần khi có mạng.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="appbar" data-appbar data-title="Tạo đơn hàng" data-subtitle="Nhà thuốc Phúc Khang" data-back="03-chi-tiet-diem-ban.html" data-sync="offline" data-sync-text="Ngoại tuyến, 4 mục chờ gửi"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="banner tone-warning" role="status">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-hard-drive"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title">Đơn được lưu trên máy và sẽ gửi khi có mạng</p>
+                      <p class="banner-text">Bạn không cần gửi lại. Đơn chỉ được gửi một lần đến NPP Minh Phát, kể cả khi mạng chập chờn.</p>
+                    </div>
+                  </div>
+                  <section class="card card-stack" aria-labelledby="saved-title">
+                    <div class="order-head">
+                      <h2 class="section-title" id="saved-title">Đơn DH-141126-0418</h2>
+                      <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Chờ gửi</span></span>
+                    </div>
+                    <p class="caption">Lưu lúc 09:41, 14/11/2026. Nhận: NPP Minh Phát</p>
+                    <div class="order-lines">
+                      <div class="order-line">
+                        <div class="order-line-body"><span class="body-strong">Siro ho Bổ Phế Sao Mai 125 ml</span><span class="caption num">6 chai × 45.000&nbsp;₫</span></div>
+                        <span class="num">270.000&nbsp;₫</span>
+                      </div>
+                      <div class="order-line">
+                        <div class="order-line-body"><span class="body-strong">Oresol Sao Mai, hộp 20 gói</span><span class="caption num">10 hộp × 38.000&nbsp;₫</span></div>
+                        <span class="num">380.000&nbsp;₫</span>
+                      </div>
+                      <div class="order-line">
+                        <div class="order-line-body"><span class="body-strong">Dầu gió Sao Mai 12 ml</span><span class="caption num">24 chai × 18.000&nbsp;₫</span></div>
+                        <span class="num">432.000&nbsp;₫</span>
+                      </div>
+                    </div>
+                    <div class="order-total">
+                      <span class="body-strong">Tổng cộng</span>
+                      <span class="totals-amount num">1.082.000&nbsp;₫</span>
+                    </div>
+                  </section>
+                  <p class="caption">Đơn được tạo theo dữ liệu điểm lúc 06:00, 14/11. Điểm thưởng sẽ được tính khi NPP xác nhận giao.</p>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <a class="btn btn-primary btn-block" href="01-tuyen-hom-nay.html">Về tuyến hôm nay</a>
+                  <a class="btn btn-secondary btn-block" href="05-dong-bo.html">Xem hàng chờ gửi</a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="donhang"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:41</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TARGET_GAP = 250000;
+  var PRODUCTS = [
+    { id: 'siro', name: 'Siro ho Bổ Phế Sao Mai 125 ml', unit: 'chai', price: 45000, qty: 6, chip: 'Thưởng x2 điểm' },
+    { id: 'men', name: 'Men vi sinh Sao Mai Bio, hộp 20 gói', unit: 'hộp', price: 66000, qty: 0, chip: 'Thiếu trong combo' },
+    { id: 'vitc', name: 'Vitamin C sủi Sao Mai 1000 mg, tuýp 20 viên', unit: 'tuýp', price: 52000, qty: 0, chip: 'Thiếu trong combo' },
+    { id: 'oresol', name: 'Oresol Sao Mai, hộp 20 gói', unit: 'hộp', price: 38000, qty: 10 },
+    { id: 'daugio', name: 'Dầu gió Sao Mai 12 ml', unit: 'chai', price: 18000, qty: 24 },
+    { id: 'nuocmuoi', name: 'Nước muối sinh lý Sao Mai 500 ml', unit: 'chai', price: 7500, qty: 0 }
+  ];
+  var MAX_QTY = 999;
+
+  document.querySelectorAll('[data-order]').forEach(function (app) {
+    var list = app.querySelector('[data-products]');
+    var totalEl = app.querySelector('[data-total]');
+    var countEl = app.querySelector('[data-count]');
+    var targetEl = app.querySelector('[data-target]');
+    var sendBtn = app.querySelector('[data-send]');
+    var bar = app.querySelector('[data-order-bar]');
+    var done = app.querySelector('[data-order-done]');
+    var state = PRODUCTS.map(function (p) { return Object.assign({}, p); });
+    var locked = false;
+
+    list.innerHTML = state.map(function (p) {
+      var e = App.escapeHtml;
+      return '<li class="product" data-id="' + p.id + '">' +
+        '<div class="product-body">' +
+          '<p class="body-strong">' + e(p.name) + '</p>' +
+          '<p class="caption num">' + App.money(p.price) + '/' + e(p.unit) + '</p>' +
+          (p.chip ? '<span class="chip">' + e(p.chip) + '</span>' : '') +
+        '</div>' +
+        '<div class="product-foot">' +
+          '<div class="line-total"><span class="caption">Thành tiền</span><span class="body-strong num" data-line></span></div>' +
+          '<div class="stepper" role="group" aria-label="Số lượng ' + e(p.name) + '">' +
+            '<button type="button" class="stepper-btn" data-step="-1" aria-label="Bớt 1 ' + e(p.unit) + ' ' + e(p.name) + '">' + App.icon('minus') + '</button>' +
+            '<input class="stepper-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Số ' + e(p.unit) + ' ' + e(p.name) + '" value="' + p.qty + '" data-qty />' +
+            '<button type="button" class="stepper-btn" data-step="1" aria-label="Thêm 1 ' + e(p.unit) + ' ' + e(p.name) + '">' + App.icon('plus') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+
+    function find(id) { return state.filter(function (p) { return p.id === id; })[0]; }
+
+    function render() {
+      var total = 0, lines = 0, units = 0;
+      state.forEach(function (p) {
+        var row = list.querySelector('[data-id="' + p.id + '"]');
+        var sub = p.qty * p.price;
+        total += sub;
+        if (p.qty > 0) { lines += 1; units += p.qty; }
+        row.querySelector('[data-line]').textContent = App.money(sub);
+        var input = row.querySelector('[data-qty]');
+        if (document.activeElement !== input) input.value = String(p.qty);
+        row.querySelector('[data-step="-1"]').disabled = locked || p.qty <= 0;
+        row.querySelector('[data-step="1"]').disabled = locked || p.qty >= MAX_QTY;
+        input.disabled = locked;
+      });
+      totalEl.textContent = App.money(total);
+      countEl.textContent = lines === 0 ? 'Chưa chọn sản phẩm' : lines + ' sản phẩm, ' + App.num(units) + ' đơn vị';
+      if (total === 0) {
+        targetEl.className = 'status tone-muted target-line';
+        targetEl.innerHTML = App.icon('info') + '<span>Chọn ít nhất 1 sản phẩm để gửi đơn</span>';
+      } else if (total >= TARGET_GAP) {
+        targetEl.className = 'status tone-positive target-line';
+        targetEl.innerHTML = App.icon('award') + '<span>Đơn này đủ mục tiêu: nhận thêm 1.000 điểm khi NPP giao hàng</span>';
+      } else {
+        targetEl.className = 'status tone-text target-line';
+        targetEl.innerHTML = App.icon('award') + '<span>Còn ' + App.money(TARGET_GAP - total) + ' doanh số để nhận thêm 1.000 điểm</span>';
+      }
+      sendBtn.disabled = locked || total === 0;
+    }
+
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-step]');
+      if (!btn || locked) return;
+      var p = find(btn.closest('[data-id]').dataset.id);
+      p.qty = Math.max(0, Math.min(MAX_QTY, p.qty + Number(btn.dataset.step)));
+      render();
+    });
+    list.addEventListener('input', function (e) {
+      var input = e.target.closest('[data-qty]');
+      if (!input) return;
+      var digits = input.value.replace(/\D/g, '').slice(0, 3);
+      input.value = digits;
+      var p = find(input.closest('[data-id]').dataset.id);
+      p.qty = digits === '' ? 0 : Math.min(MAX_QTY, Number(digits));
+      render();
+    });
+    list.addEventListener('focusout', function (e) {
+      if (e.target.matches('[data-qty]')) render();
+    });
+    list.addEventListener('keydown', function (e) {
+      var input = e.target.closest('[data-qty]');
+      if (!input || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      var p = find(input.closest('[data-id]').dataset.id);
+      p.qty = Math.max(0, Math.min(MAX_QTY, p.qty + (e.key === 'ArrowUp' ? 1 : -1)));
+      input.value = String(p.qty);
+      render();
+    });
+
+    sendBtn.addEventListener('click', function () {
+      App.busy(sendBtn, 'Đang gửi đơn');
+      setTimeout(function () {
+        locked = true;
+        App.idle(sendBtn);
+        render();
+        bar.hidden = true;
+        done.hidden = false;
+        done.querySelector('a').focus();
+        App.toast(sendBtn, 'NPP Minh Phát đã nhận đơn, tổng ' + totalEl.textContent + '.');
+      }, 1100);
+    });
+
+    render();
+  });
+})();
+</script>
+</body>
+</html>

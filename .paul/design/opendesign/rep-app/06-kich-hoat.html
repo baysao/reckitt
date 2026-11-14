@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>06 Kích hoạt điểm bán | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .intro { display: grid; gap: var(--space-1); }
+    .intro > * { display: block; }
+    .match {
+      display: grid; gap: var(--space-2);
+      padding: var(--space-4);
+      background: var(--color-tint); color: var(--color-tint-ink);
+      border: var(--border-hairline) solid var(--color-tint-border);
+      border-radius: var(--radius-card);
+    }
+    .match > :not(.status) { display: block; }
+    .match .caption { color: var(--color-tint-ink); }
+    .match .status { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--color-tint-ink); white-space: normal; }
+    .match .status .od-icon { margin-top: 1px; }
+    .match-name { font-size: var(--text-lead); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
+    .nomatch { display: grid; gap: var(--space-3); }
+    .nomatch > * { display: block; }
+    .request-form { display: grid; gap: var(--space-4); padding: var(--space-4); }
+    .action-note { font-size: var(--text-caption); color: var(--color-muted); line-height: var(--leading-snug); }
+    .code-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .find-btn { flex: none; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 6/6</p>
+    <h1 class="board-title">Kích hoạt điểm bán</h1>
+    <p class="board-desc">Kích hoạt ngay tại quầy: nhập số điện thoại của chủ điểm bán, hệ thống đối chiếu danh sách điểm bán của thương hiệu, chủ điểm bán đọc mã 6 số vừa nhận. Bên phải là trường hợp không tìm thấy số.</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+
+    <!-- ===== Phone A: matched ===== -->
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định: tìm thấy điểm bán</h2>
+        <p class="board-label-note">Nhập đủ 6 số để bật nút Xác nhận kích hoạt.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-activate data-sfx="a">
+              <header class="appbar" data-appbar data-title="Kích hoạt điểm bán" data-back="01-tuyen-hom-nay.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="intro">
+                    <p class="caption">Bước 1/2</p>
+                    <h2 class="title">Tìm điểm bán theo số điện thoại chủ</h2>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="phone-a">Số điện thoại chủ điểm bán <span class="field-req">(bắt buộc)</span></label>
+                    <div class="input-row">
+                      <input class="input" id="phone-a" type="tel" inputmode="tel" autocomplete="off" value="0908 336 214" aria-describedby="phone-a-help" data-phone-input />
+                      <button type="button" class="btn btn-secondary find-btn" data-find><svg class="od-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Tìm</span></button>
+                    </div>
+                    <p class="field-help" id="phone-a-help">Số đã đăng ký với thương hiệu, 10 số.</p>
+                    <p class="field-error" data-phone-error hidden></p>
+                  </div>
+                  <div data-result aria-live="polite"></div>
+                  <section class="section" data-code-step hidden aria-labelledby="code-title-a">
+                    <div class="intro">
+                      <p class="caption">Bước 2/2</p>
+                      <h2 class="title" id="code-title-a">Nhập mã chủ điểm bán đọc</h2>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="code-a">Mã kích hoạt 6 số <span class="field-req">(bắt buộc)</span></label>
+                      <input class="input input-code" id="code-a" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="code-a-help" data-code-input />
+                      <p class="field-help" id="code-a-help" data-code-help>Mã đã gửi bằng tin nhắn đến 0908 *** 214 lúc 09:51, hiệu lực 5 phút.</p>
+                      <p class="field-error" data-code-error hidden></p>
+                    </div>
+                    <div class="code-actions">
+                      <button type="button" class="btn btn-text" data-resend>Gửi lại mã</button>
+                    </div>
+                  </section>
+                  <div class="banner tone-positive" data-success hidden role="status">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title" data-success-title>Đã kích hoạt</p>
+                      <p class="banner-text" data-success-text></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar" data-confirm-bar>
+                  <p class="action-note" data-confirm-note>Nhập mã 6 số để kích hoạt.</p>
+                  <button type="button" class="btn btn-primary btn-block" data-confirm disabled>Xác nhận kích hoạt</button>
+                </div>
+                <div class="action-bar" data-done-bar hidden>
+                  <a class="btn btn-primary btn-block" href="01-tuyen-hom-nay.html">Về tuyến hôm nay</a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:52</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Phone B: no match ===== -->
+    <section class="board-item" aria-labelledby="lbl-b">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-b">Biến thể: không tìm thấy</h2>
+        <p class="board-label-note">Số không có trong danh sách thương hiệu. Có đường dẫn gửi yêu cầu thêm điểm bán mới.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-activate data-sfx="b">
+              <header class="appbar" data-appbar data-title="Kích hoạt điểm bán" data-back="01-tuyen-hom-nay.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="intro">
+                    <p class="caption">Bước 1/2</p>
+                    <h2 class="title">Tìm điểm bán theo số điện thoại chủ</h2>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="phone-b">Số điện thoại chủ điểm bán <span class="field-req">(bắt buộc)</span></label>
+                    <div class="input-row">
+                      <input class="input" id="phone-b" type="tel" inputmode="tel" autocomplete="off" value="0912 457 380" aria-describedby="phone-b-help" data-phone-input />
+                      <button type="button" class="btn btn-secondary find-btn" data-find><svg class="od-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Tìm</span></button>
+                    </div>
+                    <p class="field-help" id="phone-b-help">Số đã đăng ký với thương hiệu, 10 số.</p>
+                    <p class="field-error" data-phone-error hidden></p>
+                  </div>
+                  <div data-result aria-live="polite"></div>
+                  <section class="section" data-code-step hidden aria-labelledby="code-title-b">
+                    <div class="intro">
+                      <p class="caption">Bước 2/2</p>
+                      <h2 class="title" id="code-title-b">Nhập mã chủ điểm bán đọc</h2>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="code-b">Mã kích hoạt 6 số <span class="field-req">(bắt buộc)</span></label>
+                      <input class="input input-code" id="code-b" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="code-b-help" data-code-input />
+                      <p class="field-help" id="code-b-help" data-code-help></p>
+                      <p class="field-error" data-code-error hidden></p>
+                    </div>
+                    <div class="code-actions">
+                      <button type="button" class="btn btn-text" data-resend>Gửi lại mã</button>
+                    </div>
+                  </section>
+                  <div class="banner tone-positive" data-success hidden role="status">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title" data-success-title>Đã kích hoạt</p>
+                      <p class="banner-text" data-success-text></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar" data-confirm-bar>
+                  <p class="action-note" data-confirm-note>Cần tìm thấy điểm bán trước khi kích hoạt.</p>
+                  <button type="button" class="btn btn-primary btn-block" data-confirm disabled>Xác nhận kích hoạt</button>
+                </div>
+                <div class="action-bar" data-done-bar hidden>
+                  <a class="btn btn-primary btn-block" href="01-tuyen-hom-nay.html">Về tuyến hôm nay</a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:54</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* Brand shop list (excerpt) used for matching at the counter. */
+  var SHOPS = {
+    '0908336214': { name: 'Nhà thuốc Thiên Phúc', address: '78 Lý Tự Trọng, P. Bến Thành, TP.HCM', code: 'HCM-BT-0457', owner: 'anh Trần Quốc Bảo' },
+    '0903412785': { name: 'Nhà thuốc Phúc Khang', address: '36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM', code: 'HCM-BT-0312', owner: 'chị Nguyễn Thị Hạnh', active: true }
+  };
+  var e = App.escapeHtml;
+
+  function digitsOf(v) { return String(v).replace(/\D/g, ''); }
+  function formatPhone(d) { return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7) : d; }
+  function maskPhone(d) { return d.slice(0, 4) + ' *** ' + d.slice(7); }
+
+  document.querySelectorAll('[data-activate]').forEach(function (app) {
+    var sfx = app.dataset.sfx;
+    var phoneInput = app.querySelector('[data-phone-input]');
+    var findBtn = app.querySelector('[data-find]');
+    var phoneError = app.querySelector('[data-phone-error]');
+    var result = app.querySelector('[data-result]');
+    var codeStep = app.querySelector('[data-code-step]');
+    var codeInput = app.querySelector('[data-code-input]');
+    var codeHelp = app.querySelector('[data-code-help]');
+    var codeError = app.querySelector('[data-code-error]');
+    var confirmBtn = app.querySelector('[data-confirm]');
+    var confirmNote = app.querySelector('[data-confirm-note]');
+    var confirmBar = app.querySelector('[data-confirm-bar]');
+    var doneBar = app.querySelector('[data-done-bar]');
+    var success = app.querySelector('[data-success]');
+    var matched = null;
+    var currentDigits = '';
+
+    function showError(el, input, message) {
+      el.innerHTML = App.icon('circle-x') + '<span>' + e(message) + '</span>';
+      el.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      var help = input.getAttribute('aria-describedby').split(' ')[0];
+      if (!el.id) el.id = input.id + '-error';
+      input.setAttribute('aria-describedby', help + ' ' + el.id);
+    }
+    function clearError(el, input) {
+      el.hidden = true;
+      el.textContent = '';
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', input.getAttribute('aria-describedby').split(' ')[0]);
+    }
+
+    function updateConfirm() {
+      var ok = Boolean(matched) && digitsOf(codeInput.value).length === 6;
+      confirmBtn.disabled = !ok;
+      if (!matched) confirmNote.textContent = 'Cần tìm thấy điểm bán trước khi kích hoạt.';
+      else if (ok) confirmNote.textContent = 'Mã đủ 6 số. Bấm để kích hoạt ' + matched.name + '.';
+      else confirmNote.textContent = 'Nhập mã 6 số để kích hoạt.';
+    }
+
+    function lookup(focusResult) {
+      var d = digitsOf(phoneInput.value);
+      matched = null;
+      codeStep.hidden = true;
+      result.innerHTML = '';
+      if (d.length !== 10 || d.charAt(0) !== '0') {
+        showError(phoneError, phoneInput, 'Số điện thoại cần đủ 10 số và bắt đầu bằng 0, ví dụ 0908 336 214.');
+        updateConfirm();
+        return;
+      }
+      clearError(phoneError, phoneInput);
+      phoneInput.value = formatPhone(d);
+      currentDigits = d;
+      var shop = SHOPS[d];
+      if (shop && !shop.active) {
+        matched = shop;
+        result.innerHTML =
+          '<div class="match" tabindex="-1">' +
+            '<p class="status">' + App.icon('circle-check') + '<span>Khớp danh sách điểm bán của thương hiệu</span></p>' +
+            '<p class="match-name">' + e(shop.name) + '</p>' +
+            '<p class="caption">' + e(shop.address) + '</p>' +
+            '<p class="caption">Mã điểm bán ' + e(shop.code) + ', chủ: ' + e(shop.owner) + '</p>' +
+          '</div>';
+        codeStep.hidden = false;
+        codeHelp.textContent = 'Mã đã gửi bằng tin nhắn đến ' + maskPhone(d) + ' lúc 09:51, hiệu lực 5 phút. Nhờ chủ điểm bán đọc to mã.';
+      } else if (shop && shop.active) {
+        result.innerHTML =
+          '<div class="banner tone-info" tabindex="-1"><svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg><div class="banner-body">' +
+          '<p class="banner-title">' + e(shop.name) + ' đã được kích hoạt</p>' +
+          '<p class="banner-text">Số này đã kích hoạt từ trước, không cần làm lại.</p></div></div>';
+      } else {
+        result.innerHTML =
+          '<div class="nomatch">' +
+            '<div class="banner tone-negative" tabindex="-1">' + App.icon('circle-x') +
+              '<div class="banner-body">' +
+                '<p class="banner-title">Không tìm thấy điểm bán với số này</p>' +
+                '<p class="banner-text">Số ' + e(formatPhone(d)) + ' không có trong danh sách điểm bán của thương hiệu. Kiểm tra lại số với chủ điểm bán, hoặc gửi yêu cầu thêm điểm bán mới để quản lý vùng duyệt.</p>' +
+                '<div class="banner-actions"><button type="button" class="btn btn-text" data-request-open aria-expanded="false" aria-controls="request-' + sfx + '">Yêu cầu thêm điểm bán mới</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card request-form" id="request-' + sfx + '" data-request-form hidden>' +
+              '<div class="field"><label class="field-label" for="req-name-' + sfx + '">Tên điểm bán <span class="field-req">(bắt buộc)</span></label>' +
+                '<input class="input" id="req-name-' + sfx + '" type="text" autocomplete="off" aria-describedby="req-name-' + sfx + '-help" data-req-name />' +
+                '<p class="field-help" id="req-name-' + sfx + '-help">Ghi đúng như biển hiệu, ví dụ Tạp hóa Kim Liên.</p>' +
+                '<p class="field-error" data-req-name-error hidden></p></div>' +
+              '<div class="field"><label class="field-label" for="req-addr-' + sfx + '">Địa chỉ <span class="field-req">(bắt buộc)</span></label>' +
+                '<input class="input" id="req-addr-' + sfx + '" type="text" autocomplete="off" aria-describedby="req-addr-' + sfx + '-help" data-req-addr />' +
+                '<p class="field-help" id="req-addr-' + sfx + '-help">Số nhà, tên đường, phường.</p>' +
+                '<p class="field-error" data-req-addr-error hidden></p></div>' +
+              '<button type="button" class="btn btn-secondary btn-block" data-request-send>Gửi yêu cầu</button>' +
+            '</div>' +
+            '<div class="banner tone-positive" data-request-done hidden role="status">' + App.icon('circle-check') +
+              '<div class="banner-body"><p class="banner-title">Đã gửi yêu cầu thêm điểm bán</p><p class="banner-text" data-request-done-text></p></div>' +
+            '</div>' +
+          '</div>';
+      }
+      updateConfirm();
+      if (focusResult) {
+        var target = result.querySelector('[tabindex="-1"]');
+        if (target) target.focus();
+      }
+    }
+
+    findBtn.addEventListener('click', function () { lookup(true); });
+    phoneInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); lookup(true); }
+    });
+
+    codeInput.addEventListener('input', function () {
+      codeInput.value = digitsOf(codeInput.value).slice(0, 6);
+      if (codeInput.value.length === 6) clearError(codeError, codeInput);
+      updateConfirm();
+    });
+    codeInput.addEventListener('blur', function () {
+      var n = codeInput.value.length;
+      if (n > 0 && n < 6) showError(codeError, codeInput, 'Mã cần đủ 6 số. Nhờ chủ điểm bán đọc lại tin nhắn.');
+    });
+    codeInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !confirmBtn.disabled) { ev.preventDefault(); confirmBtn.click(); }
+    });
+
+    app.querySelector('[data-resend]').addEventListener('click', function (ev) {
+      App.toast(ev.currentTarget, 'Đã gửi lại mã đến ' + maskPhone(currentDigits) + ' lúc 09:53.');
+    });
+
+    result.addEventListener('click', function (ev) {
+      var open = ev.target.closest('[data-request-open]');
+      if (open) {
+        var form = result.querySelector('[data-request-form]');
+        form.hidden = !form.hidden;
+        open.setAttribute('aria-expanded', String(!form.hidden));
+        if (!form.hidden) form.querySelector('[data-req-name]').focus();
+        return;
+      }
+      var send = ev.target.closest('[data-request-send]');
+      if (send) {
+        var name = result.querySelector('[data-req-name]');
+        var addr = result.querySelector('[data-req-addr]');
+        var nameErr = result.querySelector('[data-req-name-error]');
+        var addrErr = result.querySelector('[data-req-addr-error]');
+        var valid = true;
+        if (!name.value.trim()) { showError(nameErr, name, 'Nhập tên điểm bán để quản lý tìm được trên bản đồ.'); valid = false; } else clearError(nameErr, name);
+        if (!addr.value.trim()) { showError(addrErr, addr, 'Nhập địa chỉ gồm số nhà và tên đường.'); valid = false; } else clearError(addrErr, addr);
+        if (!valid) { (name.getAttribute('aria-invalid') ? name : addr).focus(); return; }
+        App.busy(send, 'Đang gửi yêu cầu');
+        setTimeout(function () {
+          App.idle(send);
+          result.querySelector('[data-request-form]').hidden = true;
+          var openBtn = result.querySelector('[data-request-open]');
+          openBtn.hidden = true;
+          var done = result.querySelector('[data-request-done]');
+          result.querySelector('[data-request-done-text]').textContent =
+            name.value.trim() + ', số ' + formatPhone(currentDigits) + ', gửi lúc 09:55. Quản lý vùng sẽ duyệt trong 1 ngày làm việc, sau đó bạn kích hoạt được điểm bán này.';
+          done.hidden = false;
+          done.setAttribute('tabindex', '-1');
+          done.focus();
+        }, 900);
+      }
+    });
+
+    confirmBtn.addEventListener('click', function () {
+      if (!matched) return;
+      App.busy(confirmBtn, 'Đang kích hoạt');
+      setTimeout(function () {
+        App.idle(confirmBtn);
+        var shop = matched;
+        codeStep.hidden = true;
+        app.querySelector('[data-success-title]').textContent = 'Đã kích hoạt ' + shop.name + ' lúc 09:53';
+        app.querySelector('[data-success-text]').textContent =
+          'Chủ điểm bán đăng nhập ứng dụng Loyalty System bằng số ' + formatPhone(currentDigits) + '. Điểm bán đã được thêm vào danh sách của bạn và bắt đầu tích điểm từ đơn tiếp theo.';
+        success.hidden = false;
+        confirmBar.hidden = true;
+        doneBar.hidden = false;
+        doneBar.querySelector('a').focus();
+      }, 1000);
+    });
+
+    lookup(false);
+  });
+})();
+</script>
+</body>
+</html>

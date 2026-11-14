@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>05 Đồng bộ | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .summary { display: grid; gap: var(--space-3); }
+    .summary > * { display: block; }
+    .summary-figure { display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+    .summary-counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+    .queue-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+    .queue-body { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .queue-body > * { display: block; }
+    .queue-state { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
+    .queue-state > * { display: block; }
+    .queue-detail { font-size: var(--text-caption); line-height: var(--leading-snug); color: var(--color-text); }
+    .queue-state .btn { justify-self: start; }
+    .queue-state .status { display: inline-flex; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 5/6</p>
+    <h1 class="board-title">Đồng bộ</h1>
+    <p class="board-desc">Hàng chờ gửi gồm lượt ghé, check-in, ảnh và đơn hàng với 4 trạng thái: Chờ gửi, Đang gửi, Đã gửi, Lỗi. Bấm Thử lại ở mục lỗi, hoặc Thử lại tất cả để xem các mục được gửi lần lượt.</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định</h2>
+        <p class="board-label-note">Vừa có mạng lại lúc 09:46: 1 lỗi, 1 đang gửi, 2 chờ gửi, 3 đã gửi.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-sync-screen>
+              <header class="appbar" data-appbar data-title="Đồng bộ" data-subtitle="Thứ Bảy, 14/11/2026" data-sync="syncing" data-sync-text="Đang đồng bộ, 4 mục chưa gửi" data-sync-link="false"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <section class="card summary" aria-label="Tóm tắt hàng chờ">
+                    <p class="summary-figure"><span class="display" data-pending-count>4</span><span class="display-unit" data-pending-unit>mục chưa gửi</span></p>
+                    <p class="caption" data-last-sync>Lần đồng bộ đủ gần nhất: 06:42, 14/11</p>
+                    <div class="summary-counts" data-counts></div>
+                  </section>
+
+                  <div class="banner tone-info">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title">Mỗi mục chỉ được gửi một lần</p>
+                      <p class="banner-text">Mỗi mục có mã gửi riêng. Nếu mạng ngắt giữa chừng, ứng dụng hỏi lại máy chủ trước khi gửi tiếp, nên đơn hàng, lượt ghé và ảnh không bao giờ bị trùng. Bấm thử lại nhiều lần cũng an toàn.</p>
+                    </div>
+                  </div>
+
+                  <section class="section" aria-labelledby="q-pending">
+                    <div class="section-head">
+                      <h2 class="section-title" id="q-pending">Chưa gửi</h2>
+                    </div>
+                    <ul class="list" data-queue="pending"></ul>
+                  </section>
+
+                  <section class="section" aria-labelledby="q-sent">
+                    <div class="section-head">
+                      <h2 class="section-title" id="q-sent">Đã gửi hôm nay</h2>
+                    </div>
+                    <ul class="list" data-queue="sent"></ul>
+                  </section>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-primary btn-block" data-retry-all>
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Thử lại tất cả</span>
+                  </button>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="dongbo"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:46</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TYPE_ICON = { order: 'shopping-bag', photo: 'image', checkin: 'map-pin', visit: 'store' };
+  var TYPE_LABEL = { order: 'Đơn hàng', photo: 'Ảnh', checkin: 'Check-in', visit: 'Lượt ghé' };
+
+  document.querySelectorAll('[data-sync-screen]').forEach(function (app) {
+    var items = [
+      { id: 'o418', group: 'pending', type: 'order', title: 'Đơn hàng DH-141126-0418', meta: 'Nhà thuốc Phúc Khang, 1.082.000 ₫', state: 'error',
+        error: 'NPP Minh Phát chưa phản hồi lúc 09:44. Đơn chưa được ghi nhận ở NPP, nên thử lại không tạo đơn trùng.' },
+      { id: 'p077', group: 'pending', type: 'photo', title: '3 ảnh trưng bày', meta: 'Tạp hóa Thanh Hương, 2,4 MB', state: 'sending', progress: 60 },
+      { id: 'c932', group: 'pending', type: 'checkin', title: 'Check-in lúc 09:32', meta: 'Nhà thuốc Phúc Khang, cách 35 m', state: 'pending' },
+      { id: 'v841', group: 'pending', type: 'visit', title: 'Lượt ghé: bỏ qua lúc 08:41', meta: 'Nhà thuốc Minh Châu, cửa hàng đóng cửa', state: 'pending' },
+      { id: 'c905', group: 'sent', type: 'checkin', title: 'Check-in lúc 09:05', meta: 'Tạp hóa Thanh Hương', state: 'sent', at: '09:06' },
+      { id: 'o412', group: 'sent', type: 'order', title: 'Đơn hàng DH-141126-0412', meta: 'Tạp hóa Cô Ba, 2.345.000 ₫', state: 'sent', at: '08:22' },
+      { id: 'o405', group: 'sent', type: 'order', title: 'Đơn hàng DH-141126-0405', meta: 'Nhà thuốc An Khang, 1.560.000 ₫', state: 'sent', at: '07:47' }
+    ];
+    var clockMinute = 47; /* next send completes at 09:47 */
+    var retryAll = app.querySelector('[data-retry-all]');
+    var e = App.escapeHtml;
+
+    function nextTime() {
+      var t = '09:' + String(Math.min(clockMinute, 59)).padStart(2, '0');
+      clockMinute += 1;
+      return t;
+    }
+
+    function stateMarkup(item) {
+      switch (item.state) {
+        case 'pending':
+          return '<span class="status tone-warning">' + App.icon('clock') + '<span>Chờ gửi</span></span>';
+        case 'sending':
+          return '<span class="status tone-text">' + App.icon('loader', 'spin') + '<span>Đang gửi, ' + item.progress + '%</span></span>' +
+            '<div class="progress" role="progressbar" aria-label="Tiến độ gửi ' + e(item.title) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + item.progress + '"><span class="progress-fill" style="--value: ' + item.progress + '%"></span></div>';
+        case 'sent':
+          return '<span class="status tone-positive">' + App.icon('circle-check') + '<span>Đã gửi, ' + e(item.at) + '</span></span>';
+        case 'error':
+          return '<span class="status tone-negative">' + App.icon('circle-x') + '<span>Lỗi, chưa gửi được</span></span>' +
+            '<p class="queue-detail">' + e(item.error) + '</p>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-retry="' + item.id + '">' + App.icon('rotate-ccw') + '<span>Thử lại</span></button>';
+      }
+      return '';
+    }
+
+    function itemMarkup(item) {
+      return '<li class="queue-item" data-item="' + item.id + '">' +
+        '<span class="type-tile" aria-hidden="true">' + App.icon(TYPE_ICON[item.type]) + '</span>' +
+        '<div class="queue-body">' +
+          '<span class="caption">' + TYPE_LABEL[item.type] + '</span>' +
+          '<p class="body-strong">' + e(item.title) + '</p>' +
+          '<p class="caption">' + e(item.meta) + '</p>' +
+          '<div class="queue-state" data-state-slot tabindex="-1">' + stateMarkup(item) + '</div>' +
+        '</div></li>';
+    }
+
+    ['pending', 'sent'].forEach(function (group) {
+      app.querySelector('[data-queue="' + group + '"]').innerHTML =
+        items.filter(function (i) { return i.group === group; }).map(itemMarkup).join('');
+    });
+
+    function find(id) { return items.filter(function (i) { return i.id === id; })[0]; }
+
+    function paint(item) {
+      var slot = app.querySelector('[data-item="' + item.id + '"] [data-state-slot]');
+      var hadFocus = slot.contains(document.activeElement);
+      slot.innerHTML = stateMarkup(item);
+      if (hadFocus) {
+        var btn = slot.querySelector('button');
+        (btn || slot).focus();
+      }
+    }
+
+    function summary() {
+      var counts = { error: 0, sending: 0, pending: 0, sent: 0 };
+      items.forEach(function (i) { counts[i.state] += 1; });
+      var open = counts.error + counts.sending + counts.pending;
+      app.querySelector('[data-pending-count]').textContent = String(open);
+      app.querySelector('[data-counts]').innerHTML =
+        '<span class="status tone-negative">' + App.icon('circle-x') + '<span>' + counts.error + ' lỗi</span></span>' +
+        '<span class="status tone-text">' + App.icon('loader') + '<span>' + counts.sending + ' đang gửi</span></span>' +
+        '<span class="status tone-warning">' + App.icon('clock') + '<span>' + counts.pending + ' chờ gửi</span></span>' +
+        '<span class="status tone-positive">' + App.icon('circle-check') + '<span>' + counts.sent + ' đã gửi</span></span>';
+      if (open === 0) {
+        var last = '09:' + String(Math.min(clockMinute - 1, 59)).padStart(2, '0');
+        app.querySelector('[data-last-sync]').textContent = 'Tất cả đã gửi lúc ' + last + ', 14/11';
+        App.setSync(app, 'online', 'Đã đồng bộ ' + last);
+        retryAll.disabled = true;
+        retryAll.innerHTML = App.icon('circle-check') + '<span>Đã gửi hết</span>';
+      } else if (counts.sending > 0) {
+        App.setSync(app, 'syncing', 'Đang đồng bộ, ' + open + ' mục chưa gửi');
+      } else {
+        App.setSync(app, 'online', 'Có mạng, ' + open + ' mục chưa gửi');
+      }
+      return open;
+    }
+
+    function send(item) {
+      if (item.busy || item.state === 'sent') return Promise.resolve();
+      item.busy = true;
+      if (item.state !== 'sending') { item.state = 'sending'; item.progress = 0; }
+      paint(item);
+      summary();
+      return new Promise(function (resolve) {
+        var timer = setInterval(function () {
+          item.progress = Math.min(100, item.progress + 20);
+          if (item.progress >= 100) {
+            clearInterval(timer);
+            item.state = 'sent';
+            item.at = nextTime();
+            item.busy = false;
+            paint(item);
+            summary();
+            resolve();
+          } else {
+            paint(item);
+          }
+        }, 260);
+      });
+    }
+
+    app.addEventListener('click', function (ev) {
+      var retry = ev.target.closest('[data-retry]');
+      if (retry) send(find(retry.dataset.retry));
+    });
+
+    retryAll.addEventListener('click', function () {
+      var queue = items.filter(function (i) { return i.state !== 'sent'; });
+      App.busy(retryAll, 'Đang gửi lần lượt');
+      queue.reduce(function (p, item) {
+        return p.then(function () { return send(item); });
+      }, Promise.resolve()).then(function () {
+        App.idle(retryAll);
+        var open = summary();
+        if (open === 0) App.toast(retryAll, 'Đã gửi hết hàng chờ. Không có mục nào bị gửi trùng.');
+      });
+    });
+
+    summary();
+  });
+})();
+</script>
+</body>
+</html>

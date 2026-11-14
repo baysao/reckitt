@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng quan · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .lead { display: grid; gap: var(--s-2); margin-bottom: var(--s-8); }
+  .lead-label { font-size: var(--fs-body); font-weight: var(--w-medium); color: var(--c-text-2); }
+  .lead-value { font-size: var(--fs-lead); font-weight: var(--w-strong); line-height: var(--lh-tight); white-space: nowrap; }
+  .lead-unit { font-size: var(--fs-lg); font-weight: var(--w-regular); color: var(--c-muted); }
+  .lead-desc { font-size: var(--fs-sm); color: var(--c-muted); max-width: 60ch; }
+  .tiles { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); }
+  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tile { padding: var(--s-4) var(--s-5); --od-gap: var(--s-1); }
+  .tile .stat-value { margin-top: var(--s-1); }
+  .dash-grid { display: grid; gap: var(--s-6); align-items: start; }
+  @media (min-width: 1200px) { .dash-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  .chart-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-5) 0; font-size: var(--fs-sm); }
+  .chart-wrap { padding: var(--s-3) var(--s-3) var(--s-4); }
+  .todo { list-style: none; margin: 0; padding: 0; }
+  .todo-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-4) var(--s-5); border-bottom: var(--hair-rule); text-decoration: none; color: inherit; transition: background-color var(--dur-fast) var(--ease-out); }
+  .todo li:last-child .todo-item { border-bottom: 0; }
+  a.todo-item:hover { background: var(--c-hover); }
+  a.todo-item:active { background: var(--c-selected); }
+  .todo-item > .od-icon { --od-icon-size: var(--icon-lg); margin-top: 1px; }
+  .todo-text { display: grid; gap: 2px; }
+  .todo-title { font-size: var(--fs-body); font-weight: var(--w-medium); }
+  .todo-desc { font-size: var(--fs-sm); color: var(--c-muted); }
+  .todo-item > .od-icon.go { --od-icon-size: var(--icon-md); color: var(--c-muted); margin-top: 4px; }
+  .todo-state { font-size: var(--fs-xs); font-weight: var(--w-medium); }
+  .chart-empty { display: grid; place-items: center; text-align: center; height: var(--chart-h); padding: var(--s-6); }
+  .chart-empty .empty-inner { gap: var(--s-3); max-width: 420px; }
+</style>
+</head>
+<body data-page="tong-quan" data-user="Lê Thu Trang" data-role="Trade Marketing, người tạo">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Tổng quan</h1>
+          <p class="page-sub" id="page-sub">Cập nhật lúc 06:00, 14/11/2026 sau lô hóa đơn đêm 13/11</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="03-soan-chien-dich.html" id="cta"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Tạo chiến dịch</span></a>
+        </div>
+      </div>
+
+      <!-- ===== Normal state ===== -->
+      <div id="state-normal">
+        <section class="lead" aria-labelledby="lead-label">
+          <p class="lead-label" id="lead-label">Điểm đang lưu hành</p>
+          <p class="lead-value"><span class="count">18.420.300</span> <span class="lead-unit">điểm</span></p>
+          <p class="lead-desc">Tổng số dư khả dụng của 12.318 điểm bán. Chưa gồm 46.200 điểm đang tạm giữ trong thời gian ân hạn.</p>
+        </section>
+
+        <section class="tiles" aria-label="Chỉ số tháng 11/2026">
+          <div class="card tile od-stat">
+            <span class="stat-label">Điểm phát hành tháng này</span>
+            <span class="stat-value"><span class="count" id="t-issued">1.979.100</span> <span class="stat-unit">điểm</span></span>
+            <span class="stat-desc">Điểm cộng cho điểm bán từ 01/11 đến 14/11.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Điểm đã đổi</span>
+            <span class="stat-value"><span class="count">642.500</span> <span class="stat-unit">điểm</span></span>
+            <span class="stat-desc">Điểm bán đã dùng để đổi quà trong tháng.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Tỷ lệ đổi</span>
+            <span class="stat-value"><span class="count">32,5%</span></span>
+            <span class="stat-desc">Điểm đã đổi chia cho điểm phát hành trong tháng.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Ngân sách đã dùng</span>
+            <span class="stat-value"><span class="count">1.026.600</span> <span class="stat-unit">/ 1.600.000 điểm</span></span>
+            <span class="stat-desc">64% ngân sách của 2 chiến dịch đang chạy.</span>
+          </div>
+        </section>
+
+        <div class="dash-grid">
+          <section class="card" aria-labelledby="chart-title">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="chart-title">Điểm phát hành theo ngày</h2>
+                <span class="hint">Tháng 11/2026 so với tháng 10/2026</span>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span class="legend-item"><span class="swatch is-current"></span>Tháng 11 (đến 14/11)</span>
+                <span class="legend-item"><span class="swatch is-prior"></span>Tháng 10</span>
+              </div>
+            </div>
+            <p class="chart-summary" id="chart-summary"></p>
+            <div class="chart-wrap">
+              <div class="chart" id="chart">
+                <svg id="chart-svg" role="img" aria-labelledby="chart-title" aria-describedby="chart-summary"></svg>
+                <div class="chart-tip" id="chart-tip" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="todo-title">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="todo-title">Cần xử lý</h2>
+                <span class="hint"><span class="count">3</span> việc mở, 1 mục đã ổn</span>
+              </div>
+            </div>
+            <ul class="todo">
+              <li><a class="todo-item" href="05-hoa-don-npp.html">
+                <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-clock"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">2</span> file NPP nộp trễ</span>
+                  <span class="todo-desc">Hoàng Long nộp lúc 02:47. Tân Thịnh Phát chưa nộp file đêm 13/11.</span>
+                  <span class="todo-state warn-ink">Cần theo dõi</span>
+                </span>
+                <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </a></li>
+              <li><a class="todo-item" href="05-hoa-don-npp.html#chua-anh-xa">
+                <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-link"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">14</span> dòng chưa ánh xạ</span>
+                  <span class="todo-desc">Mã khách trên hóa đơn chưa khớp điểm bán, điểm của các dòng này đang chờ.</span>
+                  <span class="todo-state warn-ink">Cần ánh xạ</span>
+                </span>
+                <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </a></li>
+              <li><a class="todo-item" href="04-phe-duyet.html">
+                <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-triangle-alert"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">1</span> chiến dịch đạt 80% ngân sách</span>
+                  <span class="todo-desc">Thưởng doanh số Nhà thuốc Q4/2026 đã dùng 812.000 / 1.000.000 điểm. Có yêu cầu tăng ngân sách đang chờ duyệt.</span>
+                  <span class="todo-state warn-ink">Cần quyết định</span>
+                </span>
+                <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </a></li>
+              <li><a class="todo-item" href="07-doi-soat.html">
+                <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">0</span> chênh lệch đối soát</span>
+                  <span class="todo-desc">Đối soát ngày 13/11 khớp cả 4 kiểm tra. Lần đối soát hôm nay chạy lúc 06:30.</span>
+                  <span class="todo-state pos-ink">Đã ổn</span>
+                </span>
+                <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </a></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Variant: first day, before any batch ===== -->
+      <div id="state-first" hidden>
+        <section class="lead" aria-labelledby="lead-label-0">
+          <p class="lead-label" id="lead-label-0">Điểm đang lưu hành</p>
+          <p class="lead-value"><span class="count">0</span> <span class="lead-unit">điểm</span></p>
+          <p class="lead-desc">Chưa có lô hóa đơn nào được xử lý. Lô đầu tiên chạy lúc 06:00 ngày 15/11/2026 với các file NPP nộp trước 02:00.</p>
+        </section>
+
+        <section class="tiles" aria-label="Chỉ số tháng 11/2026">
+          <div class="card tile od-stat">
+            <span class="stat-label">Điểm phát hành tháng này</span>
+            <span class="stat-value"><span class="count">0</span> <span class="stat-unit">điểm</span></span>
+            <span class="stat-desc">Có số liệu sau lô xử lý đầu tiên.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Điểm đã đổi</span>
+            <span class="stat-value"><span class="count">0</span> <span class="stat-unit">điểm</span></span>
+            <span class="stat-desc">Điểm bán chỉ đổi quà được khi đã có điểm.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Tỷ lệ đổi</span>
+            <span class="stat-value"><span class="stat-unit">Chưa có số liệu</span></span>
+            <span class="stat-desc">Cần có điểm phát hành để tính tỷ lệ.</span>
+          </div>
+          <div class="card tile od-stat">
+            <span class="stat-label">Ngân sách đã dùng</span>
+            <span class="stat-value"><span class="count">0</span> <span class="stat-unit">/ 0 điểm</span></span>
+            <span class="stat-desc">Chưa có chiến dịch nào đang chạy.</span>
+          </div>
+        </section>
+
+        <div class="dash-grid">
+          <section class="card" aria-labelledby="chart-title-0">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="chart-title-0">Điểm phát hành theo ngày</h2>
+                <span class="hint">Tháng 11/2026</span>
+              </div>
+            </div>
+            <div class="chart-empty">
+              <div class="empty-inner">
+                <span class="empty-icon"><svg class="od-icon" aria-hidden="true"><use href="#i-hourglass"/></svg></span>
+                <h3>Chưa có điểm phát hành</h3>
+                <p class="hint">Biểu đồ 30 ngày xuất hiện sau lô xử lý đầu tiên lúc 06:00, 15/11/2026. Không có kỳ trước để so sánh.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="prep-title">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="prep-title">Chuẩn bị cho lô đầu tiên</h2>
+                <span class="hint"><span class="count">2</span> / 4 mục đã sẵn sàng</span>
+              </div>
+            </div>
+            <ul class="todo">
+              <li><div class="todo-item">
+                <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">6</span> / 6 NPP đã cấu hình nộp file</span>
+                  <span class="todo-desc">Hạn nộp hằng đêm là 02:00.</span>
+                  <span class="todo-state pos-ink">Sẵn sàng</span>
+                </span><span></span>
+              </div></li>
+              <li><div class="todo-item">
+                <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">12.318</span> điểm bán đã nhập</span>
+                  <span class="todo-desc">Từ danh sách khách hàng của 6 NPP.</span>
+                  <span class="todo-state pos-ink">Sẵn sàng</span>
+                </span><span></span>
+              </div></li>
+              <li><a class="todo-item" href="02-chien-dich.html">
+                <svg class="od-icon warn-ink" aria-hidden="true"><use href="#i-triangle-alert"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title"><span class="count">0</span> chiến dịch đang chạy</span>
+                  <span class="todo-desc">Cần ít nhất 1 chiến dịch đã duyệt thì lô đầu tiên mới phát hành điểm.</span>
+                  <span class="todo-state warn-ink">Cần làm</span>
+                </span>
+                <svg class="od-icon go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </a></li>
+              <li><div class="todo-item">
+                <svg class="od-icon muted" aria-hidden="true"><use href="#i-circle-dashed"/></svg>
+                <span class="todo-text">
+                  <span class="todo-title">Đối soát</span>
+                  <span class="todo-desc">Chạy tự động lúc 06:30 sau lô đầu tiên.</span>
+                  <span class="todo-state muted">Chưa chạy</span>
+                </span><span></span>
+              </div></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var fmt = App.fmt;
+
+  /* Variant switch: 01-tong-quan.html#ngay-dau shows the first day before any batch */
+  function applyState() {
+    var first = location.hash === '#ngay-dau';
+    document.getElementById('state-normal').hidden = first;
+    document.getElementById('state-first').hidden = !first;
+    document.getElementById('page-sub').textContent = first
+      ? 'Ngày đầu sử dụng, chưa có lô xử lý nào'
+      : 'Cập nhật lúc 06:00, 14/11/2026 sau lô hóa đơn đêm 13/11';
+    if (!first) render();
+  }
+
+  /* Points issued per day (điểm). Current month runs to 14/11. */
+  var cur = [64200, 156800, 161200, 149500, 170400, 166300, 104700, 71500, 158900, 172800, 159400, 181200, 163600, 98600];
+  var prior = [141200, 148900, 99300, 60800, 152400, 158100, 149700, 163200, 151800, 97400, 62300, 149900, 160400, 155300, 171600,
+               158200, 101800, 66700, 162300, 168900, 159600, 174200, 166400, 108300, 70100, 165800, 172400, 169300, 178900, 163700, 112600];
+  var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
+  var curSum = sum(cur);
+  var priorSame = sum(prior.slice(0, cur.length));
+  var delta = (curSum - priorSame) / priorSame * 100;
+  document.getElementById('t-issued').textContent = fmt(curSum);
+  var up = delta >= 0;
+  document.getElementById('chart-summary').innerHTML =
+    '<span>Ngày 01 đến 14: <span class="money">' + fmt(curSum) + '</span> điểm, cùng kỳ tháng 10: <span class="money">' + fmt(priorSame) + '</span> điểm.</span>' +
+    '<span class="status ' + (up ? 'pos-ink' : 'neg-ink') + '">' + App.icon(up ? 'trending-up' : 'trending-down') +
+    '<span>' + (up ? 'Tăng ' : 'Giảm ') + App.pct(Math.abs(delta)) + ' so với cùng kỳ</span></span>';
+
+  var box = document.getElementById('chart');
+  var svg = document.getElementById('chart-svg');
+  var tip = document.getElementById('chart-tip');
+  var geo = null;
+  var MAX = 200000, STEP = 50000, DAYS = 31;
+
+  function render() {
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    var m = { l: 64, r: 16, t: 28, b: 44 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var x = function (d) { return m.l + (d - 1) / (DAYS - 1) * iw; };
+    var y = function (v) { return m.t + ih - v / MAX * ih; };
+    geo = { m: m, iw: iw, ih: ih, x: x, y: y, W: W };
+    var s = '';
+    for (var v = 0; v <= MAX; v += STEP) {
+      s += '<line class="' + (v ? 'chart-grid' : 'chart-base') + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+      s += '<text class="chart-axis" x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+    }
+    s += '<text class="chart-axis-title" x="0" y="12">Điểm/ngày</text>';
+    [1, 5, 10, 15, 20, 25, 31].forEach(function (d) {
+      s += '<text class="chart-axis" x="' + x(d) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + (d < 10 ? '0' + d : d) + '</text>';
+    });
+    s += '<text class="chart-axis-title" x="' + (m.l + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Ngày trong tháng</text>';
+    var pts = function (a) { return a.map(function (v, i) { return x(i + 1).toFixed(1) + ',' + y(v).toFixed(1); }).join(' '); };
+    s += '<polyline class="chart-prior" points="' + pts(prior) + '"/>';
+    s += '<polyline class="chart-cur" points="' + pts(cur) + '"/>';
+    var lx = x(cur.length), ly = y(cur[cur.length - 1]);
+    s += '<circle class="chart-dot" cx="' + lx + '" cy="' + ly + '" r="4"/>';
+    s += '<line class="chart-cross" id="cross" x1="0" x2="0" y1="' + m.t + '" y2="' + (m.t + ih) + '" visibility="hidden"/>';
+    s += '<rect x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent" id="hit"/>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = s;
+  }
+
+  box.addEventListener('pointermove', function (e) {
+    if (!geo) return;
+    var r = box.getBoundingClientRect();
+    var px = e.clientX - r.left;
+    var d = Math.round((px - geo.m.l) / geo.iw * (DAYS - 1)) + 1;
+    if (d < 1 || d > DAYS) { hideTip(); return; }
+    var cross = svg.querySelector('#cross');
+    var cx = geo.x(d);
+    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+    var dd = (d < 10 ? '0' : '') + d;
+    tip.innerHTML = '<strong>Ngày ' + dd + '</strong>' +
+      '<span>Tháng 11: ' + (cur[d - 1] != null ? fmt(cur[d - 1]) + ' điểm' : 'chưa có') + '</span>' +
+      '<span>Tháng 10: ' + fmt(prior[d - 1]) + ' điểm</span>';
+    tip.hidden = false;
+    var left = cx + 12;
+    if (left + tip.offsetWidth > geo.W) left = cx - 12 - tip.offsetWidth;
+    tip.style.left = left + 'px';
+    tip.style.top = geo.m.t + 'px';
+  });
+  function hideTip() {
+    tip.hidden = true;
+    var cross = svg.querySelector('#cross');
+    if (cross) cross.setAttribute('visibility', 'hidden');
+  }
+  box.addEventListener('pointerleave', hideTip);
+
+  if ('ResizeObserver' in window) new ResizeObserver(function () { if (!document.getElementById('state-normal').hidden) render(); }).observe(box);
+  window.addEventListener('hashchange', applyState);
+  applyState();
+})();
+</script>
+</body>
+</html>

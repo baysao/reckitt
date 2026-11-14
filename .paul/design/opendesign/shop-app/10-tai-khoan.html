@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tài khoản | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .profile { display: grid; gap: var(--space-4); padding: var(--space-4); }
+    .profile-head { display: flex; align-items: center; gap: var(--space-3); }
+    .avatar { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--color-raised); border: var(--border-hairline) solid var(--color-border); color: var(--color-text); flex: none; }
+    .avatar .od-icon { --od-icon-size: 24px; }
+    .shop-name { display: block; font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .profile .kv > div:first-child { border-top: var(--border-hairline) solid var(--color-border); }
+
+    .rows { overflow: hidden; }
+    .set-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      min-height: 56px;
+      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+      border: 0;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+    .set-row:active { background: var(--color-raised); }
+    @media (hover: hover) { .set-row:hover { background: var(--color-raised); } }
+    .set-row:focus-visible { outline: var(--focus-width) solid var(--color-text); outline-offset: -3px; }
+    .set-row > .od-icon { --od-icon-size: 22px; color: var(--color-muted); }
+    .set-row .chev { --od-icon-size: 20px; color: var(--color-muted); }
+    .row-title { display: block; font-weight: var(--weight-medium); }
+    .row-sub { display: block; font-size: var(--text-caption); color: var(--color-muted); }
+    /* Linked brands: the name column owns the flexible space; the balance column only takes what its figures need */
+    .brand-row { gap: var(--space-3); }
+    .brand-main { flex: 1 1 auto; min-width: 0; }
+    .brand-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-side { flex: 0 1 auto; min-width: 0; }
+    .brand-balance { display: block; font-size: var(--text-caption); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+    .brand-stamp { display: block; font-size: calc(var(--text-caption) - 2px); line-height: var(--leading-tight); color: var(--color-muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+    .brand-stamp > span { display: block; }
+    .row-current { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-tint-ink); }
+    .row-current .od-icon { --od-icon-size: 16px; }
+    .section-foot { margin-top: var(--space-2); }
+
+    /* Switch: role="switch", state shown by thumb position AND the text beside it */
+    .switch-row { cursor: default; }
+    .switch-row:active { background: transparent; }
+    @media (hover: hover) { .switch-row:hover { background: transparent; } }
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--size-target);
+      padding: 0 var(--space-1);
+      border: 0;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      cursor: pointer;
+      flex: none;
+    }
+    .switch-track { position: relative; display: block; width: 48px; height: 28px; border-radius: var(--radius-pill); border: 2px solid var(--color-border-strong); background: var(--color-raised); transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+    .switch-thumb { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-border-strong); transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+    .switch[aria-checked="true"] .switch-track { background: var(--color-text); border-color: var(--color-text); }
+    .switch[aria-checked="true"] .switch-thumb { background: var(--color-surface); transform: translateX(20px); }
+    .switch-state { display: block; min-width: 3.5em; text-align: end; }
+    .switch:focus-visible { outline: var(--focus-width) solid var(--color-text); outline-offset: 2px; }
+    @media (hover: hover) { .switch:hover .switch-track { border-color: var(--color-text); } }
+
+    .signout { display: flex; justify-content: center; margin-top: var(--space-8); }
+    .signout .od-icon { --od-icon-size: 20px; }
+    .version { text-align: center; margin-top: var(--space-2); }
+    .sheet-text { color: var(--color-text); }
+    .sheet-actions { display: grid; gap: var(--space-2); justify-items: center; margin-top: var(--space-6); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+  </svg>
+  <div class="board">
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 10: Tài khoản<small>Hồ sơ cửa hàng, nhãn hàng, bảo mật và hỗ trợ</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="03-trang-chu.html" aria-label="Quay lại Trang chủ"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <h1 class="topbar-title od-fill">Tài khoản</h1>
+              </header>
+              <div class="od-scroll scroll">
+
+                <section class="card profile" aria-labelledby="shop-name">
+                  <div class="profile-head">
+                    <span class="avatar" aria-hidden="true"><svg class="od-icon"><use href="#i-user"/></svg></span>
+                    <div class="od-field od-fill">
+                      <span class="shop-name" id="shop-name">Nhà thuốc An Khang</span>
+                      <span class="caption">Mã cửa hàng CH-0018342</span>
+                    </div>
+                  </div>
+                  <dl class="kv">
+                    <div><dt>Số điện thoại</dt><dd class="num">0901 *** 567</dd></div>
+                    <div><dt>Địa chỉ</dt><dd>128 Lê Văn Sỹ, Phường Phú Nhuận, TP. Hồ Chí Minh</dd></div>
+                  </dl>
+                </section>
+
+                <section class="section" aria-labelledby="brands-title">
+                  <h2 class="section-title" id="brands-title">Nhãn hàng đã liên kết</h2>
+                  <ul class="card rows divided" data-brands></ul>
+                  <div class="section-foot">
+                    <a class="link" href="02-chon-nhan-hang.html"><svg class="od-icon" aria-hidden="true"><use href="#i-swap"/></svg><span>Chọn nhãn hàng</span></a>
+                  </div>
+                </section>
+
+                <section class="section" aria-labelledby="sec-title">
+                  <h2 class="section-title" id="sec-title">Bảo mật</h2>
+                  <ul class="card rows divided">
+                    <li>
+                      <button class="set-row" type="button" aria-haspopup="dialog" data-info="pin">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-key"/></svg>
+                        <span class="od-field od-fill"><span class="row-title">Đổi mã PIN</span><span class="row-sub">Mã 6 số dùng khi đổi quà</span></span>
+                        <svg class="od-icon chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </button>
+                    </li>
+                    <li>
+                      <div class="set-row switch-row">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-fingerprint"/></svg>
+                        <span class="od-field od-fill"><span class="row-title" id="bio-label">Đăng nhập bằng vân tay</span><span class="row-sub" id="bio-help">Dùng vân tay thay cho mã xác nhận khi mở ứng dụng</span></span>
+                        <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="bio-label" aria-describedby="bio-help" data-switch>
+                          <span class="switch-state" aria-hidden="true" data-switch-state>Đang tắt</span>
+                          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                        </button>
+                      </div>
+                    </li>
+                    <li>
+                      <button class="set-row" type="button" aria-haspopup="dialog" data-info="forgot">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                        <span class="od-field od-fill"><span class="row-title">Quên mã PIN</span><span class="row-sub">Đặt lại bằng mã gửi tới 0901 *** 567</span></span>
+                        <svg class="od-icon chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </button>
+                    </li>
+                  </ul>
+                </section>
+
+                <section class="section" aria-labelledby="help-title">
+                  <h2 class="section-title" id="help-title">Hỗ trợ</h2>
+                  <ul class="card rows divided">
+                    <li>
+                      <a class="set-row" href="tel:19006868">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-headset"/></svg>
+                        <span class="od-field od-fill"><span class="row-title">Gọi tổng đài hỗ trợ</span><span class="row-sub num">1900 6868, từ 07:00 đến 21:00 hằng ngày</span></span>
+                        <svg class="od-icon chev" aria-hidden="true"><use href="#i-phone"/></svg>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="set-row" href="08-khieu-nai.html">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-message"/></svg>
+                        <span class="od-field od-fill"><span class="row-title">Khiếu nại điểm</span><span class="row-sub">Báo sai sót trong một giao dịch điểm</span></span>
+                        <svg class="od-icon chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a>
+                    </li>
+                  </ul>
+                </section>
+
+                <div class="signout">
+                  <button class="link" type="button" aria-haspopup="dialog" data-signout><svg class="od-icon" aria-hidden="true"><use href="#i-log-out"/></svg><span>Đăng xuất</span></button>
+                </div>
+                <p class="caption version">Phiên bản 1.0.0</p>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="sheet-layer" hidden data-sheet>
+            <div class="scrim" data-sheet-close></div>
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+              <div class="sheet-handle" aria-hidden="true"></div>
+              <div class="sheet-head">
+                <h2 class="sheet-title" id="sheet-title" data-s="title"></h2>
+                <button class="icon-btn" type="button" aria-label="Đóng" data-sheet-close><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+              </div>
+              <p class="sheet-text" data-s="text"></p>
+              <div class="sheet-actions" data-s="actions"></div>
+            </div>
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:25</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    /* Linked brands, current one marked by icon plus text */
+    var cur = OD.currentBrand().id;
+    var esc = OD.escapeHtml;
+    document.querySelector("[data-brands]").innerHTML = ["a", "b", "c"].map(function (id) {
+      var b = OD.BRANDS[id];
+      return '<li><div class="set-row brand-row" style="cursor:default">' +
+        '<span class="tile tile-' + id + '" aria-hidden="true">' + id.toUpperCase() + "</span>" +
+        '<span class="od-field brand-main"><span class="row-title brand-name">' + esc(b.name) + "</span>" +
+        (id === cur ? '<span class="row-current">' + OD.icon("check-circle") + "<span>Đang chọn</span></span>" : "") +
+        "</span>" +
+        '<span class="od-field brand-side"><span class="brand-balance">' + OD.formatNumber(b.balance) + " điểm</span>" +
+        '<span class="brand-stamp"><span>Cập nhật lúc</span><span>' + esc(b.updated) + "</span></span></span>" +
+        "</div></li>";
+    }).join("");
+
+    /* Fingerprint switch */
+    var sw = document.querySelector("[data-switch]");
+    var swState = document.querySelector("[data-switch-state]");
+    var on = OD.store.get("loyalty.bio") === "1";
+    function paintSwitch() {
+      sw.setAttribute("aria-checked", on ? "true" : "false");
+      swState.textContent = on ? "Đang bật" : "Đang tắt";
+    }
+    sw.addEventListener("click", function () { on = !on; OD.store.set("loyalty.bio", on ? "1" : "0"); paintSwitch(); });
+    paintSwitch();
+
+    /* One sheet, three uses */
+    var layer = document.querySelector("[data-sheet]");
+    var sTitle = layer.querySelector('[data-s="title"]');
+    var sText = layer.querySelector('[data-s="text"]');
+    var sActions = layer.querySelector('[data-s="actions"]');
+    var INFO = {
+      pin: { title: "Đổi mã PIN", text: "Bạn sẽ nhập mã PIN hiện tại, sau đó đặt mã PIN mới gồm 6 số. Không dùng ngày sinh hoặc 6 số giống nhau." },
+      forgot: { title: "Quên mã PIN", text: "Chúng tôi sẽ gửi mã xác nhận tới 0901 *** 567. Sau khi nhập đúng mã, bạn đặt mã PIN mới gồm 6 số." }
+    };
+    function openSheet(title, text, actionsHtml, trigger) {
+      sTitle.textContent = title;
+      sText.textContent = text;
+      sActions.innerHTML = actionsHtml;
+      OD.openSheet(layer, trigger);
+    }
+    document.addEventListener("click", function (e) {
+      var info = e.target.closest("[data-info]");
+      if (info) {
+        var d = INFO[info.getAttribute("data-info")];
+        openSheet(d.title, d.text, '<button class="btn btn-secondary btn-block" type="button" data-sheet-close>Đã hiểu</button>', info);
+        return;
+      }
+      var so = e.target.closest("[data-signout]");
+      if (so) {
+        openSheet("Đăng xuất khỏi Nhà thuốc An Khang?",
+          "Lần sau bạn cần mã xác nhận gửi tới 0901 *** 567 để đăng nhập lại. Điểm và voucher của cửa hàng vẫn được giữ nguyên.",
+          '<button class="btn btn-secondary btn-block" type="button" data-confirm-signout>Đăng xuất</button>' +
+          '<button class="link" type="button" data-sheet-close>Ở lại</button>', so);
+        return;
+      }
+      if (e.target.closest("[data-confirm-signout]")) {
+        var btn = e.target.closest("[data-confirm-signout]");
+        btn.setAttribute("aria-busy", "true");
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang đăng xuất</span>';
+        window.setTimeout(function () { window.location.href = "01-dang-nhap.html"; }, 600);
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

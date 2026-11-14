@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi quà · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .stack-page { display: grid; gap: var(--s-6); }
+  .pending-list { list-style: none; margin: 0; padding: 0; }
+  .pending-row { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-bottom: var(--hair-rule); }
+  .pending-list li:last-child .pending-row { border-bottom: 0; }
+  @media (min-width: 900px) { .pending-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; } }
+  .p-main, .p-col { display: grid; gap: 2px; min-width: 0; }
+  .p-k { font-size: var(--fs-xs); color: var(--c-muted); }
+  .p-v { font-size: var(--fs-sm); }
+  .statement { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-5); font-size: var(--fs-sm); }
+  .statement .od-icon { --od-icon-size: var(--icon-md); }
+  .st-part { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .redeem-table { table-layout: fixed; min-width: 720px; }
+  .redeem-table td { white-space: nowrap; }
+  .redeem-table td.wrap { white-space: normal; overflow-wrap: anywhere; }
+  .redeem-table .c-code { width: 132px; }
+  .redeem-table .c-partner { width: 88px; }
+  .redeem-table .c-val { width: 112px; }
+  .redeem-table .c-pts { width: 88px; }
+  .redeem-table .c-st { width: 144px; }
+  .row-btn { all: unset; cursor: pointer; font-weight: var(--w-medium); }
+  .row-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
+  .redeem-table tbody tr { cursor: pointer; }
+  .redeem-table tbody tr:hover td, .redeem-table tbody tr.is-open td { background: var(--c-hover); }
+  .table-scroll { overflow-x: auto; }
+  .no-result { padding: var(--s-10) var(--s-5); text-align: center; display: grid; justify-items: center; gap: var(--s-3); }
+  .checks-log { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-xs); color: var(--c-text-2); }
+  .queue-empty { padding: var(--s-6) var(--s-5); display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); }
+  .queue-empty .od-icon { --od-icon-size: var(--icon-lg); }
+</style>
+</head>
+<body data-page="doi-qua" data-user="Đỗ Ngọc Hân" data-role="Hỗ trợ vận hành" data-period="Hôm nay, 14/11/2026">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Đổi quà</h1>
+          <p class="page-sub">Phiếu mua hàng điện tử qua UrBox và Got It. Quy đổi 10 điểm cho 1.000 ₫ giá trị phiếu.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="retry-all"><svg class="od-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span id="retry-all-label">Hỏi lại đối tác ngay</span></button>
+        </div>
+      </div>
+
+      <div class="stack-page">
+        <!-- Pending queue -->
+        <section class="card" aria-labelledby="q-title">
+          <div class="card-head">
+            <div class="card-head-text">
+              <h2 id="q-title">Đang xử lý quá 15 phút <span class="count" id="q-count">3</span></h2>
+              <span class="hint">Đối tác chưa trả kết quả. Điểm vẫn được giữ, chưa trừ và chưa hoàn. Hệ thống hỏi lại đối tác theo mã yêu cầu trong tối đa 24 giờ; điểm chỉ được trả lại khi đối tác xác nhận thất bại. Sau 24 giờ chưa có kết quả, yêu cầu chuyển sang Hỗ trợ.</span>
+            </div>
+            <span class="xs muted">Cập nhật lúc 09:34, 14/11/2026</span>
+          </div>
+          <ul class="pending-list" id="pending"></ul>
+          <div class="queue-empty" id="pending-empty" hidden>
+            <svg class="od-icon pos-ink" aria-hidden="true"><use href="#i-circle-check"/></svg>
+            <span>Không còn phiếu nào đang xử lý quá 15 phút.</span>
+          </div>
+        </section>
+
+        <!-- Partner statement -->
+        <section class="card" aria-labelledby="st-title">
+          <div class="statement">
+            <h2 class="sm" id="st-title">Sao kê đối tác hôm nay, 14/11</h2>
+            <span class="st-part" id="st-urbox"></span>
+            <span class="st-part" id="st-gotit"></span>
+            <a class="link link-row" href="07-doi-soat.html"><span>Xem đối soát</span><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </section>
+
+        <div class="with-rail">
+          <section class="card" aria-labelledby="t-title">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="t-title">Phiếu đổi quà</h2>
+                <span class="hint" id="t-count"></span>
+              </div>
+            </div>
+            <div class="filters" role="search" aria-label="Lọc phiếu đổi quà">
+              <label class="search">
+                <svg class="od-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <span class="sr-only">Tìm theo mã đổi hoặc điểm bán</span>
+                <input type="search" id="q" placeholder="Tìm theo mã đổi hoặc điểm bán" autocomplete="off">
+              </label>
+              <div class="lb" id="f-partner" data-name="Đối tác" data-lead="filter" data-options="Mọi đối tác|UrBox|Got It" data-value="Mọi đối tác"></div>
+              <div class="lb" id="f-status" data-name="Trạng thái" data-lead="filter" data-options="Mọi trạng thái|Đã phát hành|Đang xử lý|Thất bại|Đã hoàn điểm" data-value="Mọi trạng thái"></div>
+            </div>
+            <div class="table-scroll">
+              <table class="table redeem-table">
+                <colgroup><col class="c-code"><col><col class="c-partner"><col class="c-val"><col class="c-pts"><col class="c-st"></colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Mã đổi</th>
+                    <th scope="col">Điểm bán</th>
+                    <th scope="col">Đối tác</th>
+                    <th scope="col" class="num">Giá trị</th>
+                    <th scope="col" class="num">Điểm</th>
+                    <th scope="col">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div class="no-result" id="no-result" hidden>
+              <h3>Không có phiếu khớp bộ lọc</h3>
+              <button type="button" class="btn btn-secondary" id="clear">Xóa bộ lọc</button>
+            </div>
+          </section>
+
+          <aside class="rail" aria-label="Chi tiết phiếu đổi quà">
+            <div class="card"><div class="props" id="detail"></div></div>
+          </aside>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var PILL = {
+    'Đã phát hành': '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã phát hành</span></span>',
+    'Đang xử lý': '<span class="pill pill-neu">' + icon('loader') + '<span>Đang xử lý</span></span>',
+    'Thất bại': '<span class="pill pill-neg">' + icon('circle-x') + '<span>Thất bại</span></span>',
+    'Đã hoàn điểm': '<span class="pill pill-neu">' + icon('refresh') + '<span>Đã hoàn điểm</span></span>'
+  };
+
+  var R = [
+    ['DQ-88244', '09:28, 14/11/2026', 'Nhà thuốc Thanh Bình 2', 'UrBox', 200000, 'Đang xử lý', 'UB-7730192', 'Gửi 6 phút trước. Điểm đang được giữ, hệ thống sẽ hỏi đối tác theo mã yêu cầu.'],
+    ['DQ-88241', '09:02, 14/11/2026', 'Tạp hóa Cô Năm', 'Got It', 100000, 'Đang xử lý', 'GI-55102847', null],
+    ['DQ-88238', '08:55, 14/11/2026', 'Nhà thuốc Hà Anh', 'UrBox', 100000, 'Đã phát hành', 'UB-7730166', 'Đối tác xác nhận lúc 08:56.'],
+    ['DQ-88236', '08:41, 14/11/2026', 'Nhà thuốc Phúc An', 'UrBox', 200000, 'Đang xử lý', 'UB-7730151', null],
+    ['DQ-88233', '08:30, 14/11/2026', 'Tạp hóa Bác Hùng', 'Got It', 50000, 'Đã phát hành', 'GI-55102790', 'Đối tác xác nhận lúc 08:31.'],
+    ['DQ-88229', '08:12, 14/11/2026', 'Nhà thuốc Đức Tín', 'Got It', 500000, 'Đang xử lý', 'GI-55102766', null],
+    ['DQ-88224', '07:48, 14/11/2026', 'Nhà thuốc An Phước', 'UrBox', 100000, 'Thất bại', 'UB-7730098', 'Đối tác xác nhận thất bại: hết mã loại 100.000 ₫. Điểm được trả lại lúc 07:50.'],
+    ['DQ-88219', '07:15, 14/11/2026', 'Nhà thuốc Bình Minh', 'Got It', 200000, 'Đã phát hành', 'GI-55102701', 'Đối tác xác nhận lúc 07:16.'],
+    ['DQ-88214', '16:40, 13/11/2026', 'Tạp hóa Bà Sáu', 'UrBox', 50000, 'Đã hoàn điểm', 'UB-7729875', 'Đối tác xác nhận thất bại lúc 18:10, điểm đã trả lại cho điểm bán.'],
+    ['DQ-88213', '14:22, 12/11/2026', 'Nhà thuốc Hồng Phúc', 'UrBox', 200000, 'Đã phát hành', 'UB-7729410', 'Đối tác xác nhận lúc 14:23.'],
+    ['DQ-88207', '10:05, 12/11/2026', 'Nhà thuốc Hoàng Gia 3', 'Got It', 300000, 'Đã phát hành', 'GI-55101988', 'Đối tác xác nhận lúc 10:05.'],
+    ['DQ-88201', '15:30, 11/11/2026', 'Quầy thuốc Minh Tâm', 'UrBox', 100000, 'Đã phát hành', 'UB-7728802', 'Đối tác xác nhận lúc 15:31.']
+  ].map(function (r) { return { code: r[0], at: r[1], shop: r[2], partner: r[3], value: r[4], pts: r[4] / 100, status: r[5], ref: r[6], note: r[7] }; });
+
+  var PENDING = {
+    /* left = time remaining in the 24-hour window before the request moves to Hỗ trợ */
+    'DQ-88241': { age: '32 phút', last: '09:30', next: '09:40', left: '23 giờ 28 phút', handoff: '09:02, 15/11' },
+    'DQ-88236': { age: '53 phút', last: '09:31', next: '09:46', left: '23 giờ 7 phút', handoff: '08:41, 15/11' },
+    'DQ-88229': { age: '1 giờ 22 phút', last: '09:32', next: '10:02', left: '22 giờ 38 phút', handoff: '08:12, 15/11' }
+  };
+  var selected = 'DQ-88241';
+  var byCode = function (c) { return R.find(function (r) { return r.code === c; }); };
+
+  function renderPending() {
+    var codes = Object.keys(PENDING);
+    $('pending').innerHTML = codes.map(function (c) {
+      var r = byCode(c), p = PENDING[c];
+      return '<li><div class="pending-row">' +
+        '<div class="p-main"><span class="cell-title">' + c + ', ' + esc(r.shop) + '</span><span class="cell-sub">' + r.partner + ', phiếu ' + fmt(r.value) + ' ₫, <span class="money">' + fmt(r.pts) + '</span> điểm đang tạm giữ</span></div>' +
+        '<div class="p-col"><span class="p-k">Đang chờ</span><span class="p-v status warn-ink">' + icon('clock') + '<span>' + p.age + '</span></span></div>' +
+        '<div class="p-col"><span class="p-k">Hỏi đối tác lần cuối lúc ' + p.last + '</span><span class="p-v">Hỏi lại lúc ' + p.next + ', còn ' + p.left + ' trước khi chuyển Hỗ trợ</span></div>' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-retry="' + c + '">Hỏi lại ngay</button>' +
+      '</div></li>';
+    }).join('');
+    $('q-count').textContent = codes.length;
+    $('pending-empty').hidden = codes.length > 0;
+    $('retry-all').disabled = codes.length === 0;
+  }
+
+  function renderStatement() {
+    var gotPending = Object.keys(PENDING).filter(function (c) { return byCode(c).partner === 'Got It'; }).length;
+    var urPending = Object.keys(PENDING).filter(function (c) { return byCode(c).partner === 'UrBox'; }).length;
+    function part(name, total, pend) {
+      return pend
+        ? '<span class="status warn-ink">' + icon('triangle-alert') + '<span>' + name + ': khớp ' + (total - pend) + '/' + total + ' phiếu, ' + pend + ' chờ đối tác xác nhận</span></span>'
+        : '<span class="status pos-ink">' + icon('circle-check') + '<span>' + name + ': khớp ' + total + '/' + total + ' phiếu</span></span>';
+    }
+    $('st-urbox').innerHTML = part('UrBox', 21, urPending);
+    $('st-gotit').innerHTML = part('Got It', 17, gotPending);
+  }
+
+  var q = $('q'), fP = $('f-partner'), fS = $('f-status');
+  function renderTable() {
+    var term = q.value.trim().toLowerCase();
+    var list = R.filter(function (r) {
+      return (!term || (r.code + ' ' + r.shop).toLowerCase().indexOf(term) > -1) &&
+        (fP.dataset.value === 'Mọi đối tác' || r.partner === fP.dataset.value) &&
+        (fS.dataset.value === 'Mọi trạng thái' || r.status === fS.dataset.value);
+    });
+    $('rows').innerHTML = list.map(function (r) {
+      return '<tr data-code="' + r.code + '"' + (r.code === selected ? ' class="is-open"' : '') + '>' +
+        '<td><button type="button" class="row-btn" data-open="' + r.code + '" aria-pressed="' + (r.code === selected) + '">' + r.code + '</button><span class="cell-sub">' + r.at + '</span></td>' +
+        '<td class="wrap">' + esc(r.shop) + '</td>' +
+        '<td>' + r.partner + '</td>' +
+        '<td class="num">' + fmt(r.value) + ' ₫</td>' +
+        '<td class="num money">' + fmt(r.pts) + '</td>' +
+        '<td>' + PILL[r.status] + '</td>' +
+      '</tr>';
+    }).join('');
+    var none = !list.length;
+    $('no-result').hidden = !none;
+    $('rows').closest('table').hidden = none;
+    $('t-count').textContent = list.length + ' / ' + R.length + ' phiếu từ 11/11 đến 14/11/2026';
+  }
+
+  function renderDetail() {
+    var r = byCode(selected), p = PENDING[selected];
+    var log = p
+      ? '<ul class="checks-log"><li>Điểm đang giữ, chưa trừ và chưa hoàn</li><li>Hỏi theo mã yêu cầu ' + r.code + ' lúc ' + p.last + ': đối tác trả "đang tạo mã"</li><li>Hỏi lại lúc ' + p.next + ', khoảng cách tăng dần</li><li>Chuyển Hỗ trợ lúc ' + p.handoff + ' nếu vẫn chưa có kết quả</li></ul>'
+      : '<span>' + esc(r.note || '') + '</span>';
+    $('detail').innerHTML = [
+      ['Mã đổi', r.code],
+      ['Trạng thái', PILL[r.status]],
+      ['Điểm bán', r.shop === 'Nhà thuốc Hồng Phúc' ? '<a class="link" href="06-so-diem.html">' + esc(r.shop) + '</a>' : esc(r.shop)],
+      ['Quà', 'Phiếu mua hàng ' + fmt(r.value) + ' ₫'],
+      ['Điểm', '<span class="money">' + fmt(r.pts) + '</span> điểm'],
+      ['Đối tác', r.partner + '<span class="cell-sub">Mã giao dịch ' + r.ref + '</span>'],
+      ['Thời điểm', r.at],
+      ['Theo dõi', log]
+    ].map(function (x) { return '<div class="prop"><span class="prop-label">' + x[0] + '</span><span class="prop-value">' + x[1] + '</span></div>'; }).join('');
+  }
+
+  function renderAll() { renderPending(); renderStatement(); renderTable(); renderDetail(); }
+
+  $('rows').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-code]'); if (!tr) return;
+    selected = tr.dataset.code;
+    renderTable(); renderDetail();
+    var b = document.querySelector('[data-open="' + selected + '"]'); if (b) b.focus();
+  });
+  q.addEventListener('input', renderTable);
+  fP.addEventListener('lb-change', renderTable);
+  fS.addEventListener('lb-change', renderTable);
+  $('clear').addEventListener('click', function () { q.value = ''; App.setLbValue(fP, 'Mọi đối tác'); App.setLbValue(fS, 'Mọi trạng thái'); q.focus(); });
+
+  /* Retry: the oldest Got It voucher comes back issued; the others are still pending at the partner */
+  function now() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function check(code) {
+    var r = byCode(code), p = PENDING[code];
+    if (code === 'DQ-88241') {
+      r.status = 'Đã phát hành'; r.note = 'Đối tác xác nhận khi kiểm tra lại lúc ' + now() + '.';
+      delete PENDING[code];
+      return r.code + ' đã phát hành.';
+    }
+    p.last = now();
+    return r.code + ' vẫn đang chờ ' + r.partner + '. Điểm tiếp tục được giữ, hỏi lại lúc ' + p.next + '.';
+  }
+  $('pending').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-retry]'); if (!b) return;
+    var code = b.dataset.retry;
+    App.busy(b, true, 'Đang kiểm tra');
+    setTimeout(function () {
+      var msg = check(code);
+      renderAll();
+      App.toast(msg, PENDING[code] ? 'info' : 'pos');
+      var next = document.querySelector('[data-retry="' + code + '"]') || document.querySelector('[data-retry]') || $('retry-all');
+      next.focus();
+    }, 800);
+  });
+  $('retry-all').addEventListener('click', function () {
+    var btn = this;
+    App.busy(btn, true, 'Đang kiểm tra');
+    setTimeout(function () {
+      var codes = Object.keys(PENDING);
+      codes.forEach(check);
+      App.busy(btn, false);
+      renderAll();
+      var left = Object.keys(PENDING).length;
+      App.toast('Đã kiểm tra ' + codes.length + ' phiếu. ' + (codes.length - left) + ' đã phát hành, ' + left + ' vẫn chờ đối tác.', 'info');
+    }, 1000);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

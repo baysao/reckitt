@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đổi quà không thành công | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .result { display: grid; gap: var(--space-6); padding-top: var(--space-4); }
+    .result-head { display: grid; gap: var(--space-3); justify-items: start; }
+    .result-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-raised); color: var(--color-negative); }
+    .result-title { font-size: var(--text-heading); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .result-msg { font-size: var(--text-body); }
+    .restore { display: grid; gap: var(--space-1); padding: var(--space-4); }
+    .restore-label { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-muted); }
+    .restore-line { display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; font-weight: var(--weight-semibold); line-height: 1.2; }
+    .restore-num { font-size: var(--text-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .restore-unit { font-size: var(--text-title); }
+    .app .restore .status { margin-top: var(--space-2); }
+    .card-kv { padding: 0 var(--space-4); }
+    .card-kv .kv > div:first-child { border-top: 0; }
+    .code-line { display: flex; align-items: center; gap: var(--space-3); }
+    .code-text { display: block; flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+    .copied { display: flex; min-height: 21px; font-size: var(--text-caption); }
+    .actions { display: grid; gap: var(--space-2); justify-items: center; }
+    .actions .link .od-icon { --od-icon-size: 20px; }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  </svg>
+  <div class="board">
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 11: Đổi quà không thành công<small>Nhà cung cấp xác nhận không phát hành được mã, điểm đã trả lại</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="05-doi-qua.html" aria-label="Quay lại Đổi quà"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <span class="topbar-title od-fill">Yêu cầu đổi quà</span>
+              </header>
+              <div class="od-scroll scroll">
+                <div class="result">
+                  <div class="result-head" role="status">
+                    <span class="result-mark"><svg class="od-icon icon-lg" aria-hidden="true"><use href="#i-x-circle"/></svg></span>
+                    <p class="status status-negative"><svg class="od-icon" aria-hidden="true"><use href="#i-x-circle"/></svg><span>Không thành công</span></p>
+                    <h1 class="result-title">Đổi quà không thành công</h1>
+                    <p class="result-msg">Nhà cung cấp không phát hành được mã. <span class="num od-nowrap">2.000 điểm</span> đã được trả lại vào số dư.</p>
+                  </div>
+
+                  <section class="card restore" aria-labelledby="restore-label">
+                    <h2 class="restore-label" id="restore-label">Số dư hiện tại</h2>
+                    <p class="restore-line"><span class="restore-num">5.240</span><span class="restore-unit">điểm</span></p>
+                    <p class="stamp">Cập nhật lúc 09:47, 14/11</p>
+                    <p class="status status-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-coins"/></svg><span><span class="num od-nowrap">+2.000 điểm</span> trả lại lúc 09:47, 14/11/2026</span></p>
+                  </section>
+
+                  <div class="card card-kv">
+                    <dl class="kv">
+                      <div><dt>Quà</dt><dd>Voucher Co.opmart <span class="num od-nowrap">200.000 ₫</span></dd></div>
+                      <div>
+                        <dt id="req-label">Mã yêu cầu</dt>
+                        <dd>
+                          <span class="code-line">
+                            <span class="code-text num" data-req-code>DQ-261114-0381</span>
+                            <button class="chip-btn" type="button" aria-label="Sao chép mã yêu cầu DQ-261114-0381" data-copy-req>
+                              <svg class="od-icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Sao chép</span>
+                            </button>
+                          </span>
+                          <span class="copied status status-positive" aria-live="polite" data-copied></span>
+                        </dd>
+                      </div>
+                      <div><dt>Gửi lúc</dt><dd class="num">09:12, 14/11/2026</dd></div>
+                      <div><dt>Có kết quả lúc</dt><dd class="num">09:47, 14/11/2026</dd></div>
+                    </dl>
+                  </div>
+
+                  <div class="notice">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg>
+                    <p class="caption">Bạn không cần làm gì thêm. Nếu số dư chưa đúng, hãy gửi khiếu nại và ghi mã yêu cầu ở trên.</p>
+                  </div>
+
+                  <div class="actions">
+                    <a class="btn btn-primary btn-block" href="05-doi-qua.html">Chọn quà khác</a>
+                    <a class="link" href="08-khieu-nai.html">Gửi khiếu nại<svg class="od-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                  </div>
+                </div>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:47</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var btn = document.querySelector("[data-copy-req]");
+    var out = document.querySelector("[data-copied]");
+    btn.addEventListener("click", function () {
+      var text = document.querySelector("[data-req-code]").textContent;
+      function done(ok) {
+        out.innerHTML = ok
+          ? OD.icon("check") + "<span>Đã sao chép mã " + OD.escapeHtml(text) + "</span>"
+          : "<span>Chưa sao chép được. Hãy nhấn giữ vào mã để chọn và sao chép.</span>";
+        out.className = "copied status " + (ok ? "status-positive" : "status-muted");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+  })();
+  </script>
+</body>
+</html>

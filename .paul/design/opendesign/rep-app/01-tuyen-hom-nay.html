@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 Tuyến hôm nay | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .summary { display: grid; gap: var(--space-3); }
+    .summary-figure { display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+    .summary-counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+    .next-card { display: grid; gap: var(--space-3); }
+    .next-card > :not(.btn) { display: block; }
+    .next-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+    .route-row {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      min-height: 72px;
+      padding: var(--space-3) var(--space-4);
+      color: var(--color-text); text-decoration: none;
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+    .route-row:hover { background: var(--color-raised); }
+    .route-row:active { background: var(--color-border); }
+    .route-row:focus-visible { outline-offset: -2px; }
+    .route-row .chevron { align-self: center; }
+    .route-body { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .route-body > * { display: block; }
+    .route-head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .route-name { font-weight: var(--weight-semibold); line-height: var(--leading-snug); flex: 1 1 auto; min-width: 0; }
+    .route-addr { font-size: var(--text-caption); color: var(--color-muted); line-height: var(--leading-snug); }
+    .route-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+    .route-reason { font-size: var(--text-caption); color: var(--color-muted); line-height: var(--leading-snug); }
+    .list-foot { display: flex; justify-content: center; }
+    @media (prefers-reduced-motion: reduce) { .route-row { transition: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 1/6</p>
+    <h1 class="board-title">Tuyến hôm nay</h1>
+    <p class="board-desc">Danh sách 8 điểm bán theo thứ tự ghé (MCP) của ngày 14/11/2026, kèm tiến độ và trạng thái từng điểm. Bên phải là trạng thái mất mạng với 3 mục chờ gửi.</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+
+    <!-- ===== Phone A: default ===== -->
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định</h2>
+        <p class="board-label-note">Đã ghé 3/8 điểm, đang có mạng.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="appbar" data-appbar data-title="Tuyến hôm nay" data-subtitle="Thứ Bảy, 14/11/2026" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <section class="card summary" aria-label="Tiến độ tuyến">
+                    <p class="summary-figure"><span class="display">3/8</span><span class="display-unit">điểm bán</span></p>
+                    <div class="progress" role="progressbar" aria-label="Điểm bán đã ghé" aria-valuemin="0" aria-valuemax="8" aria-valuenow="3" aria-valuetext="3 trên 8 điểm bán"><span class="progress-fill" style="--value: 37.5%"></span></div>
+                    <div class="summary-counts">
+                      <span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>2 đã đặt hàng</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>1 đã check-in</span></span>
+                      <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-ban"/></svg><span>1 bỏ qua</span></span>
+                      <span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>4 chưa ghé</span></span>
+                    </div>
+                  </section>
+
+                  <section class="card next-card" aria-labelledby="next-a">
+                    <p class="caption">Điểm tiếp theo</p>
+                    <h2 class="lead" id="next-a">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                    <div class="next-meta">
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-navigation"/></svg><span>Cách khoảng 350 m</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-award"/></svg><span>Hạng Vàng, 5.240 điểm</span></span>
+                    </div>
+                    <a class="btn btn-primary btn-block" href="02-check-in.html">Bắt đầu ghé</a>
+                  </section>
+
+                  <section class="section" aria-labelledby="order-a">
+                    <div class="section-head">
+                      <h2 class="section-title" id="order-a">Thứ tự ghé</h2>
+                      <p class="caption">8 điểm bán</p>
+                    </div>
+                    <ol class="list">
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">1</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc An Khang</span>
+                          <span class="route-addr od-truncate">125 Nguyễn Trãi, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>Đã đặt hàng, 07:45</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">2</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Cô Ba</span>
+                          <span class="route-addr od-truncate">48 Cống Quỳnh, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>Đã đặt hàng, 08:20</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">3</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc Minh Châu</span>
+                          <span class="route-addr od-truncate">210 Trần Hưng Đạo, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-ban"/></svg><span>Bỏ qua, 08:41</span></span></span>
+                          <span class="route-reason">Lý do: Cửa hàng đóng cửa, chủ đi vắng</span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">4</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Thanh Hương</span>
+                          <span class="route-addr od-truncate">17 Đề Thám, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã check-in, 09:05</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">5</span>
+                        <span class="route-body">
+                          <span class="route-head"><span class="route-name od-truncate">Nhà thuốc Phúc Khang</span><span class="chip">Tiếp theo</span></span>
+                          <span class="route-addr od-truncate">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">6</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Bà Sáu</span>
+                          <span class="route-addr od-truncate">155 Calmette, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">7</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc Tâm Đức</span>
+                          <span class="route-addr od-truncate">61 Hàm Nghi, P. Sài Gòn, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">8</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Hồng Phát</span>
+                          <span class="route-addr od-truncate">22 Tôn Thất Đạm, P. Sài Gòn, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                    </ol>
+                    <div class="list-foot">
+                      <a class="btn btn-secondary btn-block" href="06-kich-hoat.html"><svg class="od-icon" aria-hidden="true"><use href="#i-plus-circle"/></svg><span>Kích hoạt điểm bán mới</span></a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <footer><nav class="tabbar" data-tabbar data-active="tuyen"></nav></footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:28</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Phone B: offline ===== -->
+    <section class="board-item" aria-labelledby="lbl-b">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-b">Biến thể: Ngoại tuyến</h2>
+        <p class="board-label-note">Mất mạng, 3 mục chờ gửi. Nhân viên vẫn ghé tiếp được.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="appbar" data-appbar data-title="Tuyến hôm nay" data-subtitle="Thứ Bảy, 14/11/2026" data-sync="offline" data-sync-text="Ngoại tuyến, 3 mục chờ gửi"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <div class="banner tone-warning" role="status">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-cloud-off"/></svg>
+                    <div class="banner-body">
+                      <p class="banner-title">Đang ngoại tuyến</p>
+                      <p class="banner-text">3 mục đang chờ gửi: 1 check-in, 1 lượt ghé và 1 bộ ảnh trưng bày. Ứng dụng tự gửi khi có mạng, bạn vẫn ghé tiếp được.</p>
+                      <div class="banner-actions"><a class="btn btn-text" href="05-dong-bo.html">Xem hàng chờ</a></div>
+                    </div>
+                  </div>
+
+                  <section class="card summary" aria-label="Tiến độ tuyến">
+                    <p class="summary-figure"><span class="display">3/8</span><span class="display-unit">điểm bán</span></p>
+                    <div class="progress" role="progressbar" aria-label="Điểm bán đã ghé" aria-valuemin="0" aria-valuemax="8" aria-valuenow="3" aria-valuetext="3 trên 8 điểm bán"><span class="progress-fill" style="--value: 37.5%"></span></div>
+                    <div class="summary-counts">
+                      <span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>2 đã đặt hàng</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>1 đã check-in</span></span>
+                      <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-ban"/></svg><span>1 bỏ qua</span></span>
+                      <span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>4 chưa ghé</span></span>
+                    </div>
+                  </section>
+
+                  <section class="card next-card" aria-labelledby="next-b">
+                    <p class="caption">Điểm tiếp theo</p>
+                    <h2 class="lead" id="next-b">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                    <div class="next-meta">
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-navigation"/></svg><span>Cách khoảng 350 m</span></span>
+                      <span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Dữ liệu lúc 06:00, 14/11</span></span>
+                    </div>
+                    <a class="btn btn-primary btn-block" href="02-check-in.html">Bắt đầu ghé</a>
+                  </section>
+
+                  <section class="section" aria-labelledby="order-b">
+                    <div class="section-head">
+                      <h2 class="section-title" id="order-b">Thứ tự ghé</h2>
+                      <p class="caption">8 điểm bán</p>
+                    </div>
+                    <ol class="list">
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">1</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc An Khang</span>
+                          <span class="route-addr od-truncate">125 Nguyễn Trãi, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>Đã đặt hàng, 07:45</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">2</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Cô Ba</span>
+                          <span class="route-addr od-truncate">48 Cống Quỳnh, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-package-check"/></svg><span>Đã đặt hàng, 08:20</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">3</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc Minh Châu</span>
+                          <span class="route-addr od-truncate">210 Trần Hưng Đạo, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status">
+                            <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-ban"/></svg><span>Bỏ qua, 08:41</span></span>
+                            <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Chờ gửi</span></span>
+                          </span>
+                          <span class="route-reason">Lý do: Cửa hàng đóng cửa, chủ đi vắng</span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="03-chi-tiet-diem-ban.html">
+                        <span class="index-badge">4</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Thanh Hương</span>
+                          <span class="route-addr od-truncate">17 Đề Thám, P. Cầu Ông Lãnh, TP.HCM</span>
+                          <span class="route-status">
+                            <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã check-in, 09:05</span></span>
+                            <span class="status tone-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Chờ gửi</span></span>
+                          </span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">5</span>
+                        <span class="route-body">
+                          <span class="route-head"><span class="route-name od-truncate">Nhà thuốc Phúc Khang</span><span class="chip">Tiếp theo</span></span>
+                          <span class="route-addr od-truncate">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">6</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Bà Sáu</span>
+                          <span class="route-addr od-truncate">155 Calmette, P. Bến Thành, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">7</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Nhà thuốc Tâm Đức</span>
+                          <span class="route-addr od-truncate">61 Hàm Nghi, P. Sài Gòn, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                      <li><a class="route-row" href="02-check-in.html">
+                        <span class="index-badge">8</span>
+                        <span class="route-body">
+                          <span class="route-name od-truncate">Tạp hóa Hồng Phát</span>
+                          <span class="route-addr od-truncate">22 Tôn Thất Đạm, P. Sài Gòn, TP.HCM</span>
+                          <span class="route-status"><span class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa ghé</span></span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                    </ol>
+                    <div class="list-foot">
+                      <a class="btn btn-secondary btn-block" href="06-kich-hoat.html"><svg class="od-icon" aria-hidden="true"><use href="#i-plus-circle"/></svg><span>Kích hoạt điểm bán mới</span></a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <footer><nav class="tabbar" data-tabbar data-active="tuyen"></nav></footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:28</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

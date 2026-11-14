@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03 Chi tiết điểm bán | Loyalty System cho nhân viên bán hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .shop-head { display: grid; gap: var(--space-1); }
+    .shop-head > * { display: block; }
+    .shop-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-1); }
+    .loyalty { display: grid; gap: var(--space-4); }
+    .loyalty > * { min-width: 0; }
+    .balance-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+    .balance { display: grid; gap: 2px; }
+    .balance > * { display: block; }
+    .balance-figure { display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+    .target { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: var(--border-hairline) solid var(--color-border); }
+    .target > * { display: block; }
+    .target-gap { font-size: var(--text-lead); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
+    .target-scale { display: flex; justify-content: space-between; gap: var(--space-3); }
+    .sku { display: grid; gap: var(--space-3); padding: var(--space-4); }
+    .sku-top { display: flex; align-items: flex-start; gap: var(--space-3); }
+    .sku-body { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .sku-body > * { display: block; }
+    .sku-reason { display: flex; align-items: flex-start; gap: 6px; font-size: var(--text-caption); line-height: var(--leading-snug); color: var(--color-text); }
+    .sku-reason .od-icon { --od-icon-size: var(--size-icon-xs); margin-top: 1px; color: var(--color-muted); }
+    .sku-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .sku-foot > * { min-width: 0; }
+    .task-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      width: 100%; min-height: 64px;
+      padding: var(--space-3) var(--space-4);
+      border: 0; background: transparent; text-align: start;
+      color: var(--color-text); text-decoration: none; cursor: pointer;
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+    .task-row:hover { background: var(--color-raised); }
+    .task-row:active { background: var(--color-border); }
+    .task-row:focus-visible { outline-offset: -2px; }
+    .task-body { display: grid; gap: 2px; flex: 1 1 0; min-width: 0; }
+    .task-body > * { display: block; }
+    @media (prefers-reduced-motion: reduce) { .task-row { transition: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <header class="board-header">
+    <p class="board-step">Màn hình 3/6</p>
+    <h1 class="board-title">Chi tiết điểm bán</h1>
+    <p class="board-desc">Điểm tích lũy, hạng và khoảng cách đến mục tiêu chương trình của Nhà thuốc Phúc Khang, gợi ý 3 sản phẩm giúp đạt mục tiêu và các việc cần làm trong lượt ghé.</p>
+    <a class="board-back" href="index.html">Về danh sách màn hình</a>
+  </header>
+
+  <div class="board">
+    <section class="board-item" aria-labelledby="lbl-a">
+      <div class="board-label">
+        <h2 class="board-label-title" id="lbl-a">Mặc định</h2>
+        <p class="board-label-note">Sau khi check-in lúc 09:32. Bấm Thêm để đưa sản phẩm gợi ý vào đơn.</p>
+      </div>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <div class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen" data-detail>
+              <header class="appbar" data-appbar data-title="Chi tiết điểm bán" data-back="02-check-in.html" data-sync="online"></header>
+              <div class="od-scroll">
+                <div class="content">
+                  <section class="shop-head" aria-labelledby="shop-name">
+                    <h2 class="headline" id="shop-name">Nhà thuốc Phúc Khang</h2>
+                    <p class="caption">36 Nguyễn Thái Bình, P. Bến Thành, TP.HCM</p>
+                    <p class="caption">Chủ điểm bán: chị Nguyễn Thị Hạnh, <a href="tel:0903412785" class="num">0903 412 785</a></p>
+                    <div class="shop-meta">
+                      <span class="status tone-positive"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã check-in, 09:32</span></span>
+                      <span class="status tone-text"><svg class="od-icon" aria-hidden="true"><use href="#i-truck"/></svg><span>NPP Minh Phát</span></span>
+                    </div>
+                  </section>
+
+                  <section class="card loyalty" aria-labelledby="loyalty-title">
+                    <h2 class="visually-hidden" id="loyalty-title">Điểm tích lũy</h2>
+                    <div class="balance-row">
+                      <div class="balance">
+                        <span class="caption">Điểm tích lũy</span>
+                        <p class="balance-figure"><span class="display">5.240</span><span class="display-unit">điểm</span></p>
+                      </div>
+                      <span class="chip"><svg class="od-icon" aria-hidden="true"><use href="#i-award"/></svg><span>Hạng Vàng</span></span>
+                    </div>
+                    <p class="status tone-muted"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Dữ liệu lúc 06:00, 14/11</span></p>
+                    <div class="target">
+                      <p class="caption-strong">Chương trình Tích điểm Quý IV, đến 30/11/2026</p>
+                      <p class="target-gap">Còn 250.000&nbsp;₫ doanh số để nhận thêm 1.000 điểm</p>
+                      <div class="progress" role="progressbar" aria-label="Doanh số so với mục tiêu" aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="1750000" aria-valuetext="Đã đạt 1.750.000&nbsp;₫ trên 2.000.000&nbsp;₫"><span class="progress-fill" style="--value: 87.5%"></span></div>
+                      <div class="target-scale">
+                        <span class="caption num">Đã đạt 1.750.000&nbsp;₫</span>
+                        <span class="caption num">Mục tiêu 2.000.000&nbsp;₫</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="section" aria-labelledby="sug-title">
+                    <div class="section-head">
+                      <h2 class="section-title" id="sug-title">Gợi ý sản phẩm</h2>
+                      <p class="caption">Mỗi gợi ý đủ bù 250.000&nbsp;₫</p>
+                    </div>
+                    <ul class="list">
+                      <li class="sku">
+                        <div class="sku-top">
+                          <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-package"/></svg></span>
+                          <div class="sku-body">
+                            <p class="body-strong">Siro ho Bổ Phế Sao Mai 125 ml</p>
+                            <p class="caption num">45.000&nbsp;₫/chai, gợi ý 6 chai = 270.000&nbsp;₫</p>
+                          </div>
+                        </div>
+                        <p class="sku-reason"><svg class="od-icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Sản phẩm thưởng: nhân đôi điểm đến 30/11.</span></p>
+                        <div class="sku-foot">
+                          <span class="chip">Thưởng x2 điểm</span>
+                          <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false" data-add="Siro ho Bổ Phế Sao Mai 125 ml"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Thêm</span></button>
+                        </div>
+                      </li>
+                      <li class="sku">
+                        <div class="sku-top">
+                          <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-package"/></svg></span>
+                          <div class="sku-body">
+                            <p class="body-strong">Men vi sinh Sao Mai Bio, hộp 20 gói</p>
+                            <p class="caption num">66.000&nbsp;₫/hộp, gợi ý 4 hộp = 264.000&nbsp;₫</p>
+                          </div>
+                        </div>
+                        <p class="sku-reason"><svg class="od-icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Còn thiếu trong combo Tiêu hóa: điểm bán đã nhập Oresol, chưa có men vi sinh.</span></p>
+                        <div class="sku-foot">
+                          <span class="chip">Thiếu trong combo</span>
+                          <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false" data-add="Men vi sinh Sao Mai Bio"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Thêm</span></button>
+                        </div>
+                      </li>
+                      <li class="sku">
+                        <div class="sku-top">
+                          <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-package"/></svg></span>
+                          <div class="sku-body">
+                            <p class="body-strong">Vitamin C sủi Sao Mai 1000 mg, tuýp 20 viên</p>
+                            <p class="caption num">52.000&nbsp;₫/tuýp, gợi ý 5 tuýp = 260.000&nbsp;₫</p>
+                          </div>
+                        </div>
+                        <p class="sku-reason"><svg class="od-icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Còn thiếu trong combo Đề kháng mùa mưa, đủ combo được cộng thêm 200 điểm.</span></p>
+                        <div class="sku-foot">
+                          <span class="chip">Thiếu trong combo</span>
+                          <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false" data-add="Vitamin C sủi Sao Mai 1000 mg"><svg class="od-icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Thêm</span></button>
+                        </div>
+                      </li>
+                    </ul>
+                  </section>
+
+                  <section class="section" aria-labelledby="task-title">
+                    <div class="section-head">
+                      <h2 class="section-title" id="task-title">Việc cần làm</h2>
+                      <p class="caption" data-task-count>1/3 đã xong</p>
+                    </div>
+                    <ul class="list">
+                      <li><button type="button" class="task-row" data-task="ton" aria-describedby="task-ton-status">
+                        <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-clipboard-check"/></svg></span>
+                        <span class="task-body">
+                          <span class="body-strong">Kiểm tồn</span>
+                          <span class="status tone-positive" id="task-ton-status"><svg class="od-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span>Đã xong, 09:34, 12 mã hàng</span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </button></li>
+                      <li><button type="button" class="task-row" data-task="anh" aria-describedby="task-anh-status">
+                        <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-camera"/></svg></span>
+                        <span class="task-body">
+                          <span class="body-strong">Chụp ảnh trưng bày</span>
+                          <span class="status tone-muted" id="task-anh-status" data-task-status><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa làm, cần 2 ảnh kệ</span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </button></li>
+                      <li><a class="task-row" href="04-tao-don.html" aria-describedby="task-don-status">
+                        <span class="type-tile" aria-hidden="true"><svg class="od-icon"><use href="#i-file-plus"/></svg></span>
+                        <span class="task-body">
+                          <span class="body-strong">Tạo đơn</span>
+                          <span class="status tone-muted" id="task-don-status"><svg class="od-icon" aria-hidden="true"><use href="#i-circle"/></svg><span>Chưa làm</span></span>
+                        </span>
+                        <svg class="od-icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                      </a></li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+              <footer>
+                <div class="action-bar">
+                  <a class="btn btn-primary btn-block" href="04-tao-don.html">Tạo đơn hàng</a>
+                </div>
+                <nav class="tabbar" data-tabbar data-active="tuyen"></nav>
+              </footer>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:35</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-detail]').forEach(function (app) {
+    app.querySelectorAll('[data-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var added = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(added));
+        btn.innerHTML = added
+          ? App.icon('check') + '<span>Đã thêm</span>'
+          : App.icon('plus') + '<span>Thêm</span>';
+        App.toast(btn, added
+          ? 'Đã thêm ' + btn.dataset.add + ' vào đơn nháp.'
+          : 'Đã bỏ ' + btn.dataset.add + ' khỏi đơn nháp.');
+      });
+    });
+
+    var photoTask = app.querySelector('[data-task="anh"]');
+    var counter = app.querySelector('[data-task-count]');
+    var photoDone = false;
+    photoTask.addEventListener('click', function () {
+      if (photoDone) { App.toast(photoTask, 'Đã có 2 ảnh trưng bày, đang chờ gửi.'); return; }
+      photoDone = true;
+      var status = photoTask.querySelector('[data-task-status]');
+      status.className = 'status tone-positive';
+      status.innerHTML = App.icon('circle-check') + '<span>Đã xong, 09:37, 2 ảnh</span>';
+      counter.textContent = '2/3 đã xong';
+      App.toast(photoTask, 'Đã lưu 2 ảnh trưng bày.');
+    });
+  });
+})();
+</script>
+</body>
+</html>

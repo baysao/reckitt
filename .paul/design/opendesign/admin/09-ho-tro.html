@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hỗ trợ · Nhãn hàng A · Hệ thống Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .case-table { table-layout: fixed; min-width: 720px; }
+  .case-table td { white-space: nowrap; }
+  .case-table td.wrap { white-space: normal; overflow-wrap: anywhere; }
+  .case-table .c-code { width: 128px; }
+  .case-table .c-entry { width: 168px; }
+  .case-table .c-age { width: 80px; }
+  .case-table .c-st { width: 132px; }
+  .case-table tbody tr { cursor: pointer; }
+  .case-table tbody tr:hover td, .case-table tbody tr.is-open td { background: var(--c-hover); }
+  .row-btn { all: unset; cursor: pointer; font-weight: var(--w-medium); }
+  .row-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
+  .table-scroll { overflow-x: auto; }
+  .entry-box { display: grid; gap: var(--s-3); padding: var(--s-4); border: var(--hair); border-radius: var(--r-card); background: var(--c-ground); }
+  .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+  .entry-amt { font-size: var(--fs-xl); font-weight: var(--w-strong); white-space: nowrap; }
+  .kv { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-sm); }
+  .kv li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s-3); }
+  .kv .k { color: var(--c-muted); }
+  .complaint { padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--c-ground); font-size: var(--fs-sm); }
+  .complaint-by { display: block; margin-top: var(--s-1); font-size: var(--fs-xs); color: var(--c-muted); }
+  .file-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .file-pick input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-pick input[type="file"]:focus-visible + label { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+  .file-name { font-size: var(--fs-sm); color: var(--c-text-2); }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .sub-h { font-size: var(--fs-sm); font-weight: var(--w-medium); margin-bottom: var(--s-2); }
+</style>
+</head>
+<body data-page="ho-tro" data-user="Đỗ Ngọc Hân" data-role="Hỗ trợ vận hành" data-period="Hôm nay, 14/11/2026">
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh bên"></aside>
+  <div class="main-col">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="main" tabindex="-1">
+
+      <div class="page-head">
+        <div class="page-head-text">
+          <h1>Hỗ trợ</h1>
+          <p class="page-sub" id="head-sub"></p>
+        </div>
+      </div>
+
+      <div class="with-rail">
+        <div class="stack">
+          <section class="card" aria-labelledby="list-title">
+            <div class="card-head">
+              <div class="card-head-text">
+                <h2 id="list-title">Yêu cầu của điểm bán</h2>
+                <span class="hint">Khiếu nại về điểm và quà. Hạn xử lý 24 giờ kể từ khi tiếp nhận.</span>
+              </div>
+              <div class="lb end" id="f-status" data-name="Trạng thái" data-lead="filter" data-options="Mọi trạng thái|Mới|Đang xử lý|Chờ duyệt|Đã đóng" data-value="Mọi trạng thái"></div>
+            </div>
+            <div class="table-scroll">
+              <table class="table case-table">
+                <colgroup><col class="c-code"><col><col class="c-entry"><col><col class="c-age"><col class="c-st"></colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Mã yêu cầu</th>
+                    <th scope="col">Điểm bán</th>
+                    <th scope="col">Bút toán liên quan</th>
+                    <th scope="col">Lý do</th>
+                    <th scope="col" class="num">Đã mở</th>
+                    <th scope="col">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="cases"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="c-title" id="case">
+            <div class="card-head">
+              <div class="card-head-text">
+                <span class="xs muted" id="c-code"></span>
+                <h2 id="c-title"></h2>
+              </div>
+              <span id="c-pill"></span>
+            </div>
+            <div class="card-body stack">
+              <div>
+                <h3 class="sub-h">Nội dung khiếu nại</h3>
+                <p class="complaint" id="c-complaint"></p>
+              </div>
+              <div>
+                <h3 class="sub-h">Bút toán bị khiếu nại</h3>
+                <div class="entry-box" id="c-entry"></div>
+              </div>
+
+              <div id="adj-area"></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="rail" aria-label="Thuộc tính yêu cầu">
+          <div class="card"><div class="props" id="c-props"></div></div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<template id="adj-form">
+  <div class="stack-sm">
+    <h3 class="sub-h">Tạo yêu cầu điều chỉnh</h3>
+    <div class="form-grid cols-2">
+      <div class="od-field field">
+        <label class="field-label" for="a-pts">Số điểm<span class="req" aria-hidden="true">*</span></label>
+        <span class="input-group" id="a-pts-wrap"><input id="a-pts" inputmode="numeric" aria-describedby="a-pts-hint a-pts-err"><span class="addon">điểm</span></span>
+        <span class="hint" id="a-pts-hint"></span>
+        <span class="error-msg" id="a-pts-err" hidden></span>
+      </div>
+      <div class="od-field field">
+        <span class="field-label" id="a-file-label">Tệp đính kèm<span class="req" aria-hidden="true">*</span></span>
+        <div class="file-pick">
+          <input type="file" id="a-file" accept=".pdf,.jpg,.jpeg,.png" aria-labelledby="a-file-label" aria-describedby="a-file-hint a-file-err">
+          <label class="btn btn-secondary btn-sm" for="a-file"><svg class="od-icon" aria-hidden="true"><use href="#i-paperclip"/></svg><span>Chọn tệp</span></label>
+          <span class="file-name" id="a-file-name">Chưa chọn tệp</span>
+        </div>
+        <span class="hint" id="a-file-hint">Ảnh hóa đơn hoặc xác nhận của NPP. PDF, JPG, PNG, tối đa 5 MB.</span>
+        <span class="error-msg" id="a-file-err" hidden></span>
+      </div>
+    </div>
+    <div class="od-field field">
+      <label class="field-label" for="a-reason">Lý do<span class="req" aria-hidden="true">*</span></label>
+      <textarea class="textarea" id="a-reason" aria-describedby="a-reason-hint a-reason-err"></textarea>
+      <span class="hint" id="a-reason-hint">Ghi số hóa đơn và bằng chứng để Tài chính đối chiếu.</span>
+      <span class="error-msg" id="a-reason-err" hidden></span>
+    </div>
+    <div class="notice is-quiet">
+      <svg class="od-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+      <div class="notice-body">
+        <span class="notice-title">Người tạo không thể tự duyệt</span>
+        <span>Yêu cầu chuyển sang Tài chính phê duyệt. Bạn tạo yêu cầu này nên không thể phê duyệt nó. Số dư chỉ thay đổi sau khi được duyệt.</span>
+      </div>
+    </div>
+    <div class="form-foot">
+      <span class="hint">Người duyệt: Hoàng Minh Đức, Tài chính</span>
+      <button type="button" class="btn btn-primary" id="a-send"><svg class="od-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span>Gửi Tài chính duyệt</span></button>
+    </div>
+  </div>
+</template>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var icon = App.icon, esc = App.esc, fmt = App.fmt;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var PILL = {
+    'Mới': '<span class="pill pill-neu">' + icon('circle-dashed') + '<span>Mới</span></span>',
+    'Đang xử lý': '<span class="pill pill-warn">' + icon('clock') + '<span>Đang xử lý</span></span>',
+    'Chờ duyệt': '<span class="pill pill-warn">' + icon('hourglass') + '<span>Chờ duyệt</span></span>',
+    'Đã đóng': '<span class="pill pill-pos">' + icon('circle-check') + '<span>Đã đóng</span></span>'
+  };
+
+  var CASES = [
+    { code: 'HT-2026-0423', shop: 'Nhà thuốc Đức Tín', entry: 'DQ-88229', reason: 'Phiếu 500.000 ₫ chưa nhận được', age: '1 giờ', opened: '08:36, 14/11/2026', status: 'Mới', caller: 'Anh Tín, chủ nhà thuốc', channel: 'Tổng đài 1900',
+      complaint: 'Đổi phiếu mua hàng 500.000 ₫ lúc 8 giờ sáng, điểm đã bị trừ nhưng chưa nhận được mã phiếu qua tin nhắn.',
+      e: { type: 'Đổi quà', amt: -5000, at: '08:12, 14/11/2026', rows: [['Quà', 'Phiếu mua hàng Got It 500.000 ₫'], ['Trạng thái', 'Đang xử lý tại đối tác, lần kiểm tra 5/6'], ['Ghi chú', 'Điểm đang tạm giữ. Nếu thất bại, hệ thống tự hoàn điểm, không cần điều chỉnh.']] }, suggest: null, noAdjust: 'Phiếu còn đang xử lý tại đối tác. Theo dõi ở màn hình Đổi quà; điểm tự hoàn nếu thất bại.' },
+    { code: 'HT-2026-0421', shop: 'Nhà thuốc Thanh Bình 2', entry: 'BT-20261110-115902', reason: 'Sai giá trị hóa đơn, thiếu điểm', age: '2 giờ', opened: '07:41, 14/11/2026', status: 'Đang xử lý', caller: 'Chị Hạnh, dược sĩ phụ trách', channel: 'Zalo OA Nhãn hàng A',
+      complaint: 'Hóa đơn ngày 09/11 trị giá 1.240.000 ₫ nhưng chỉ được cộng 50 điểm. Theo chương trình Q4 phải được 120 điểm. Có gửi kèm ảnh hóa đơn đỏ.',
+      e: { type: 'Cộng điểm', amt: 50, at: '06:00, 10/11/2026', rows: [['Hóa đơn', 'PH-1109-03390, NPP Phú Hưng'], ['Giá trị trong file', '640.000 ₫, đạt bậc 1 thưởng 50 điểm'], ['Giá trị trên hóa đơn', '1.240.000 ₫, ứng với bậc 2 thưởng 120 điểm'], ['Chiến dịch', 'Thưởng doanh số Nhà thuốc Q4/2026']] },
+      suggest: 70 },
+    { code: 'HT-2026-0422', shop: 'Tạp hóa Bà Sáu', entry: 'DQ-88214', reason: 'Không nhận được phiếu quà', age: '17 giờ', opened: '16:55, 13/11/2026', status: 'Đã đóng', caller: 'Bà Sáu, chủ cửa hàng', channel: 'Tổng đài 1900',
+      complaint: 'Đổi phiếu 50.000 ₫ nhưng không nhận được mã.',
+      e: { type: 'Đổi quà', amt: -500, at: '16:40, 13/11/2026', rows: [['Kết quả', 'Đối tác không phát hành sau 6 lần kiểm tra'], ['Xử lý', 'Hệ thống hoàn 500 điểm lúc 18:10, 13/11/2026']] }, suggest: null, noAdjust: 'Đã đóng: điểm được hoàn tự động, không cần điều chỉnh thủ công.' },
+    { code: 'HT-2026-0419', shop: 'Tạp hóa Cô Ba Lan', entry: 'Hóa đơn MC-1105-00912', reason: 'Thu hồi điểm do trả hàng', age: '1 ngày', opened: '10:20, 13/11/2026', status: 'Chờ duyệt', caller: 'NPP Minh Châu báo', channel: 'Email NPP',
+      complaint: 'NPP Minh Châu báo điểm bán đã trả lại toàn bộ hàng của hóa đơn MC-1105-00912, phiếu trả hàng TH-0418.',
+      e: { type: 'Cộng điểm', amt: 1200, at: '06:00, 06/11/2026', rows: [['Hóa đơn', 'MC-1105-00912, NPP Minh Châu'], ['Yêu cầu', 'YC-1144, −1.200 điểm, chờ Phạm Quốc Bảo duyệt']] }, suggest: null, noAdjust: 'Đã có yêu cầu YC-1144 đang chờ duyệt.' },
+    { code: 'HT-2026-0417', shop: 'Nhà thuốc Hồng Phúc', entry: 'Hóa đơn PH-1030-01882', reason: 'Hóa đơn bị loại, thiếu điểm', age: '2 ngày', opened: '15:02, 12/11/2026', status: 'Chờ duyệt', caller: 'Chị Phúc, chủ nhà thuốc', channel: 'Zalo OA Nhãn hàng A',
+      complaint: 'Hóa đơn ngày 30/10 không được cộng điểm.',
+      e: { type: 'Bị loại', amt: 0, at: '06:00, 31/10/2026', rows: [['Lý do loại', 'NPP Phú Hưng gửi sai mã SKU'], ['Yêu cầu', 'YC-1145, +300 điểm, chờ duyệt']] }, suggest: null, noAdjust: 'Đã có yêu cầu YC-1145 đang chờ duyệt.' },
+    { code: 'HT-2026-0416', shop: 'Quầy thuốc Minh Tâm', entry: 'Không áp dụng', reason: 'Hỏi cách tính điểm combo', age: '3 ngày', opened: '09:12, 11/11/2026', status: 'Đã đóng', caller: 'Anh Tâm, chủ quầy', channel: 'Tổng đài 1900',
+      complaint: 'Muốn biết cần mua bao nhiêu hộp để được thưởng combo Vitamin C + Kẽm.',
+      e: { type: 'Không có bút toán', amt: 0, at: 'Không áp dụng', rows: [['Trả lời', 'Đủ 10 tuýp Vitamin C 1000mg và 10 hộp Kẽm 15mg trong một hóa đơn được 80 điểm.']] }, suggest: null, noAdjust: 'Đã đóng sau khi giải đáp.' }
+  ];
+  var current = 'HT-2026-0421';
+  var byCode = function (c) { return CASES.find(function (x) { return x.code === c; }); };
+  var fS = $('f-status');
+
+  function renderList() {
+    var st = fS.dataset.value;
+    var list = CASES.filter(function (c) { return st === 'Mọi trạng thái' || c.status === st; });
+    $('cases').innerHTML = list.map(function (c) {
+      return '<tr data-code="' + c.code + '"' + (c.code === current ? ' class="is-open"' : '') + '>' +
+        '<td><button type="button" class="row-btn" data-open="' + c.code + '" aria-pressed="' + (c.code === current) + '">' + c.code + '</button></td>' +
+        '<td class="wrap">' + esc(c.shop) + '</td>' +
+        '<td class="wrap">' + esc(c.entry) + '</td>' +
+        '<td class="wrap">' + esc(c.reason) + '</td>' +
+        '<td class="num">' + c.age + '</td>' +
+        '<td>' + PILL[c.status] + '</td>' +
+      '</tr>';
+    }).join('');
+    var open = CASES.filter(function (c) { return c.status !== 'Đã đóng'; }).length;
+    $('head-sub').textContent = open + ' yêu cầu đang mở, ' + CASES.filter(function (c) { return c.status === 'Mới'; }).length + ' yêu cầu mới chưa nhận xử lý';
+  }
+
+  function renderCase() {
+    var c = byCode(current);
+    $('c-code').textContent = c.code + ' · tiếp nhận ' + c.opened;
+    $('c-title').textContent = c.shop + ': ' + c.reason;
+    $('c-pill').innerHTML = PILL[c.status];
+    $('c-complaint').innerHTML = esc(c.complaint) + '<span class="complaint-by">' + esc(c.caller) + ', qua ' + esc(c.channel) + '</span>';
+    $('c-entry').innerHTML =
+      '<div class="entry-top"><span><span class="cell-title">' + esc(c.entry) + '</span><span class="cell-sub">' + c.e.type + ', ' + c.e.at + '</span></span>' +
+      (c.e.amt ? '<span class="entry-amt' + (c.e.amt > 0 ? ' pos-ink' : '') + '">' + App.signed(c.e.amt) + ' <span class="stat-unit">điểm</span></span>' : '') + '</div>' +
+      '<ul class="kv">' + c.e.rows.map(function (r) { return '<li><span class="k">' + r[0] + '</span><span>' + esc(r[1]) + '</span></li>'; }).join('') + '</ul>' +
+      (c.shop === 'Nhà thuốc Hồng Phúc' ? '<a class="link link-row" href="06-so-diem.html"><span>Mở sổ điểm</span>' + icon('arrow-right') + '</a>' : '');
+
+    var area = $('adj-area');
+    if (c.adjSent) {
+      area.innerHTML = '<div class="notice">' + icon('circle-check', 'pos-ink') + '<div class="notice-body"><span class="notice-title">Đã gửi yêu cầu ' + c.adjSent.id + '</span><span>' + App.signed(c.adjSent.pts) + ' điểm, chờ Hoàng Minh Đức (Tài chính) phê duyệt. Bạn không thể tự duyệt yêu cầu này.</span></div></div>';
+    } else if (c.noAdjust) {
+      area.innerHTML = '<div class="notice is-quiet">' + icon('info') + '<div class="notice-body"><span>' + esc(c.noAdjust) + '</span></div></div>';
+    } else {
+      area.innerHTML = '';
+      area.appendChild($('adj-form').content.cloneNode(true));
+      $('a-pts-hint').textContent = c.suggest ? 'Theo quy tắc, chênh lệch là ' + App.signed(c.suggest) + ' điểm. Thêm dấu trừ để thu hồi.' : 'Số dương để cộng, thêm dấu trừ để thu hồi.';
+      bindForm(c);
+    }
+
+    $('c-props').innerHTML = [
+      ['Mã', c.code],
+      ['Trạng thái', PILL[c.status]],
+      ['Điểm bán', esc(c.shop)],
+      ['Người báo', esc(c.caller)],
+      ['Kênh', esc(c.channel)],
+      ['Tiếp nhận', c.opened],
+      ['Đã mở', c.age + (c.status !== 'Đã đóng' ? '<span class="cell-sub">Hạn 24 giờ</span>' : '')],
+      ['Phụ trách', 'Đỗ Ngọc Hân']
+    ].map(function (p) { return '<div class="prop"><span class="prop-label">' + p[0] + '</span><span class="prop-value">' + p[1] + '</span></div>'; }).join('');
+  }
+
+  function setErr(id, msg, field, wrap) {
+    var el = $(id); if (!el) return;
+    el.hidden = !msg;
+    el.innerHTML = msg ? icon('circle-alert') + '<span>' + msg + '</span>' : '';
+    if (field) field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (wrap) wrap.classList.toggle('is-invalid', !!msg);
+  }
+
+  function bindForm(c) {
+    var file = $('a-file'), touched = false;
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      $('a-file-name').textContent = f ? f.name + ', ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : 'Chưa chọn tệp';
+      if (touched) validate();
+    });
+    function readPts() {
+      var raw = $('a-pts').value.replace(/\s/g, '').replace('−', '-').replace(/\./g, '');
+      return /^[+-]?\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+    }
+    function validate() {
+      var n = readPts();
+      setErr('a-pts-err', isNaN(n) || n === 0 ? 'Nhập số điểm khác 0, ví dụ 70 hoặc -120.' : '', $('a-pts'), $('a-pts-wrap'));
+      var r = $('a-reason').value.trim();
+      setErr('a-reason-err', !r ? 'Nhập lý do để Tài chính đối chiếu.' : (r.length < 15 ? 'Lý do quá ngắn. Ghi số hóa đơn và bằng chứng.' : ''), $('a-reason'));
+      var f = file.files && file.files[0];
+      var fe = !f ? 'Đính kèm ảnh hóa đơn hoặc xác nhận của NPP.' : (f.size > 5 * 1024 * 1024 ? 'Tệp lớn hơn 5 MB. Chọn tệp nhỏ hơn.' : (!/\.(pdf|jpe?g|png)$/i.test(f.name) ? 'Chỉ nhận PDF, JPG hoặc PNG.' : ''));
+      setErr('a-file-err', fe, file);
+      return $('a-pts-err').hidden && $('a-reason-err').hidden && $('a-file-err').hidden ? n : null;
+    }
+    ['a-pts', 'a-reason'].forEach(function (id) { $(id).addEventListener('blur', function () { if (touched) validate(); }); });
+    $('a-send').addEventListener('click', function () {
+      touched = true;
+      var n = validate();
+      if (n === null) {
+        var first = !$('a-pts-err').hidden ? $('a-pts') : !$('a-file-err').hidden ? file : $('a-reason');
+        first.focus();
+        return;
+      }
+      var btn = this;
+      App.busy(btn, true, 'Đang gửi');
+      setTimeout(function () {
+        c.adjSent = { id: 'YC-1148', pts: n };
+        c.status = 'Chờ duyệt';
+        renderList(); renderCase();
+        App.toast('Đã gửi YC-1148 cho Tài chính duyệt.');
+        var row = document.querySelector('[data-open="' + c.code + '"]'); if (row) row.focus();
+      }, 800);
+    });
+  }
+
+  $('cases').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-code]'); if (!tr) return;
+    current = tr.dataset.code;
+    renderList(); renderCase();
+    var b = document.querySelector('[data-open="' + current + '"]'); if (b) b.focus();
+  });
+  fS.addEventListener('lb-change', renderList);
+
+  renderList();
+  renderCase();
+})();
+</script>
+</body>
+</html>

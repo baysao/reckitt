@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khiếu nại điểm | Tích điểm cửa hàng</title>
+  <style>
+    /* OD-LAYOUT-PRIMITIVES v1: structure only (display, flex/grid, overflow, wrapping, ratio, geometry).
+       Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+       Native hidden and closed-dialog states take precedence over component display rules. */
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill    { flex: 1 1 0; min-width: 0; }
+      .od-fixed   { flex: none; }
+      .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-tile { display: grid; grid-template-rows: auto 1fr; }
+      :where(.od-tile) > :where(*) { display: block; }
+      .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+      .od-media-cover { object-fit: cover; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .od-clamp-2 { -webkit-line-clamp: 2; }
+      .od-clamp-3 { -webkit-line-clamp: 3; }
+      .od-lines-2 { min-height: calc(2 * 1.4em); }
+      .od-nowrap  { white-space: nowrap; }
+      .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+      .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+      .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+      .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+                 padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+      .od-rail::-webkit-scrollbar { display: none; }
+      :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+      :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch  { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+    /* /OD-LAYOUT-PRIMITIVES v1 */
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="assets/phone-shell.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    .disputed { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); }
+    .disputed-label { display: block; font-size: var(--text-caption); color: var(--color-muted); }
+    .disputed-reason { display: block; font-weight: var(--weight-semibold); }
+    .disputed-meta { display: block; font-size: var(--text-caption); color: var(--color-muted); }
+    .disputed-amount { display: block; white-space: nowrap; font-size: var(--text-title); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; text-align: end; }
+    .form { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+    .req { font-weight: var(--weight-regular); color: var(--color-muted); }
+
+    /* Listbox pattern: button trigger + in-flow option list (no native select) */
+    .picker {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: var(--size-control);
+      padding: 0 var(--space-3);
+      border: var(--border-hairline) solid var(--color-border-strong);
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .picker .od-icon { --od-icon-size: 20px; flex: none; transition: transform var(--dur-base) var(--ease-out); }
+    .picker[aria-expanded="true"] .od-icon { transform: rotate(180deg); }
+    .picker-value { display: block; flex: 1 1 0; min-width: 0; }
+    .picker-value.is-empty { color: var(--color-muted); }
+    @media (hover: hover) { .picker:hover { border-color: var(--color-text); } }
+    .picker:active { background: var(--color-raised); }
+    .picker[aria-invalid="true"] { border-color: var(--color-negative); border-width: 2px; }
+    .options {
+      margin-top: var(--space-2);
+      padding: var(--space-1);
+      border: var(--border-hairline) solid var(--color-border);
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+      outline: none;
+      animation: reveal var(--dur-base) var(--ease-out);
+    }
+    .options:focus-visible { outline: var(--focus-width) solid var(--color-text); outline-offset: 2px; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--size-target);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-control);
+      cursor: pointer;
+    }
+    .option .od-icon { --od-icon-size: 18px; visibility: hidden; }
+    .option[aria-selected="true"] { background: var(--color-tint); color: var(--color-tint-ink); font-weight: var(--weight-semibold); }
+    .option[aria-selected="true"] .od-icon { visibility: visible; }
+    .option.is-active { outline: var(--focus-width) solid var(--color-text); outline-offset: -2px; }
+    @media (hover: hover) { .option:hover { background: var(--color-raised); } .option[aria-selected="true"]:hover { background: var(--color-tint); } }
+
+    .textarea { min-height: 128px; padding: var(--space-3); resize: vertical; line-height: var(--leading-body); }
+    .field-foot { display: flex; justify-content: space-between; gap: var(--space-3); }
+    .counter { font-size: var(--text-caption); color: var(--color-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .counter.is-near { color: var(--color-warning); font-weight: var(--weight-semibold); }
+
+    .attach { position: relative; display: inline-flex; justify-self: start; }
+    .attach:focus-within { outline: var(--focus-width) solid var(--color-text); outline-offset: 2px; border-radius: var(--radius-control); }
+    .file-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
+    .file-row .od-icon { --od-icon-size: 20px; color: var(--color-muted); }
+
+    .done { display: grid; gap: var(--space-6); padding-top: var(--space-4); }
+    .done-head { display: grid; gap: var(--space-2); justify-items: start; }
+    .done-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-raised); color: var(--color-warning); margin-bottom: var(--space-2); }
+    .done-title { font-size: var(--text-heading); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .case { display: grid; gap: 2px; }
+    .case-code { display: block; font-size: var(--text-heading); font-weight: var(--weight-semibold); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .card-kv { padding: 0 var(--space-4); }
+    .card-kv .kv > div:first-child { border-top: 0; }
+    .done-links { display: grid; justify-items: start; gap: var(--space-1); }
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <script>OD.injectSprite();</script>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+  </svg>
+  <div class="board">
+
+    <figure class="board-item">
+      <figcaption class="board-label">Màn hình 8: Khiếu nại<small>Mở từ một dòng trong Lịch sử điểm</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <main class="phone-content" data-phone-content>
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="04-lich-su.html" aria-label="Quay lại Lịch sử điểm"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <h1 class="topbar-title od-fill" data-title>Khiếu nại điểm</h1>
+              </header>
+              <div class="od-scroll scroll">
+
+                <section data-form-view aria-labelledby="disputed-1">
+                  <div class="card disputed">
+                    <div class="od-field od-fill">
+                      <span class="disputed-label" id="disputed-1">Giao dịch cần khiếu nại</span>
+                      <span class="disputed-reason">Trả hàng hóa đơn 0004380</span>
+                      <span class="disputed-meta num">06:00, 14/11/2026</span>
+                    </div>
+                    <span class="disputed-amount amount-neg">-120<span class="sr-only"> điểm</span></span>
+                  </div>
+
+                  <div class="form">
+                    <div class="field">
+                      <span class="field-label" id="reason-label">Lý do khiếu nại <span class="req">(bắt buộc)</span></span>
+                      <button class="picker" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="reason-list" aria-labelledby="reason-label reason-value" data-picker>
+                        <span class="picker-value is-empty" id="reason-value" data-picker-value>Chọn lý do</span>
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                      </button>
+                      <ul class="options" id="reason-list" role="listbox" aria-labelledby="reason-label" tabindex="-1" hidden data-options>
+                        <li class="option" role="option" id="opt-1" aria-selected="false" data-value="Sai số điểm"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sai số điểm</span></li>
+                        <li class="option" role="option" id="opt-2" aria-selected="false" data-value="Không nhận được điểm"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Không nhận được điểm</span></li>
+                        <li class="option" role="option" id="opt-3" aria-selected="false" data-value="Trả hàng không đúng"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Trả hàng không đúng</span></li>
+                        <li class="option" role="option" id="opt-4" aria-selected="false" data-value="Khác"><svg class="od-icon" aria-hidden="true"><use href="#i-check"/></svg><span>Khác</span></li>
+                      </ul>
+                      <p class="field-error" id="reason-error" hidden data-reason-error></p>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="note">Mô tả thêm <span class="req">(không bắt buộc)</span></label>
+                      <textarea class="input textarea" id="note" maxlength="500" aria-describedby="note-help note-count" placeholder="Ví dụ: Hàng trả lại chỉ có 2 thùng, không phải 1.200.000 ₫." data-note></textarea>
+                      <div class="field-foot">
+                        <span class="field-help" id="note-help">Ghi rõ số lượng, giá trị hoặc ngày giao hàng nếu có.</span>
+                        <span class="counter" id="note-count" data-counter>0/500</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <span class="field-label" id="photo-label">Ảnh chứng từ <span class="req">(không bắt buộc)</span></span>
+                      <label class="attach btn btn-secondary">
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Đính kèm ảnh</span>
+                        <input class="sr-only" type="file" accept="image/*" aria-labelledby="photo-label" aria-describedby="photo-help" data-file />
+                      </label>
+                      <div class="file-row" hidden data-file-row>
+                        <svg class="od-icon" aria-hidden="true"><use href="#i-camera"/></svg>
+                        <span class="od-truncate od-fill" data-file-name></span>
+                        <button class="icon-btn" type="button" aria-label="Bỏ ảnh đã chọn" data-file-remove><svg class="od-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+                      </div>
+                      <p class="field-help" id="photo-help">Ảnh hóa đơn hoặc phiếu trả hàng, tối đa 5 MB.</p>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" type="button" data-submit>Gửi khiếu nại</button>
+                  </div>
+                </section>
+
+                <section class="done" data-done-view hidden aria-labelledby="done-title-1">
+                  <div class="done-head" role="status">
+                    <span class="done-mark"><svg class="od-icon icon-lg" aria-hidden="true"><use href="#i-message"/></svg></span>
+                    <h2 class="done-title" id="done-title-1" tabindex="-1" data-done-title>Đã gửi khiếu nại</h2>
+                    <div class="case">
+                      <span class="caption">Mã khiếu nại</span>
+                      <span class="case-code">KN-261114-0042</span>
+                    </div>
+                    <p class="status status-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Đang xem xét, phản hồi trong 3 ngày làm việc</span></p>
+                  </div>
+                  <div class="card card-kv">
+                    <dl class="kv">
+                      <div><dt>Giao dịch</dt><dd>Trả hàng hóa đơn 0004380, <span class="num od-nowrap amount-neg">-120 điểm</span></dd></div>
+                      <div><dt>Lý do</dt><dd data-done-reason>Trả hàng không đúng</dd></div>
+                      <div><dt>Gửi lúc</dt><dd class="num">09:40, 14/11/2026</dd></div>
+                    </dl>
+                  </div>
+                  <div class="notice">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg>
+                    <p class="caption">Số điểm của giao dịch này giữ nguyên trong lúc xem xét. Kết quả sẽ được gửi trong mục Thông báo.</p>
+                  </div>
+                  <div class="done-links">
+                    <a class="link" href="04-lich-su.html">Về Lịch sử điểm</a>
+                    <a class="link" href="09-thong-bao.html">Xem Thông báo</a>
+                  </div>
+                </section>
+
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </main>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:38</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+    <figure class="board-item">
+      <figcaption class="board-label">Trạng thái: Đã gửi khiếu nại<small>Có mã khiếu nại và thời hạn phản hồi</small></figcaption>
+      <div class="phone-frame" data-phone-shell data-platform="neutral">
+        <span class="hardware-button volume" aria-hidden="true"></span>
+        <span class="hardware-button power" aria-hidden="true"></span>
+        <section class="phone-screen" data-phone-screen>
+          <div class="phone-content" data-phone-content role="region" aria-label="Khiếu nại đã gửi">
+            <!-- APP CONTENT START -->
+            <div class="app od-screen">
+              <header class="topbar">
+                <a class="icon-btn" href="04-lich-su.html" aria-label="Quay lại Lịch sử điểm"><svg class="od-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+                <h2 class="topbar-title od-fill">Khiếu nại điểm</h2>
+              </header>
+              <div class="od-scroll scroll">
+                <section class="done" aria-labelledby="done-title-2">
+                  <div class="done-head">
+                    <span class="done-mark"><svg class="od-icon icon-lg" aria-hidden="true"><use href="#i-message"/></svg></span>
+                    <h3 class="done-title" id="done-title-2">Đã gửi khiếu nại</h3>
+                    <div class="case">
+                      <span class="caption">Mã khiếu nại</span>
+                      <span class="case-code">KN-261114-0042</span>
+                    </div>
+                    <p class="status status-warning"><svg class="od-icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Đang xem xét, phản hồi trong 3 ngày làm việc</span></p>
+                  </div>
+                  <div class="card card-kv">
+                    <dl class="kv">
+                      <div><dt>Giao dịch</dt><dd>Trả hàng hóa đơn 0004380, <span class="num od-nowrap amount-neg">-120 điểm</span></dd></div>
+                      <div><dt>Lý do</dt><dd>Trả hàng không đúng</dd></div>
+                      <div><dt>Gửi lúc</dt><dd class="num">09:40, 14/11/2026</dd></div>
+                    </dl>
+                  </div>
+                  <div class="notice">
+                    <svg class="od-icon" aria-hidden="true"><use href="#i-info"/></svg>
+                    <p class="caption">Số điểm của giao dịch này giữ nguyên trong lúc xem xét. Kết quả sẽ được gửi trong mục Thông báo.</p>
+                  </div>
+                  <div class="done-links">
+                    <a class="link" href="04-lich-su.html">Về Lịch sử điểm</a>
+                    <a class="link" href="09-thong-bao.html">Xem Thông báo</a>
+                  </div>
+                </section>
+              </div>
+              <nav class="tabbar" aria-label="Điều hướng chính">
+                <a class="tab" href="03-trang-chu.html"><svg class="od-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Trang chủ</span></a>
+                <a class="tab" href="04-lich-su.html" aria-current="page"><svg class="od-icon" aria-hidden="true"><use href="#i-history"/></svg><span>Lịch sử</span></a>
+                <a class="tab" href="05-doi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-gift"/></svg><span>Đổi quà</span></a>
+                <a class="tab" href="07-vi-qua.html"><svg class="od-icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Ví quà</span></a>
+              </nav>
+            </div>
+            <!-- APP CONTENT END -->
+          </div>
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time">09:40</span>
+            <span class="status-cutout-zone"></span>
+            <span class="status-icons">
+              <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+              <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+              <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+            </span>
+          </div>
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div class="gesture-indicator" aria-hidden="true"></div>
+        </section>
+      </div>
+    </figure>
+
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var picker = document.querySelector("[data-picker]");
+    var valueEl = document.querySelector("[data-picker-value]");
+    var list = document.querySelector("[data-options]");
+    var opts = Array.prototype.slice.call(list.querySelectorAll('[role="option"]'));
+    var err = document.querySelector("[data-reason-error]");
+    var selected = null;
+    var active = 0;
+
+    /* ----- listbox ----- */
+    function setActive(i) {
+      active = (i + opts.length) % opts.length;
+      opts.forEach(function (o, k) { o.classList.toggle("is-active", k === active); });
+      list.setAttribute("aria-activedescendant", opts[active].id);
+    }
+    function open() {
+      list.hidden = false;
+      picker.setAttribute("aria-expanded", "true");
+      setActive(selected === null ? 0 : selected);
+      list.focus();
+    }
+    function close(focusTrigger) {
+      list.hidden = true;
+      picker.setAttribute("aria-expanded", "false");
+      list.removeAttribute("aria-activedescendant");
+      if (focusTrigger) picker.focus();
+    }
+    function choose(i) {
+      selected = i;
+      opts.forEach(function (o, k) { o.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      valueEl.textContent = opts[i].getAttribute("data-value");
+      valueEl.classList.remove("is-empty");
+      showError(false);
+      close(true);
+    }
+    picker.addEventListener("click", function () { list.hidden ? open() : close(true); });
+    picker.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+    });
+    list.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+      else if (e.key === "End") { e.preventDefault(); setActive(opts.length - 1); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+      else if (e.key === "Escape") { e.preventDefault(); close(true); }
+      else if (e.key === "Tab") { close(false); }
+    });
+    list.addEventListener("click", function (e) {
+      var o = e.target.closest('[role="option"]');
+      if (o) choose(opts.indexOf(o));
+    });
+    list.addEventListener("focusout", function (e) {
+      if (!list.contains(e.relatedTarget) && e.relatedTarget !== picker) close(false);
+    });
+    function showError(on) {
+      if (on) {
+        err.innerHTML = OD.icon("alert") + "<span>Chọn một lý do để chúng tôi chuyển khiếu nại đến đúng bộ phận.</span>";
+        err.hidden = false;
+        picker.setAttribute("aria-invalid", "true");
+        picker.setAttribute("aria-describedby", err.id);
+      } else {
+        err.hidden = true;
+        err.textContent = "";
+        picker.removeAttribute("aria-invalid");
+        picker.removeAttribute("aria-describedby");
+      }
+    }
+
+    /* ----- 500-character counter ----- */
+    var note = document.querySelector("[data-note]");
+    var counter = document.querySelector("[data-counter]");
+    note.addEventListener("input", function () {
+      var n = note.value.length;
+      counter.textContent = n + "/500";
+      counter.classList.toggle("is-near", n >= 450);
+    });
+
+    /* ----- optional photo ----- */
+    var file = document.querySelector("[data-file]");
+    var fileRow = document.querySelector("[data-file-row]");
+    var fileName = document.querySelector("[data-file-name]");
+    var attach = file.closest(".attach");
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      fileName.textContent = f.name;
+      fileRow.hidden = false;
+      attach.hidden = true;
+    });
+    document.querySelector("[data-file-remove]").addEventListener("click", function () {
+      file.value = "";
+      fileRow.hidden = true;
+      attach.hidden = false;
+      file.focus();
+    });
+
+    /* ----- submit ----- */
+    var submit = document.querySelector("[data-submit]");
+    submit.addEventListener("click", function () {
+      if (selected === null) { showError(true); picker.focus(); return; }
+      submit.setAttribute("aria-busy", "true");
+      submit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang gửi</span>';
+      window.setTimeout(function () {
+        document.querySelector("[data-done-reason]").textContent = opts[selected].getAttribute("data-value");
+        document.querySelector("[data-form-view]").hidden = true;
+        document.querySelector("[data-done-view]").hidden = false;
+        document.querySelector("[data-done-title]").focus();
+      }, 800);
+    });
+  })();
+  </script>
+</body>
+</html>
