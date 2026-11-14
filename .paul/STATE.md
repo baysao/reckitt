@@ -20,20 +20,20 @@ for planning build step 1
 
 Milestone: v0.1 Initial Release
 Phase: 1 of 10 (Tenancy, identity, master data, approvals, audit) - Applying
-Plan: 01-01 applied (both tasks PASS); 01-02 next, then 01-03, 01-04
-Status: APPLY in progress across the phase's four plans
-Last activity: 2026-11-14T13:10:00+07:00 - Plan 01-01 applied and verified
+Plan: 01-01 to 01-04 all applied, qualified and summarized (commits d5a75bf..fff1094)
+Status: Phase 1 APPLY complete; ready for phase exit gate and UNIFY
+Last activity: 2026-11-14T17:05:00+07:00 - Plan 01-04 checkpoint verified via Playwright (208 tests, 53 isolation)
 
 Progress:
 - Milestone: [░░░░░░░░░░] 0%
-- Phase 1: [█░░░░░░░░░] 10%
+- Phase 1: [██████████] 100%
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ►        ○     [Applying phase 1 plans in wave order]
+  ✓        ✓        ○     [Phase 1 applied; exit gate clear; ready for UNIFY]
 ```
 
 ## Accumulated Context
@@ -83,11 +83,9 @@ gates phase 3 and OQ12 gates the format adapters (see ROADMAP.md Gates).
 ## Session Continuity
 
 Last session: 2026-11-14
-Stopped at: Plan 01-01 applied and verified (commits 01b923f, d5a75bf,
-dda0851); compose stack verified live in WSL docker
-Next action: Apply plan 01-02 (migration 0001 and the common kernel),
-then 01-03 and 01-04
-Resume file: .paul/phases/01-tenancy-identity/01-02-PLAN.md
+Stopped at: All four phase 1 plans applied and verified; the step 1 demo ran green through the Playwright checkpoint
+Next action: Run /paul:unify to close the phase 1 loop (exit gate already clear)
+Resume file: .paul/phases/01-tenancy-identity/01-04-SUMMARY.md
 Resume context: LEARNINGS L-001 and L-002 carry the environment facts
 (docker via WSL, minio images built locally); 01-01 deviations are in its
 execution log above; the design handoff lives at
