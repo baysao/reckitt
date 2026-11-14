@@ -112,8 +112,9 @@ unlocked reads; the redeem hold double-count) and repaired the fixture
 scar tissue they had left (15 dangling holds); the held-points-still-exist
 identity now gates the invariants suite.
 Next action: /paul:plan for Phase 3; the owner must confirm DEBT-002
-(Open Question 11 defaults) first, per the ROADMAP gate, and commit the
-phase 2 tree (DEBT-020) - UNIFIED is not LANDED: 28 paths uncommitted.
+(Open Question 11 defaults) first, per the ROADMAP gate. The phase 2 tree
+is LANDED: commit c43c049 carries the deliverables (DEBT-020 discharged,
+16 deliverable files tracked).
 Resume file: .paul/ROADMAP.md
 Resume context: LEARNINGS L-007 to L-018 are phase 2's lessons (L-008,
 L-009, L-010 validated; L-012..L-018 candidates from the unify panel).

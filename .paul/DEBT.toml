@@ -192,5 +192,6 @@ title = "Commit the phase 2 ledger deliverables: migration 0003_ledger.sql, the 
 kind = "artifact"
 origin = "02-02 unify (divergent reflect lens; DEBT-001 precedent)"
 owner = "owner"
+status = "done"
 trigger = "phase:03"
 check = { type = "command", run = "git ls-files loyalty-api/src/modules/ledger loyalty-api/test/ledger loyalty-api/migrations/0003_ledger.sql loyalty-api/test/modules/ledger-accounts.spec.ts loyalty-api/test/modules/ledger-core.spec.ts | wc -l", expect = "16" }
