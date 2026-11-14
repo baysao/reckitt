@@ -28,8 +28,8 @@ PLAN ──▶ APPLY ──▶ UNIFY
 *   **Last session:** 2026-11-14.
 *   **Stopped at:** EGM Stage 9 concluded. 32 fixes were applied to the spec
     and three companion files: `api.md`, `schema.md` and `tokens-map.md`.
-*   **Next action:** commit `.paul/` with the owner's go-ahead (DEBT-001).
-    Then run `paul-init` if needed, then `/paul-plan` for build step 1.
+*   **Next action:** run `paul-init` if needed, then `/paul-plan` for build
+    step 1.
 *   **Resume file:**
     `C:/Users/Dell/project/reckitt/.paul/HANDOFF-2026-11-14.md`
 *   **Resume context:**
@@ -41,4 +41,4 @@ PLAN ──▶ APPLY ──▶ UNIFY
     *   No code repositories exist yet. There are four planned:
         `loyalty-api`, `loyalty-admin`, `loyalty-shop-app` and
         `loyalty-rep-app`.
-*   **Git strategy:** `main`. No commits yet.
+*   **Git strategy:** `main`. First commit `05847d4` holds `.paul/` (DEBT-001 check passes).
